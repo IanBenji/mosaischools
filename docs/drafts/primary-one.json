@@ -1,0 +1,24 @@
+{
+  "slug": "primary-one",
+  "headline": "Practising for Primary One at home",
+  "category": "Primary",
+  "image": "garden",
+  "description": "Try small routines that help a child take responsibility for school belongings.",
+  "author": "MOSAI Schools",
+  "date": "",
+  "seoTitle": "Practising for Primary One at home | MOSAI Schools",
+  "sections": [
+    [
+      "Pack a bag together",
+      "Use a small checklist with pictures. Invite your child to find their bottle and book, pack them and show you where each item is. Let them try again the following morning."
+    ],
+    [
+      "Talk through a story",
+      "Read a familiar story and ask what happened first, next and last. Let your child choose a character to describe. Share favourite activities with the new teacher."
+    ]
+  ],
+  "links": [
+    "/primary-school",
+    "/nursery-school"
+  ]
+}

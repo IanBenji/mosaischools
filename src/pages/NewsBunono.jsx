@@ -1,3 +1,4 @@
+import { ArticleCards } from './DetailPage'
 import { Link } from 'react-router-dom'
 import {
   Megaphone, CalendarDays, Pin, ArrowRight, ArrowUpRight,
@@ -60,6 +61,7 @@ export default function NewsBunono({ announcements, events }) {
           </Link>
         </div>
       </PageHeader>
+      <ArticleCards />
 
       {/* ── The pinboard ───────────────────────────────────────────────── */}
       <section className="relative py-16">
@@ -70,7 +72,7 @@ export default function NewsBunono({ announcements, events }) {
             <span className="crayon-underline" style={{ '--crayon-color': '#5FBB6E' }}>board</span>
           </h2>
 
-          {announcements.loading ? (
+          {announcements.loading && !announcements.rows.length ? (
             <LoadingRows count={3} bunono />
           ) : all.length === 0 ? (
             <EmptyState icon={Megaphone} title="The board is empty for now" bunono accent="#FF8A6B">
@@ -119,7 +121,7 @@ export default function NewsBunono({ announcements, events }) {
                           className="group inline-flex items-center gap-1.5 font-heading text-sm font-extrabold"
                           style={{ color: colour }}
                         >
-                          Read more
+                          {item.link === "/calendar" ? "View term dates" : item.link === "/admissions" ? "Explore admissions" : "Details for " + item.title}
                           <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                         </Link>
                       ) : (
@@ -130,7 +132,7 @@ export default function NewsBunono({ announcements, events }) {
                           className="inline-flex items-center gap-1.5 font-heading text-sm font-extrabold"
                           style={{ color: colour }}
                         >
-                          Read more <ArrowUpRight className="h-4 w-4" />
+                          {item.link === "/calendar" ? "View term dates" : item.link === "/admissions" ? "Explore admissions" : "Details for " + item.title} <ArrowUpRight className="h-4 w-4" />
                         </a>
                       ))}
                       <a

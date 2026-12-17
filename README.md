@@ -1,131 +1,22 @@
-# MOSAI Schools — Website
+# MOSAI Schools
 
-Marketing website for **MOSAI Schools**, Katabi, Wakiso District, Uganda — a
-fast, responsive, SEO-ready single-page application built with
-**React 19 + Vite + Tailwind CSS**.
+Public website for Nalugala and Bunono in Katabi, Uganda. React 19, Router 7, Tailwind and Vite 8 build the public routes as static HTML. Cloudflare Workers serves the files and handles contact, admissions and analytics requests. The old dashboard routes are disabled.
 
-The site presents the school's programs, campuses, gallery and admissions
-information to prospective parents, and includes working **contact** and
-**admissions enquiry** forms (delivered by EmailJS and protected by hCaptcha).
-A full parent/teacher/admin portal is also built but currently disabled — see
-[Portal](#️-portal-is-disabled-requires-a-backend) below.
+Read the [audit and test report](docs/seo-audit.md) and [publishing and deployment instructions](docs/seo-operations.md) before changing school information or enabling integrations.
 
----
+## Development
 
-## Table of contents
+Use a recent Node 22 or 24 release. Run npm ci, then npm run dev for the browser UI. The Vite development server does not provide email or analytics APIs. Use npm run build, npm run lint, npm run check:seo and node scripts/check-worker.mjs before deployment. For local Cloudflare testing, run npx wrangler dev --local after building. Do not test with real learner information.
 
-- [Features](#features)
-- [Tech stack](#tech-stack)
-- [Quick start](#quick-start)
-- [Scripts](#scripts)
-- [Environment variables](#environment-variables)
-- [Pages & routes](#pages--routes)
-- [Project structure](#project-structure)
-- [Form handling & security](#form-handling--security)
-- [Portal (disabled)](#️-portal-is-disabled-requires-a-backend)
-- [Deployment](#deployment)
-- [Contributing](#contributing)
+## Site structure
 
----
-
-## Features
-
-- ⚡ **Fast** — Vite build, code-split routes, optimized `.webp` imagery.
-- 📱 **Fully responsive** — mobile-first layouts via Tailwind CSS.
-- 🔍 **SEO-ready** — canonical URLs, Open Graph / Twitter meta tags,
-  `robots.txt`, and `sitemap.xml`.
-- ✉️ **Working forms** — contact & admissions enquiries sent through EmailJS,
-  no backend required.
-- 🛡️ **Spam protection** — hCaptcha, client-side rate limiting, input
-  sanitization, and a honeypot field (see [Form handling](#form-handling--security)).
-- 🎨 **Polished UX** — custom cursor, scroll restoration, animated sections,
-  and a news ticker.
-- 🧩 **Portal-ready** — parent/teacher/admin dashboards are scaffolded and
-  ready to be wired to a real backend.
-
----
-
-## Tech stack
-
-| Layer        | Technology                                            |
-| ------------ | ----------------------------------------------------- |
-| Framework    | [React 19](https://react.dev)                         |
-| Build tool   | [Vite 8](https://vite.dev)                            |
-| Styling      | [Tailwind CSS 3](https://tailwindcss.com) + PostCSS   |
-| Routing      | [React Router 7](https://reactrouter.com)             |
-| Icons        | [lucide-react](https://lucide.dev)                    |
-| Email        | [@emailjs/browser](https://emailjs.com)               |
-| Anti-spam    | [@hcaptcha/react-hcaptcha](https://hcaptcha.com)      |
-| Images       | [sharp](https://sharp.pixelplumbing.com) (build-time) |
-| Linting      | [ESLint 9](https://eslint.org)                         |
-
-**Requirements:** Node.js **18+** (Vite 8) and npm.
-
----
-
-## Quick start
-
-```bash
-git clone https://github.com/IanBenji/mosaischools.git
-cd mosaischools
-
-npm install
-cp .env.example .env    # then fill in the values (see below)
-npm run dev             # http://localhost:5173
-```
-
-The site runs without `.env` values, but the contact/admissions forms will fail
-to send until they are configured.
-
----
-
-## Scripts
-
-| Command           | What it does                              |
-| ----------------- | ----------------------------------------- |
-| `npm run dev`     | Start the Vite dev server with HMR        |
-| `npm run build`   | Production build → `dist/`                 |
-| `npm run preview` | Preview the production build locally       |
-| `npm run lint`    | Run ESLint over the project                |
-
----
-
-## Environment variables
-
-The **contact** and **admissions** forms send email through
-[EmailJS](https://emailjs.com) and are protected by
-[hCaptcha](https://hcaptcha.com). Copy `.env.example` to `.env` and fill in:
-
-| Variable                          | Purpose                                            |
-| --------------------------------- | -------------------------------------------------- |
-| `VITE_EMAILJS_PUBLIC_KEY`         | EmailJS public key                                 |
-| `VITE_EMAILJS_SERVICE_ID`         | EmailJS email service ID                           |
-| `VITE_EMAILJS_CONTACT_TEMPLATE`   | Template ID for the contact form                   |
-| `VITE_EMAILJS_ADMISSION_TEMPLATE` | Template ID for the admissions form                |
-| `VITE_HCAPTCHA_SITE_KEY`          | hCaptcha site key (a test key is set by default)   |
-| `VITE_GA_MEASUREMENT_ID`          | Google Analytics 4 Measurement ID (`G-XXXXXXXXXX`) |
-| `VITE_SHEET_ANNOUNCEMENTS`        | Published CSV URL for the announcements sheet      |
-| `VITE_SHEET_EVENTS`               | Published CSV URL for the term dates sheet         |
-| `VITE_SHEET_DOCUMENTS`            | Published CSV URL for the documents sheet          |
-
-Notes:
-
-- All variables are **`VITE_`-prefixed** so they are exposed to the browser at
-  build time. Only use values that are safe to be public (EmailJS public keys
-  and the hCaptcha site key are designed for client-side use).
-- The default `VITE_HCAPTCHA_SITE_KEY` in `.env.example`
-  (`10000000-ffff-ffff-ffff-000000000001`) is hCaptcha's **test key** — it
-  always passes and must be replaced with a real site key for production.
-- `.env` is git-ignored. Never commit real secrets; share config via
-  `.env.example` only.
-- `VITE_GA_MEASUREMENT_ID` is **optional**. Leave it blank and analytics is
-  fully inert — no Google script is loaded and no data leaves the browser.
-  To switch it on, create a free GA4 property at
-  [analytics.google.com](https://analytics.google.com) → *Admin → Data Streams →
-  Web*, copy the Measurement ID, put it in `.env`, and redeploy (the value is
-  baked in at build time).
-
----
+- src/App.jsx, src/loadPages.js and src/entry-server.jsx share the browser and static route definitions.
+- src/lib/campus.js and src/lib/fees.js hold campus information and tuition bands. Check the current PDFs in public/documents when updating these.
+- src/lib/seo.js and src/lib/details.js control metadata, schema and public guides. New standalone pages also need a route. Articles are discovered from src/content/articles.
+- src/pages/Admin.jsx checks local spreadsheets and imports or exports article JSON. No server-side publishing permissions are granted by this page.
+- scripts/prerender.mjs builds HTML and sitemap.xml. scripts/images.mjs creates the responsive WebP variants with Sharp.
+- worker/index.js handles canonical redirects and mail via the MAIL binding. worker/metrics.js limits GA4 payloads. Set runtime secrets in Cloudflare.
+- The legacy GitHub Pages targets are for earlier static previews only. They omit the production Worker, prerendering and API functionality.
 
 ## School editable content
 
@@ -240,91 +131,6 @@ sheet.
 
 ---
 
-## Analytics
-
-Google Analytics 4, wired up in [`src/lib/analytics.js`](src/lib/analytics.js)
-and [`src/components/RouteAnalytics.jsx`](src/components/RouteAnalytics.jsx).
-
-Because this is a single-page app, page views are sent manually on every React
-Router navigation (`send_page_view: false` + an explicit `page_view` event) —
-otherwise the school would only ever see a hit on the home page. IP addresses
-are anonymised. `trackEvent()` is also used for a couple of meaningful actions
-(WhatsApp button taps, donation enquiries).
-
-Analytics reports are **aggregate and anonymous**: visitor counts, pages,
-country/city, device, and traffic source. They cannot identify an individual
-visitor. This is explained to visitors in section 5 of the Privacy Policy page.
-
----
-
-## Pages & routes
-
-| Route          | Page         | Description                                  |
-| -------------- | ------------ | -------------------------------------------- |
-| `/`            | Home         | Hero, programs, stats, school life, CTA      |
-| `/about`       | About        | Mission, history, leadership                 |
-| `/programs`    | Programs     | Academic programs & levels                   |
-| `/admissions`  | Admissions   | Enquiry form + admissions info               |
-| `/scholarships`| Scholarships | Purpose, eligibility, selection, application |
-| `/donate`      | Donate       | Why give, impact, ways to give, enquiry form |
-| `/news`        | News         | Announcements, school editable (see below)   |
-| `/calendar`    | Calendar     | Term dates and events, with .ics download    |
-| `/downloads`   | Downloads    | Fee structure, forms, requirements lists     |
-| `/gallery`     | Gallery      | Photo gallery                                |
-| `/contact`     | Contact      | Contact form, map & details                  |
-| `/privacy`     | Privacy      | Privacy policy                               |
-| `/terms`       | Terms        | Terms of service                             |
-| `*`            | NotFound     | 404 fallback                                 |
-
-Routing is defined in [`src/App.jsx`](src/App.jsx). The public site is wrapped
-with a shared `Navbar` and `Footer`; the (disabled) portal routes live in a
-commented block in the same file.
-
----
-
-## Project structure
-
-```
-src/
-  pages/        Public pages (Home, About, Programs, Admissions,
-                Scholarships, Donate, Gallery, Contact, Privacy, Terms,
-                NotFound) — each with a bespoke *Bunono.jsx variant
-  sections/     Home-page sections (Hero, Programs, Stats, SchoolLife,
-                WhyChooseUs, Campuses, Testimonial, CTABanner, Announcements)
-  components/   Navbar, Footer, Button, CustomCursor, NewsTicker,
-                WhatsAppButton, RouteAnalytics, PageHeader, Doodles,
-                WaveDivider, PhotoBand, LoginModal, ScrollToTop,
-                ScrollRestoration, ProtectedRoute
-  context/      CampusContext (active campus), AuthContext (disabled portal)
-  dashboards/   Parent / Teacher / Admin portal (DISABLED — see below)
-  lib/          campus (per-campus content), giving (scholarship + donation
-                copy), fees, analytics, formSecurity
-  assets/       Images (.webp), SVGs
-public/         favicon, robots.txt, sitemap.xml
-index.html      App entry + SEO/meta tags
-```
-
----
-
-## Form handling & security
-
-Forms are submitted entirely client-side via EmailJS, with several layers of
-abuse protection (see [`src/lib/formSecurity.js`](src/lib/formSecurity.js)):
-
-- **hCaptcha** — a challenge must be solved before submission.
-- **Rate limiting** — max **3 submissions per hour** per browser, tracked in
-  `localStorage`.
-- **Sanitization** — HTML tags are stripped and input length is capped to
-  prevent injection and oversized payloads.
-- **Honeypot** — a hidden field that real users never fill in; bots that do are
-  rejected.
-
-Because protection is client-side, treat it as defense-in-depth rather than a
-guarantee. Configure EmailJS allowed-origins and hCaptcha for stronger
-server-side enforcement.
-
----
-
 ## ⚠️ Portal is disabled (requires a backend)
 
 The **login** page and the **parent / teacher / admin dashboards** are built
@@ -348,41 +154,6 @@ To re-enable once a backend exists, restore those commented sections and wire
 
 The newsletter signup in the footer is likewise disabled (it needs a mailing-list
 service); it currently links to an email instead.
-
----
-
-## Deployment
-
-The live site (www.mosaischools.com) runs on **Cloudflare Workers**. The
-GitHub repo is connected through Workers Builds: every push to `main` runs
-`npm run build` and then `npx wrangler deploy` (see `wrangler.jsonc`), and the
-site updates a minute or two later. Pushes to other branches do not touch the
-live site.
-
-`npm run build` does three things:
-
-1. `vite build`: the app, into `dist/`.
-2. `vite build --ssr src/entry-server.jsx`: a throwaway server copy of the app.
-3. `node scripts/prerender.mjs`: uses that copy to write one HTML file per
-   page (`dist/about.html`, `dist/programs.html`, ...), plus `404.html`,
-   `admin.html` and `sitemap.xml`. Each file has the page's own title,
-   description, canonical URL, sharing tags and structured data, and the
-   page's content as HTML, so search engines and link previews read it without
-   running JavaScript. The build fails if a page has no `<h1>`, more than one,
-   or an image with no `alt`.
-
-- **Page titles and descriptions:** edit `src/lib/seo.js`. Adding a public page
-  means adding a `<Route>` in `src/App.jsx` **and** an entry in `PAGES` in
-  `src/lib/seo.js`; without the second it gets a 404 on a fresh load.
-- **Unknown URLs** return `404.html` with a real 404 status
-  (`not_found_handling: "404-page"`); `/about/` and `/about.html` redirect to
-  `/about`.
-- **Link previews** use `public/og-image.jpg` (1200×630).
-- **Environment:** set the `VITE_*` variables in the Cloudflare build settings
-  so they are baked into the production build. The contact form inbox is the
-  `MAIL_TO` secret on the Worker.
-- `npm run deploy` publishes a copy to GitHub Pages; it is not the live site.
-  Vercel is also connected to the repo but does not serve the domain.
 
 ---
 

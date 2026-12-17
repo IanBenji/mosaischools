@@ -1,3 +1,4 @@
+import Photo from '../components/Photo'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -111,7 +112,7 @@ export default function ProgramsBunono() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 mt-14">
             {INSIDE.map((ph, i) => (
               <figure key={ph.cap} onClick={() => setShotIdx(i)} className="group relative cursor-pointer rounded-[2rem] overflow-hidden aspect-[4/3] bg-zinc-200 shadow-md">
-                <img src={ph.img} alt={ph.alt} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
+                <Photo src={ph.img} alt={ph.alt} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
                 <figcaption className="absolute bottom-3 left-3 bg-black/50 backdrop-blur-sm rounded-full px-4 py-1.5 font-heading font-bold text-white text-sm">{ph.cap}</figcaption>
               </figure>
             ))}

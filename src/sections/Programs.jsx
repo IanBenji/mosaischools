@@ -1,3 +1,4 @@
+import Photo from '../components/Photo'
 import { ArrowRight, Globe } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useCampus } from '../context/CampusContext'
@@ -96,8 +97,8 @@ export default function Programs() {
               className="group rounded-3xl overflow-hidden bg-white shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
             >
               <div className="relative h-44 overflow-hidden bg-zinc-200">
-                <img
-                  src={prog.image}
+                <Photo
+                  src={prog.image} sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 260px"
                   alt={prog.imageAlt}
                   className="w-full h-full object-cover"
                   loading="lazy"
@@ -128,11 +129,11 @@ export default function Programs() {
                 </div>
 
                 <Link
-                  to="/programs"
+                  to={prog.name.includes("Toddler") ? "/daycare" : prog.name.includes("Primary") ? "/primary-school" : "/nursery-school"}
                   className="inline-flex items-center gap-1.5 text-sm font-bold font-heading group-hover:gap-2.5 transition-all"
                   style={{ color: prog.color }}
                 >
-                  Learn More <ArrowRight className="w-4 h-4" />
+                  Explore {prog.name} <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>

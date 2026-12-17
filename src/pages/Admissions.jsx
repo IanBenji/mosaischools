@@ -1,4 +1,7 @@
-﻿import { useState } from 'react'
+import Photo from '../components/Photo'
+import { sendForm } from '../lib/sendForm'
+import { checkRateLimit } from '../lib/formSecurity'
+import { useState } from 'react'
 import {
   CheckCircle, FileText, Heart, Download, Phone, Mail,
   Clock, ArrowRight, AlertCircle, MapPin, Mail as MailIcon,
@@ -133,10 +136,8 @@ const VIEWABLE = ['LINK', 'PAGE']
 
 
 /* â”€â”€â”€ Application form â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-// Build a ready to send email (Gmail compose + a mailto fallback) from the form.
-function buildMailUrls(to, form) {
-  const subject = `Admission Application: ${form.childFirst} ${form.childLast}${form.classFor ? ` (${form.classFor})` : ''}`
-  const lines = [
+function applicationText(form) {
+  return [
     'NEW ADMISSION APPLICATION',
     '',
     'CHILD',
@@ -157,18 +158,11 @@ function buildMailUrls(to, form) {
     '',
     'NOTES',
     form.notes || '(none)',
-  ].filter(Boolean)
-  const su = encodeURIComponent(subject)
-  const body = encodeURIComponent(lines.join('\n'))
-  const t = encodeURIComponent(to)
-  return {
-    gmail:  `https://mail.google.com/mail/?view=cm&fs=1&to=${t}&su=${su}&body=${body}`,
-    mailto: `mailto:${to}?subject=${su}&body=${body}`,
-  }
+  ].filter(Boolean).join('\n')
 }
 
 export function AppForm() {
-  const { campusInfo } = useCampus()
+  const { campusInfo, campus } = useCampus()
   const campusNames = Object.values(CAMPUSES).map(c => `${c.name} Campus`)
   const blank = {
     childFirst:'', childLast:'', dob:'', gender:'',
@@ -181,7 +175,8 @@ export function AppForm() {
   const [done, setDone]   = useState(false)
   const [captchaOk, setCaptchaOk]     = useState(false)
   const [captchaSeed, setCaptchaSeed] = useState(0)
-  const [sentUrls, setSentUrls]       = useState(null)
+  const [sending, setSending] = useState(false)
+  const [started, setStarted] = useState(false)
 
   function validate() {
     const e = {}
@@ -200,6 +195,10 @@ export function AppForm() {
   }
 
   function change(e) {
+    if (!started) {
+      setStarted(true)
+      trackEvent('application_start', { campus })
+    }
     const { name, value } = e.target
     setForm(f => ({ ...f, [name]: value }))
     if (errs[name]) setErrs(er => ({ ...er, [name]: '' }))
@@ -207,17 +206,28 @@ export function AppForm() {
 
   function reset() {
     setForm(blank); setErrs({}); setDone(false)
-    setCaptchaOk(false); setCaptchaSeed(s => s + 1); setSentUrls(null)
+    setCaptchaOk(false); setCaptchaSeed(s => s + 1); setStarted(false)
   }
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault()
     const v = validate()
     if (Object.keys(v).length) { setErrs(v); return }
-    const urls = buildMailUrls(campusInfo.email, form)
-    setSentUrls(urls)
-    window.open(urls.gmail, '_blank', 'noopener,noreferrer')
-    setDone(true)
+    if (sending) return
+    const message = applicationText(form)
+    if (message.length > 5000) return setErrs({ submit: 'Please shorten the notes or contact the school directly.' })
+    if (!checkRateLimit()) return setErrs({ submit: 'Please wait an hour before trying again, or call the office.' })
+    setSending(true)
+    try {
+      await sendForm({ from_name: form.parentName, from_email: form.email, phone: form.phone,
+        subject: '2027 admission application', message })
+      setDone(true)
+      trackEvent('application_submit', { campus: form.campus === 'Bunono Campus' ? 'bunono' : 'nalugala' })
+    } catch {
+      setErrs({ submit: 'We could not confirm delivery. Call the office before retrying, or use the printable application.' })
+    } finally {
+      setSending(false)
+    }
   }
 
   if (done) return (
@@ -225,20 +235,8 @@ export function AppForm() {
       <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-5">
         <MailIcon className="w-10 h-10 text-green-500" />
       </div>
-      <h3 className="font-heading font-extrabold text-2xl text-mosai-blue-dark mb-2">Almost done, just press Send!</h3>
-      <p className="font-body text-gray-500 max-w-md mx-auto mb-5">
-        We've opened a ready to send email to <span className="font-semibold text-mosai-blue">{campusInfo.email}</span> in a new tab, with your application filled in. Please review it and hit <strong>Send</strong> to complete.
-      </p>
-      <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
-        <a href={sentUrls?.gmail} target="_blank" rel="noreferrer"
-          className="inline-flex items-center gap-2 bg-mosai-red hover:bg-mosai-red-dark text-white font-heading font-bold text-sm px-6 py-3 rounded-full transition-colors">
-          <MailIcon className="w-4 h-4" /> Reopen the email
-        </a>
-        <a href={sentUrls?.mailto}
-          className="inline-flex items-center gap-2 border-2 border-gray-200 hover:border-mosai-blue text-gray-600 font-heading font-bold text-sm px-6 py-3 rounded-full transition-colors">
-          Use my own email app
-        </a>
-      </div>
+      <h3 className="font-heading font-extrabold text-2xl text-mosai-blue-dark mb-2">Application submitted</h3>
+      <p className="mb-6">Your application was sent to the school office. This does not confirm a place. Contact {campusInfo.phone} for follow-up.</p>
       <button onClick={reset} className="font-body text-sm font-semibold text-mosai-blue hover:underline">
         Start a new application
       </button>
@@ -347,13 +345,15 @@ export function AppForm() {
       <div className="bg-mosai-blue-light rounded-2xl px-5 py-4 flex gap-3 items-start">
         <MailIcon className="w-4 h-4 text-mosai-blue mt-0.5 shrink-0" />
         <p className="font-body text-sm text-gray-600">
-          When you press the button, we'll open a ready made email to <span className="font-semibold text-mosai-blue-dark">{campusInfo.email}</span> with your application filled in, so just review it and hit <strong>Send</strong>.
+          Check the information above before sending. Your application will be emailed to the school office.
         </p>
       </div>
 
-      <button type="submit"
+      {errs.submit && <p role="alert" className="text-mosai-red">{errs.submit}</p>}
+      <a href="/documents/mosai-admission-form-2027.pdf" className="underline block">Print the 2027 application instead (PDF)</a>
+      <button type="submit" disabled={sending}
         className="w-full flex items-center justify-center gap-2 bg-mosai-red hover:bg-mosai-red-dark text-white font-heading font-bold text-base py-4 rounded-2xl transition-all duration-200 shadow-sm hover:shadow-md active:scale-[0.98]">
-        <MailIcon className="w-5 h-5" /> Review &amp; Send Application
+        <MailIcon className="w-5 h-5" /> {sending ? 'Sending...' : 'Send Application'}
       </button>
     </form>
   )
@@ -378,7 +378,7 @@ function AdmissionsNalugala() {
   const forms     = formDocuments(documents.rows, campus)
 
   return (
-    <main className="bg-mist">
+    <main className="long-page bg-mist">
 
       {/* â”€â”€ Hero â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <PageHeader
@@ -457,7 +457,7 @@ function AdmissionsNalugala() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 rounded-3xl overflow-hidden shadow-2xl max-w-5xl mx-auto">
             {/* Left: photo */}
             <div className="relative h-64 lg:h-auto min-h-72">
-              <img
+              <Photo
                 key={activeClass}
                 src={cls.image}
                 alt={cls.name}
@@ -713,7 +713,7 @@ function AdmissionsNalugala() {
 
       {/* â”€â”€ Image break with quote â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <section className="relative h-72 overflow-hidden">
-        <img src={photoB} alt="" className="absolute inset-0 w-full h-full object-cover object-center" />
+        <Photo src={photoB} alt="" className="absolute inset-0 w-full h-full object-cover object-center" />
         <div className="absolute inset-0 bg-mosai-blue-dark/75" />
         <div className="relative z-10 h-full flex items-center justify-center text-center px-4">
           <div className="max-w-2xl">
@@ -729,7 +729,7 @@ function AdmissionsNalugala() {
       </section>
 
       {/* â”€â”€ Application form â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <section id="apply" className="py-24 bg-mist-deep">
+      <section id="apply" className="scroll-mt-16 py-24 bg-mist-deep">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
 
@@ -747,7 +747,7 @@ function AdmissionsNalugala() {
 
               {/* Photo card */}
               <div className="rounded-2xl overflow-hidden relative h-48">
-                <img src={photoC} alt="" className="w-full h-full object-cover" />
+                <Photo src={photoC} alt="" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-mosai-blue-dark/60" />
                 <div className="absolute bottom-4 left-4 text-white">
                   <p className="font-heading font-bold text-sm">Questions?</p>
@@ -886,7 +886,7 @@ function AdmissionsNalugala() {
 
             {/* Tour card with image */}
             <div className="relative rounded-3xl overflow-hidden">
-              <img src={photoA} alt="School tour" className="w-full h-72 object-cover" />
+              <Photo src={photoA} alt="School tour" className="w-full h-72 object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-6">
                 <h3 className="font-heading font-bold text-xl text-white mb-2">Book a School Tour</h3>

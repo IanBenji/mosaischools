@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
     "lint": "eslint .",
+    "check:seo": "node scripts/check-seo.mjs",
     "preview": "vite preview",
     "build:pages": "vite build --base=/mosaischools/ && node -e \"require('fs').copyFileSync('dist/index.html','dist/404.html')\"",
     "deploy": "npm run build:pages && gh-pages -d dist -t"

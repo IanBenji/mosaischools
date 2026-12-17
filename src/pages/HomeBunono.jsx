@@ -1,3 +1,5 @@
+import Photo from '../components/Photo'
+import useSlideWindow from '../hooks/useSlideWindow'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -73,6 +75,7 @@ export default function HomeBunono() {
   const [shotIdx, setShotIdx] = useState(null)
   const slides = campusInfo.hero.slides
   const [slideIdx, goSlide] = useSlideshow(slides.length, 6000)
+  const visibleSlide = useSlideWindow(slideIdx, slides.length)
 
   return (
     <main className="bg-cream overflow-hidden">
@@ -80,16 +83,16 @@ export default function HomeBunono() {
       {/* ═══ 1 · HERO — full-width storybook slideshow ═══ */}
       <section className="relative min-h-[100svh] flex flex-col overflow-hidden bg-mosai-red-dark">
         {/* Slides: cross-fade, the visible one drifts slowly */}
-        {slides.map((s, i) => (
-          <img
+        {slides.map((s, i) => visibleSlide(i) && (
+          <Photo
             key={i}
-            src={s.img}
+            src={s.img} sizes="100vw"
             alt={i === slideIdx ? s.alt : ''}
             aria-hidden={i !== slideIdx}
             className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1400ms] ease-in-out ${i === slideIdx ? 'opacity-100 slide-kenburns' : 'opacity-0'}`}
             style={{ objectPosition: s.pos }}
-            loading={i === 0 ? 'eager' : 'lazy'}
-            fetchPriority={i === 0 ? 'high' : undefined}
+            loading="eager"
+            fetchPriority={i === slideIdx ? 'high' : 'low'}
             decoding="async"
           />
         ))}
@@ -195,7 +198,7 @@ export default function HomeBunono() {
             <div className="grid grid-cols-1 md:grid-cols-[auto,1fr] gap-8 items-center">
               <div className="mx-auto text-center">
                 <div className="w-28 h-28 rounded-full bg-white flex items-center justify-center shadow-lg ring-8 ring-mosai-red mx-auto">
-                  <img src={mosaiLogo} alt="MOSAI Schools crest" className="w-24 h-24 object-contain" loading="lazy" decoding="async" />
+                  <Photo src={mosaiLogo} alt="MOSAI Schools crest" className="w-24 h-24 object-contain" loading="lazy" decoding="async" />
                 </div>
                 <p className={`font-heading font-extrabold mt-4 ${INK}`}>Headteacher</p>
                 <p className="font-body text-sm text-mosai-red font-semibold">MOSAI Schools, Bunono Campus</p>
@@ -270,7 +273,7 @@ export default function HomeBunono() {
             {/* photo */}
             <figure className="relative -rotate-2 bg-white p-3 pb-4 rounded-2xl shadow-xl max-w-md mx-auto w-full">
               <div className="aspect-[4/3] rounded-xl overflow-hidden bg-zinc-200">
-                <img src={BUN.crest.img} alt={BUN.crest.alt} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                <Photo src={BUN.crest.img} alt={BUN.crest.alt} className="w-full h-full object-cover" loading="lazy" decoding="async" />
               </div>
               <figcaption className={`font-heading font-bold text-center mt-3 ${INK}`}>{BUN.crest.cap}</figcaption>
             </figure>
@@ -348,7 +351,7 @@ export default function HomeBunono() {
                 style={{ transform: `rotate(${ph.rot})` }}
               >
                 <div className="relative w-full h-32 sm:h-44 rounded-md overflow-hidden bg-zinc-200">
-                  <img src={ph.img} alt={ph.alt} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                  <Photo src={ph.img} alt={ph.alt} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors duration-200 flex items-center justify-center">
                     <span className="w-10 h-10 rounded-full bg-white/20 border border-white/40 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                       <ZoomIn className="w-5 h-5 text-white" />

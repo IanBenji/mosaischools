@@ -1,3 +1,4 @@
+import Photo from '../components/Photo'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Sun, Moon, Star, Apple, ZoomIn } from 'lucide-react'
@@ -43,7 +44,7 @@ function Nutrition() {
               /* garden photo — borrowed from Nalugala's urban farm */
               <figure key="garden" className="mx-auto text-center order-first lg:order-none">
                 <div className="w-60 h-60 sm:w-64 sm:h-64 rounded-full overflow-hidden shadow-xl ring-8 ring-white bg-zinc-200">
-                  <img src={NAL.gardenLesson.img} alt={NAL.gardenLesson.alt} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                  <Photo src={NAL.gardenLesson.img} alt={NAL.gardenLesson.alt} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                 </div>
                 <figcaption className={`mt-3 inline-flex items-center gap-1.5 bg-white rounded-full px-4 py-1.5 shadow-sm font-heading font-bold text-sm ${INK}`}>
                   <Apple className="w-4 h-4 text-mosai-red" /> Growing our own vegetables
@@ -119,7 +120,7 @@ function DayBoarding() {
           <article className="bg-cream rounded-[2.5rem] p-6 sm:p-8 border-2 border-dashed border-crayon-sun -rotate-[0.6deg]">
             <figure className="relative mb-6">
               <div className="overflow-hidden ring-8 ring-white shadow-lg bg-zinc-200" style={{ borderRadius: '46% 54% 42% 58% / 55% 42% 58% 45%' }}>
-                <img src={BUN.crest.img} alt={BUN.crest.alt} className="w-full h-56 sm:h-64 object-cover" loading="lazy" decoding="async" />
+                <Photo src={BUN.crest.img} alt={BUN.crest.alt} className="w-full h-56 sm:h-64 object-cover" loading="lazy" decoding="async" />
               </div>
               <figcaption className={`absolute -bottom-3 left-6 bg-white rounded-full px-4 py-1.5 shadow font-heading font-bold text-sm ${INK}`}>{BUN.crest.cap}</figcaption>
             </figure>
@@ -144,7 +145,7 @@ function DayBoarding() {
             ))}
             <figure className="relative mb-6">
               <div className="overflow-hidden ring-8 ring-white/15 shadow-lg bg-zinc-800" style={{ borderRadius: '58% 42% 55% 45% / 45% 55% 45% 55%' }}>
-                <img src={NAL.dormBunks.img} alt={NAL.dormBunks.alt} className="w-full h-56 sm:h-64 object-cover" loading="lazy" decoding="async" />
+                <Photo src={NAL.dormBunks.img} alt={NAL.dormBunks.alt} className="w-full h-56 sm:h-64 object-cover" loading="lazy" decoding="async" />
               </div>
               <figcaption className="absolute -bottom-3 right-6 bg-white rounded-full px-4 py-1.5 shadow font-heading font-bold text-sm text-[#3B2A6B]">{NAL.dormBunks.cap}</figcaption>
             </figure>
@@ -207,7 +208,7 @@ function GamesSports() {
               style={{ transform: `rotate(${ph.rot})` }}
             >
               <div className="relative w-full h-32 sm:h-44 rounded-md overflow-hidden bg-zinc-200">
-                <img src={ph.img} alt={ph.alt} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                <Photo src={ph.img} alt={ph.alt} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors duration-200 flex items-center justify-center">
                   <ZoomIn className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>

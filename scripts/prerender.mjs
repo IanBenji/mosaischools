@@ -1,3 +1,4 @@
+import { variants } from './images.mjs'
 /* Writes a real HTML file for every public page, after `vite build`.
  *
  *   dist/index.html, dist/about.html, dist/programs.html, ...  one per page
@@ -28,6 +29,7 @@ const entry = fs.readdirSync(ssrDir).find((f) => /^entry-server\.m?js$/.test(f))
 if (!entry) throw new Error('prerender: dist-ssr/entry-server.js is missing; run the SSR build first')
 const { render, headHtml, PUBLIC_PATHS } = await import(pathToFileURL(path.join(ssrDir, entry)).href)
 
+await variants(dist)
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 const SEO_BLOCK = /<!--seo:start-->[\s\S]*?<!--seo:end-->/
 const APP_SLOT  = '<div id="root"><!--app--></div>'

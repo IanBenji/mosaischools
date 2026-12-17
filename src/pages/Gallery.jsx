@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useRef, Fragment } from 'react'
+import Photo from '../components/Photo'
+import { useState, useEffect, useRef, Fragment } from 'react'
 import { Link } from 'react-router-dom'
 import { X, ZoomIn, ChevronLeft, ChevronRight, MapPin, ArrowRight, Images } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
@@ -7,7 +8,7 @@ import GalleryBunono from './GalleryBunono'
 import { NAL, NAL_GALLERY } from '../assets/nalugala-campus'
 import { BUN, BUN_GALLERY } from '../assets/bunono'
 
-// â”€â”€ Static imports give Vite-hashed URLs — no download until <img src> is set â”€â”€
+// â”€â”€ Static imports give Vite-hashed URLs — no download until <Photo src> is set â”€â”€
 import imgCls1 from '../assets/TON_8855.webp'
 import imgCls2 from '../assets/IMG_8791.webp'
 import imgCls3 from '../assets/IMG_8754.webp'
@@ -122,7 +123,7 @@ function LazyImg({ src, alt, className }) {
   return (
     <div ref={wrapRef} className="absolute inset-0 bg-zinc-200">
       {show && (
-        <img
+        <Photo
           src={src}
           alt={alt}
           decoding="async"
@@ -421,7 +422,7 @@ function GalleryNalugala() {
           </button>
 
           <div className="max-w-5xl w-full mx-16 sm:mx-20 flex flex-col items-center" onClick={e => e.stopPropagation()}>
-            <img
+            <Photo
               key={lightboxIdx}
               src={photo.src}
               alt={photo.alt || photo.caption}

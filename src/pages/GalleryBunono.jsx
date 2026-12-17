@@ -1,3 +1,4 @@
+import Photo from '../components/Photo'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Camera, ZoomIn } from 'lucide-react'
@@ -62,7 +63,7 @@ export default function GalleryBunono() {
                 style={{ transform: `rotate(${ph.rot})` }}
               >
                 <div className="relative w-full h-48 rounded-md overflow-hidden bg-zinc-200">
-                  <img src={ph.img} alt={ph.alt || ph.cap} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                  <Photo src={ph.img} alt={ph.alt || ph.cap} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors duration-200 flex items-center justify-center">
                     <span className="w-10 h-10 rounded-full bg-white/20 border border-white/40 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                       <ZoomIn className="w-5 h-5 text-white" />

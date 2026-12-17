@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { useCampus } from '../context/CampusContext'
-import { trackEvent } from '../lib/analytics'
 
 /* Floating "chat to the school" button — the parent-communication channel.
  *
@@ -18,7 +17,7 @@ import { trackEvent } from '../lib/analytics'
 const DISMISS_KEY = 'mosai.whatsapp.bubble.dismissed'
 
 export default function WhatsAppButton() {
-  const { campus, campusInfo } = useCampus()
+  const { campusInfo } = useCampus()
   const [showBubble, setShowBubble] = useState(false)
 
   const number = campusInfo.whatsapp.replace(/[^\d]/g, '')
@@ -49,7 +48,7 @@ export default function WhatsAppButton() {
         href={href}
         target="_blank"
         rel="noreferrer"
-        onClick={() => { dismiss(); trackEvent('whatsapp_click', { campus }) }}
+        onClick={dismiss}
         aria-label={`Chat with MOSAI Schools ${campusInfo.name} Campus on WhatsApp`}
         className="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40 active:scale-95"
       >

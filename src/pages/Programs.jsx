@@ -1,3 +1,4 @@
+import Photo from '../components/Photo'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCampus } from '../context/CampusContext'
@@ -329,7 +330,7 @@ function ProgramsNalugala() {
                 {/* Image */}
                 <div className={isEven ? '' : 'lg:[direction:ltr]'}>
                   <div className="relative rounded-3xl overflow-hidden shadow-xl group">
-                    <img
+                    <Photo
                       src={prog.image}
                       alt={prog.imageAlt}
                       className="w-full h-96 object-cover group-hover:scale-105 transition-transform duration-700"
@@ -511,7 +512,7 @@ function ProgramsNalugala() {
             {/* Image + fee card */}
             <div>
               <div className="relative rounded-3xl overflow-hidden shadow-xl group mb-4">
-                <img
+                <Photo
                   src={NAL.classVeranda.img}
                   alt={NAL.classVeranda.alt}
                   className="w-full h-96 object-cover group-hover:scale-105 transition-transform duration-700"
@@ -673,7 +674,7 @@ function ProgramsNalugala() {
                       Swap in a real photo (an `image` field) once one is taken. */}
                   <div className={`h-44 relative flex items-center justify-center overflow-hidden ${isRed ? 'bg-mosai-red-light' : 'bg-mosai-blue-light'}`}>
                     {game.image ? (
-                      <img
+                      <Photo
                         src={game.image}
                         alt={game.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

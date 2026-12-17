@@ -1,3 +1,16 @@
+@font-face {
+  font-family: 'Nunito';
+  src: url('/fonts/nunito-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Open Sans';
+  src: url('/fonts/open-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 800;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -395,3 +408,16 @@ html.dark .ring-gray-100                { --tw-ring-color: rgb(255 255 255 / 0.0
 
 /* Dark red text on the yellow crayon badges stays dark */
 html.dark .bg-crayon-sun.text-mosai-red-dark { color: #7A1414; }
+
+/* Prevent transformed decoration extending the mobile viewport before JS. */
+#root { overflow-x: clip; }
+main h1, main h2 { overflow-wrap: anywhere; }
+
+/* Leave anchored forms, carousels and overlays in the normal rendering flow.
+   Defer layout and paint of off-screen content until the parent scrolls near. */
+@media screen {
+  .long-page:not(:has(:target)) > section:nth-of-type(n+3):not([id]):not(:has(.fixed)) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 680px;
+  }
+}

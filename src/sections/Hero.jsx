@@ -1,3 +1,5 @@
+import Photo from '../components/Photo'
+import useSlideWindow from '../hooks/useSlideWindow'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight, MapPin, ShieldCheck, Sparkles,
@@ -21,6 +23,7 @@ export default function Hero() {
   const p     = campusInfo.profile
   const slides = hero.slides
   const [index, go] = useSlideshow(slides.length, 6000)
+  const visibleSlide = useSlideWindow(index, slides.length)
   const current = slides[index]
 
   const facts = [
@@ -33,16 +36,16 @@ export default function Hero() {
   return (
     <section className="relative min-h-[100svh] flex flex-col overflow-hidden bg-mosai-blue-dark">
       {/* Slides: cross-fade, the visible one drifts slowly (Ken Burns) */}
-      {slides.map((s, i) => (
-        <img
+      {slides.map((s, i) => visibleSlide(i) && (
+        <Photo
           key={`${campus}-${i}`}
-          src={s.img}
+          src={s.img} sizes="100vw"
           alt={i === index ? s.alt : ''}
           aria-hidden={i !== index}
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1400ms] ease-in-out ${i === index ? 'opacity-100 slide-kenburns' : 'opacity-0'}`}
           style={{ objectPosition: s.pos }}
-          loading={i === 0 ? 'eager' : 'lazy'}
-          fetchPriority={i === 0 ? 'high' : undefined}
+          loading="eager"
+          fetchPriority={i === index ? 'high' : 'low'}
           decoding="async"
         />
       ))}

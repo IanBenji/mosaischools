@@ -1,3 +1,4 @@
+import Photo from '../components/Photo'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -110,7 +111,7 @@ export default function AboutBunono() {
               <div className="mx-auto text-center">
                 {/* No name or portrait, at the school's request */}
                 <div className="w-28 h-28 rounded-full bg-white flex items-center justify-center shadow-lg ring-8 ring-mosai-red mx-auto">
-                  <img src={mosaiLogo} alt="MOSAI Schools crest" className="w-24 h-24 object-contain" loading="lazy" decoding="async" />
+                  <Photo src={mosaiLogo} alt="MOSAI Schools crest" className="w-24 h-24 object-contain" loading="lazy" decoding="async" />
                 </div>
                 <p className={`font-heading font-extrabold mt-4 ${INK}`}>Headteacher</p>
                 <p className="font-body text-sm text-mosai-red font-semibold">MOSAI Schools, Bunono Campus</p>
@@ -141,7 +142,7 @@ export default function AboutBunono() {
           <div className="grid grid-cols-1 md:grid-cols-[auto,1fr] gap-8 items-start">
             <div className="mx-auto text-center">
               <div className="w-64 sm:w-72 lg:w-80 aspect-[3/4] rounded-[2rem] overflow-hidden shadow-lg ring-8 ring-white bg-mosai-blue-light mx-auto -rotate-1">
-                <img src={imgDirector} alt={p.director} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                <Photo src={imgDirector} alt={p.director} className="w-full h-full object-cover" loading="lazy" decoding="async" />
               </div>
               <p className={`font-heading font-extrabold mt-4 ${INK}`}>{p.director}</p>
               <p className="font-body text-sm text-mosai-blue font-semibold">Director, MOSAI Schools</p>
@@ -244,7 +245,7 @@ export default function AboutBunono() {
                 onClick={() => setSpaceIdx(i)}
                 className="group relative cursor-pointer rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden aspect-[4/3] bg-zinc-200 shadow-md"
               >
-                <img src={sp.img} alt={sp.alt} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
+                <Photo src={sp.img} alt={sp.alt} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#43261A]/80 via-[#43261A]/10 to-transparent" />
                 <figcaption className="absolute bottom-0 left-0 right-0 p-3 sm:p-5">
                   <p className="font-heading font-extrabold text-white text-sm sm:text-lg leading-tight">{sp.label}</p>

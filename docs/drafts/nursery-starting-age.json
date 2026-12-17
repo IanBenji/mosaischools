@@ -1,0 +1,24 @@
+{
+  "slug": "nursery-starting-age",
+  "headline": "When should my child start nursery?",
+  "category": "Early years",
+  "image": "slides",
+  "description": "Use age bands as a starting point for a conversation with a teacher about the daily routine.",
+  "author": "MOSAI Schools",
+  "date": "",
+  "seoTitle": "When should my child start nursery? | MOSAI Schools",
+  "sections": [
+    [
+      "Compare the routines",
+      "At MOSAI, Toddler Class covers ages one to two and Baby Class usually covers two to three. Around the transition, ask about rest time, support with eating and how teachers introduce a new group."
+    ],
+    [
+      "Describe a typical day",
+      "Tell the teacher how your child asks for help and what comforts them when you leave. Ask how the first few mornings can be organised and how you will hear about the day."
+    ]
+  ],
+  "links": [
+    "/daycare",
+    "/nursery-school"
+  ]
+}

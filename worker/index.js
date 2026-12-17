@@ -1,3 +1,4 @@
+import { metrics } from './metrics.js'
 /*
  * MOSAI Schools Worker.
  *
@@ -78,6 +79,7 @@ async function handleContact(request, env) {
   const email   = clean(data.from_email, 200)
   const phone   = clean(data.phone, 40)
   const subject = clean(data.subject, 120) || 'Website message'
+  if (String(data.message).length > 5000) return json(413, { ok: false, error: 'too_long' })
   const message = cleanBody(data.message)
 
   if (!name || !message || !EMAIL_RE.test(email)) return json(400, { ok: false, error: 'invalid' })
@@ -116,13 +118,22 @@ async function handleContact(request, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url)
+    if (url.pathname === '/api/metrics') return metrics(request, env, ctx)
     if (url.pathname === '/api/contact') {
       if (request.method !== 'POST') return json(405, { ok: false, error: 'method' })
       return handleContact(request, env)
     }
     if (url.pathname.startsWith('/api/')) return json(404, { ok: false, error: 'not_found' })
+    if (['GET', 'HEAD'].includes(request.method) &&
+        ['mosaischools.com', 'www.mosaischools.com'].includes(url.hostname)) {
+      const canonical = new URL(url)
+      canonical.protocol = 'https:'
+      canonical.hostname = 'www.mosaischools.com'
+      canonical.pathname = url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '').replace(/\/+$/, '') || '/'
+      if (canonical.href !== url.href) return Response.redirect(canonical.href, 301)
+    }
     return env.ASSETS.fetch(request)
   },
 }

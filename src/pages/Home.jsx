@@ -14,7 +14,7 @@ import HomeBunono    from './HomeBunono'
 /* Nalugala (flagship) home — the established, structured design. */
 function HomeNalugala() {
   return (
-    <main>
+    <main className="long-page">
       <Hero />
       <NewsTicker />
       <StatsBar />

@@ -1,3 +1,5 @@
+import { details } from './details'
+import { ACADEMIC_YEAR_2027, DATASETS } from './schoolData'
 /* Search and sharing metadata for every public page.
  *
  * One source of truth, used in two places:
@@ -22,6 +24,7 @@ const LOGO_URL = `${SITE_URL}/apple-touch-icon.png`
  * Titles stay under ~60 characters and descriptions under ~160, the lengths
  * Google shows before cutting them off. `crumb` is the page's breadcrumb name. */
 export const PAGES = {
+  ...details,
   '/': {
     title: 'MOSAI Schools | Nursery & Primary School in Katabi, Wakiso',
     description:
@@ -40,7 +43,7 @@ export const PAGES = {
     crumb: 'Programs',
   },
   '/admissions': {
-    title: 'Admissions & Enrolment | MOSAI Schools, Katabi',
+    title: '2027 Admissions & Enrolment | MOSAI Schools, Katabi',
     description:
       'How to enrol your child at MOSAI Schools: the steps, the admission form, the fee structure and what to bring. Visit either campus in Katabi, Wakiso to begin.',
     crumb: 'Admissions',
@@ -115,7 +118,7 @@ export const PUBLIC_PATHS = Object.keys(PAGES)
 
 export function pageMeta(path) {
   if (path === '/admin' || path.startsWith('/admin/')) return { ...STAFF, path }
-  const page = PAGES[path]
+  const page = Object.hasOwn(PAGES, path) && PAGES[path]
   if (!page) return { ...NOT_FOUND, path }
   return { ...page, path, canonical: SITE_URL + (path === '/' ? '/' : path) }
 }
@@ -128,14 +131,15 @@ function campusSchool(slug) {
   const c = CAMPUSES[slug]
   const p = c.profile
   return {
-    '@type': ['ElementarySchool', 'Preschool'],
+    '@type': ['School', 'ElementarySchool', 'Preschool'],
     '@id': `${SITE_URL}/#campus-${slug}`,
     name: `${SITE_NAME}, ${c.name} Campus`,
     description: c.blurb,
-    url: `${SITE_URL}/`,
+    url: SITE_URL + '/campuses/' + slug,
+    ...(c.geo && { geo: { '@type': 'GeoCoordinates', ...c.geo } }),
     telephone: toE164(c.phone),
     email: c.email,
-    image: OG_IMAGE,
+    image: imageUrl(details['/campuses/' + slug]),
     parentOrganization: { '@id': ORG_ID },
     address: {
       '@type': 'PostalAddress',
@@ -201,15 +205,33 @@ export function structuredData(path) {
       inLanguage: 'en-UG',
     },
   ]
-  if (path === '/' || path === '/about' || path === '/contact') {
+  if (path.startsWith('/campuses/') || path === '/' || path === '/about' || path === '/contact') {
     graph.push(organization(), ...Object.keys(CAMPUSES).map(campusSchool))
+  }
+  const article = meta.date
+  if (article) graph.push({
+    '@type': 'Article', headline: meta.headline, description: meta.description,
+    image: imageUrl(meta), datePublished: article, mainEntityOfPage: meta.canonical,
+    author: { '@type': meta.author === SITE_NAME ? 'Organization' : 'Person', name: meta.author },
+    publisher: organization(), articleSection: meta.category,
+  })
+  if (path === '/calendar' && !DATASETS.events.url) {
+    for (const term of ACADEMIC_YEAR_2027.terms) {
+      graph.push({
+        '@type': 'Event', name: 'Term ' + term.term + ' 2027 opens (provisional)',
+        startDate: term.from, url: meta.canonical,
+        location: Object.keys(CAMPUSES).map(campusSchool),
+        organizer: organization(),
+      })
+    }
   }
   if (path !== '/') {
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: PAGES[path].crumb, item: meta.canonical },
+        ...(article ? [{ '@type': 'ListItem', position: 2, name: 'School news', item: SITE_URL + '/news' }] : []),
+        { '@type': 'ListItem', position: article ? 3 : 2, name: PAGES[path].crumb, item: meta.canonical },
       ],
     })
   }
@@ -224,6 +246,10 @@ const esc = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /* The head tags for a page as an HTML string (used at build time). */
+function imageUrl(meta) {
+  return meta.photo ? new URL(meta.photo.img, SITE_URL).href : OG_IMAGE
+}
+
 export function headHtml(path) {
   const m = pageMeta(path)
   const tags = [
@@ -234,24 +260,26 @@ export function headHtml(path) {
   if (!m.noindex) {
     tags.push(
       `<link data-seo rel="canonical" href="${m.canonical}" />`,
-      `<meta data-seo property="og:type" content="website" />`,
+      `<meta data-seo property="og:type" content="${m.date ? "article" : "website"}" />`,
       `<meta data-seo property="og:site_name" content="${SITE_NAME}" />`,
       `<meta data-seo property="og:locale" content="en_UG" />`,
       `<meta data-seo property="og:url" content="${m.canonical}" />`,
       `<meta data-seo property="og:title" content="${esc(m.title)}" />`,
       `<meta data-seo property="og:description" content="${esc(m.description)}" />`,
-      `<meta data-seo property="og:image" content="${OG_IMAGE}" />`,
-      `<meta data-seo property="og:image:width" content="1200" />`,
-      `<meta data-seo property="og:image:height" content="630" />`,
-      `<meta data-seo property="og:image:alt" content="MOSAI Schools Top Class learners in caps and gowns on graduation day" />`,
+      `<meta data-seo property="og:image" content="${esc(imageUrl(m))}" />`,
+      ...(m.photo ? [] : [`<meta data-seo property="og:image:width" content="1200" />`,
+      `<meta data-seo property="og:image:height" content="630" />`]),
+      `<meta data-seo property="og:image:alt" content="${esc(m.photo?.alt || "MOSAI Schools Top Class learners in caps and gowns on graduation day")}" />`,
       `<meta data-seo name="twitter:card" content="summary_large_image" />`,
       `<meta data-seo name="twitter:title" content="${esc(m.title)}" />`,
       `<meta data-seo name="twitter:description" content="${esc(m.description)}" />`,
-      `<meta data-seo name="twitter:image" content="${OG_IMAGE}" />`,
+      `<meta data-seo name="twitter:image" content="${esc(imageUrl(m))}" />`,
     )
     const ld = structuredData(path)
     // "<" is escaped so no value can close the script element early.
     if (ld) tags.push(`<script data-seo type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`)
   }
+  const token = import.meta.env.VITE_GOOGLE_SITE_VERIFICATION
+  if (path === '/' && token) tags.push('<meta data-seo name="google-site-verification" content="' + esc(token) + '" />')
   return tags.join('\n    ')
 }

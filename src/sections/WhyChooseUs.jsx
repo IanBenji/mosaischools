@@ -1,4 +1,5 @@
-﻿import { Check, BookOpen, Shield, Sparkles } from 'lucide-react'
+import Photo from '../components/Photo'
+import { Check, BookOpen, Shield, Sparkles } from 'lucide-react'
 
 import { NAL } from '../assets/nalugala-campus'
 
@@ -82,7 +83,7 @@ export default function WhyChooseUs() {
                     className="relative overflow-hidden shadow-xl ring-8 ring-cream bg-zinc-200"
                     style={{ height: 360, borderRadius: i % 2 ? '58% 42% 55% 45% / 45% 55% 45% 55%' : '46% 54% 42% 58% / 55% 42% 58% 45%' }}
                   >
-                    <img src={p.image} alt={p.imageAlt} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                    <Photo src={p.image} alt={p.imageAlt} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                   </div>
                   <div className="absolute -top-4 left-8 w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg rotate-3" style={{ backgroundColor: p.color }}>
                     <Icon className="w-8 h-8 text-white" />

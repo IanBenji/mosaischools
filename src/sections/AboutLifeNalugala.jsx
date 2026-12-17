@@ -1,3 +1,4 @@
+import Photo from '../components/Photo'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Sun, Moon } from 'lucide-react'
 import { NUTRITION, DAY_BOARDING, GAMES_SPORTS } from '../lib/schoolLife'
@@ -15,10 +16,10 @@ const POOL = { img: bunonoPhotos[16], cap: 'Swimming lessons (Bunono pool)', alt
 
 const SPORTS = ['Swimming', 'Soccer', 'Netball', 'Athletics', 'Basketball', 'Skating', 'Aerobics', 'Gymnastics']
 
-function Photo({ photo, className = '', capClass = '' }) {
+function CaptionedPhoto({ photo, className = '', capClass = '' }) {
   return (
     <figure className={`${className.includes('absolute') ? '' : 'relative'} overflow-hidden rounded-3xl bg-zinc-200 shadow-lg group ${className}`}>
-      <img src={photo.img} alt={photo.alt} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" decoding="async" />
+      <Photo src={photo.img} alt={photo.alt} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" decoding="async" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
       <figcaption className={`absolute bottom-3 left-3 right-3 font-heading font-bold text-white text-xs sm:text-sm drop-shadow ${capClass}`}>
         {photo.cap}
@@ -37,9 +38,9 @@ function Nutrition() {
           {/* Mosaic */}
           <div className="lg:col-span-7">
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              <Photo photo={NAL.farmSign} className="col-span-2 h-64 sm:h-80" />
-              <Photo photo={NAL.gardenLesson} className="h-44 sm:h-56" />
-              <Photo photo={NAL.gardenOnion}  className="h-44 sm:h-56" />
+              <CaptionedPhoto photo={NAL.farmSign} className="col-span-2 h-64 sm:h-80" />
+              <CaptionedPhoto photo={NAL.gardenLesson} className="h-44 sm:h-56" />
+              <CaptionedPhoto photo={NAL.gardenOnion}  className="h-44 sm:h-56" />
             </div>
           </div>
 
@@ -82,14 +83,14 @@ function ArrangementCard({ data, photo, fee, icon, dark, inset }) {
   return (
     <article className={`flex flex-col rounded-3xl overflow-hidden shadow-xl ${dark ? 'bg-mosai-blue-dark text-white' : 'bg-white'}`}>
       <figure className="relative h-60 sm:h-72 bg-zinc-200">
-        <img src={photo.img} alt={photo.alt} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+        <Photo src={photo.img} alt={photo.alt} className="w-full h-full object-cover" loading="lazy" decoding="async" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
         <span className={`absolute top-4 left-4 inline-flex items-center gap-1.5 font-heading font-bold text-xs px-3 py-1.5 rounded-full shadow ${dark ? 'bg-mosai-red text-white' : 'bg-mosai-blue text-white'}`}>
           <Icon className="w-3.5 h-3.5" /> {data.tag}
         </span>
         <figcaption className="absolute bottom-3 left-4 font-heading font-bold text-sm text-white drop-shadow">{photo.cap}</figcaption>
         {inset && (
-          <img
+          <Photo
             src={inset.img}
             alt={inset.alt}
             className="hidden sm:block absolute -bottom-8 right-6 w-28 h-28 object-cover rounded-2xl ring-4 ring-mosai-blue-dark shadow-xl"
@@ -170,8 +171,8 @@ function GamesSports() {
 
           {/* Overlapping pair */}
           <div className="relative pb-16 sm:pb-20 sm:pr-10">
-            <Photo photo={NAL.playground} className="h-72 sm:h-96" />
-            <Photo
+            <CaptionedPhoto photo={NAL.playground} className="h-72 sm:h-96" />
+            <CaptionedPhoto
               photo={POOL}
               className="absolute -bottom-2 right-0 w-1/2 sm:w-[46%] h-40 sm:h-52 ring-8 ring-gray-50"
             />

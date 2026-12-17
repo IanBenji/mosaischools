@@ -79,31 +79,9 @@ export default function Privacy() {
             </p>
           </Section>
 
-          <Section title="5. Cookies &amp; Analytics">
-            <p>
-              This website uses Google Analytics to understand how the site is used, so that we can
-              improve it for families. Google Analytics sets cookies and records information such as:
-            </p>
-            <ul>
-              <li>the number of visits and how many are first time visitors;</li>
-              <li>which pages were viewed, in what order, and for how long;</li>
-              <li>the approximate location (country, region and city) derived from the internet connection;</li>
-              <li>the type of device, browser and operating system used;</li>
-              <li>how the visitor reached us, such as a search engine, a social media link, or by typing the address.</li>
-            </ul>
-            <p>
-              <strong>We cannot identify you personally from this.</strong> Analytics reports show
-              anonymous, aggregated patterns, for example "42 people from Kampala read the Admissions
-              page on a mobile phone this week". They do not tell us any visitor's name, email address,
-              phone number or exact address, and we have no way of linking a visit to a particular
-              person. Your IP address is anonymised before it is stored. We only learn who you are if
-              you choose to tell us, by submitting a form or contacting us directly.
-            </p>
-            <p>
-              We do not use advertising cookies and we do not sell or share analytics data with
-              advertisers. You may opt out of Google Analytics entirely by installing Google's browser
-              add on, or by using your browser's "do not track" and cookie blocking settings.
-            </p>
+          <Section title="5. Website analytics">
+            <p>When enabled, we use Google Analytics to count visits to public pages, contact clicks and application steps. We send a temporary random identifier, the public page path, campus and action. This reporting does not use analytics cookies or include application answers, names, phone numbers or email addresses.</p>
+            <p>We skip these events when your browser signals Global Privacy Control or Do Not Track. You can still use the forms.</p>
           </Section>
 
           <Section title="6. Contacting Us on WhatsApp">

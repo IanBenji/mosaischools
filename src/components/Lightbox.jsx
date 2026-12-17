@@ -1,9 +1,10 @@
+import Photo from '../components/Photo'
 import { useEffect } from 'react'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
 
 /* Reusable image lightbox. Parent owns the open index:
  *   const [idx, setIdx] = useState(null)
- *   <img onClick={() => setIdx(i)} />
+ *   <Photo onClick={() => setIdx(i)} />
  *   <Lightbox photos={PHOTOS} index={idx} setIndex={setIdx} />
  * Each photo may use { img | src } and { cap | caption }.
  */
@@ -64,7 +65,7 @@ export default function Lightbox({ photos, index, setIndex }) {
       )}
 
       <figure className="max-w-5xl w-full mx-14 sm:mx-20 flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
-        <img
+        <Photo
           key={index}
           src={src}
           alt={cap || ''}

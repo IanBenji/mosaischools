@@ -1,0 +1,24 @@
+{
+  "slug": "transport-questions",
+  "headline": "Questions to ask about school transport",
+  "category": "Transport",
+  "image": "front",
+  "description": "Check the pickup point and the arrangements for changes before the first journey.",
+  "author": "MOSAI Schools",
+  "date": "",
+  "seoTitle": "Questions to ask about school transport | MOSAI Schools",
+  "sections": [
+    [
+      "Walk to the meeting point",
+      "Ask the office to confirm the exact stop and the window for collection. Try the walk with the adult who will meet the learner. Check how delays are communicated."
+    ],
+    [
+      "Plan for a change",
+      "Find out who to contact if a learner will miss a journey or a different adult will collect them. Confirm the procedure with the office before the first day."
+    ]
+  ],
+  "links": [
+    "/school-transport",
+    "/contact"
+  ]
+}

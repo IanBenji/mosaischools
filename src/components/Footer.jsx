@@ -1,15 +1,12 @@
+import Photo from '../components/Photo'
+import { guides } from '../lib/details'
 import { Link } from 'react-router-dom'
 import { MapPin, Phone, Mail, MessageCircle } from 'lucide-react'
 import { useCampus } from '../context/CampusContext'
 import { MOSAI_ETHOS } from '../lib/campus'
 import mosaiLogo from '../assets/mosailogo-removebg-preview.png'
 
-const socialIcons = [
-  { label: 'Facebook',    path: 'M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z' },
-  { label: 'X (Twitter)', path: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z' },
-  { label: 'Instagram',   path: 'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z' },
-  { label: 'YouTube',     path: 'M19.59 6.69a4.83 4.83 0 01-3.77-2.75 12.27 12.27 0 00-8.45 0 4.83 4.83 0 01-3.77 2.75A5 5 0 002 11.5v1A5 5 0 004.41 17.31a4.83 4.83 0 013.77 2.75 12.27 12.27 0 008.45 0 4.83 4.83 0 013.77-2.75A5 5 0 0022 12.5v-1a5 5 0 00-2.41-4.81zM10 15V9l5 3-5 3z' },
-]
+
 
 const quickLinks = [
   { label: 'Home',         to: '/' },
@@ -56,7 +53,7 @@ export default function Footer() {
           <div>
             <div className="flex items-center gap-2 mb-4">
               <div className="w-11 h-11 bg-white rounded-2xl flex items-center justify-center p-1">
-                <img src={mosaiLogo} alt="MOSAI Schools" className="w-full h-full object-contain" />
+                <Photo src={mosaiLogo} alt="MOSAI Schools" className="w-full h-full object-contain" />
               </div>
               <span className="font-heading font-extrabold text-lg leading-tight">
                 MOSAI Schools
@@ -71,20 +68,11 @@ export default function Footer() {
                 <span key={v} className="font-heading text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/10">{v}</span>
               ))}
             </div>
-            <div className="flex gap-3">
-              {socialIcons.map((social, i) => (
-                <a
-                  key={i}
-                  href="#"
-                  aria-label={social.label}
-                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition-colors duration-200"
-                >
-                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                    <path d={social.path} />
-                  </svg>
-                </a>
+            <nav aria-label="Our campuses and services" className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+              {Object.entries(guides).map(([path, guide]) => (
+                <Link key={path} to={path} className="underline underline-offset-4 hover:text-white">{guide.crumb}</Link>
               ))}
-            </div>
+            </nav>
           </div>
 
           {/* Quick Links */}

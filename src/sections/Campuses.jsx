@@ -1,3 +1,5 @@
+import Photo from '../components/Photo'
+import { Link } from 'react-router-dom'
 import { MapPin, CalendarDays, ArrowRight } from 'lucide-react'
 import { CAMPUSES } from '../lib/campus'
 import { NAL } from '../assets/nalugala-campus'
@@ -63,7 +65,7 @@ export default function Campuses() {
               >
                 {/* Campus photo */}
                 <div className="relative aspect-[16/9] overflow-hidden">
-                  <img
+                  <Photo
                     src={campus.photo}
                     alt={campus.photoAlt}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -84,7 +86,7 @@ export default function Campuses() {
                       }`}>
                         {campus.badge}
                       </span>
-                      <h3 className="font-heading font-extrabold text-2xl text-mosai-blue-dark mt-3">{campus.name}</h3>
+                      <h3 className="font-heading font-extrabold text-2xl text-mosai-blue-dark mt-3"><Link to={isBlue ? "/campuses/nalugala" : "/campuses/bunono"} className="hover:underline">{campus.name}</Link></h3>
                     </div>
                     <div className={`w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center ${
                       isBlue ? 'bg-mosai-blue-light' : 'bg-mosai-red-light'

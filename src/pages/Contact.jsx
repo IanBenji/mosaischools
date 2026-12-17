@@ -1,4 +1,7 @@
-﻿import { useState } from 'react'
+import Photo from '../components/Photo'
+import { trackEvent } from '../lib/analytics'
+import { useLocation } from 'react-router-dom'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   MapPin, Phone, Mail, Clock, Send, ArrowRight,
@@ -32,7 +35,9 @@ const SUBJECTS = [
 /* `defaultSubject` pre-selects the dropdown so a form embedded on, say, the
  * Scholarships page arrives in the inbox already labelled. */
 export function ContactForm({ defaultSubject = '' }) {
-  const blank = { name: '', email: '', phone: '', subject: defaultSubject, message: '', website: '' }
+  const { campus } = useCampus()
+  const { hash } = useLocation()
+  const blank = { name: '', email: '', phone: '', subject: defaultSubject || (hash === "#visit" ? "Book a School Visit" : ""), message: '', website: '' }
   const [form, setForm]       = useState(blank)
   const [errs, setErrs]       = useState({})
   const [loading, setLoading] = useState(false)
@@ -78,10 +83,11 @@ export function ContactForm({ defaultSubject = '' }) {
           from_name: sanitize(form.name),
           from_email: sanitize(form.email),
           phone:      sanitize(form.phone),
-          subject:    sanitize(form.subject),
+          subject:    sanitize(form.subject + ' - ' + campus),
           message:    sanitize(form.message, 2000),
         })
       setSent(true)
+      if (form.subject === 'Book a School Visit') trackEvent('visit_request', { campus })
     } catch {
       setErrs({ captcha: 'Failed to send message. Please try again or email us directly.' })
       setCaptchaOk(false)
@@ -138,7 +144,7 @@ export function ContactForm({ defaultSubject = '' }) {
   )
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-5">
+    <form id="visit" onSubmit={submit} noValidate className="scroll-mt-28 space-y-5">
       {/* Honeypot — hidden from humans, bots fill it in */}
       <input
         type="text"
@@ -440,7 +446,7 @@ export default function Contact() {
 
               {/* Campus image — active campus */}
               <div className="relative rounded-2xl overflow-hidden group shadow-md">
-                <img
+                <Photo
                   key={campus}
                   src={campusHero}
                   alt={`${campusInfo.name} Campus`}

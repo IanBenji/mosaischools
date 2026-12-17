@@ -14,9 +14,8 @@
     // non-existent URL as a copy of the home page.
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
-    // Only API calls reach the Worker code; every other request is served
-    // straight from the static files.
-    "run_worker_first": ["/api/*"]
+    // Canonical redirects run before Cloudflare resolves clean asset URLs.
+    "run_worker_first": true
   },
   // Contact and Donate form emails. Requires Email Routing on mosaischools.com.
   // The inbox is the MAIL_TO secret (set in the Cloudflare dashboard, Worker >

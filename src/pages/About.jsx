@@ -1,4 +1,5 @@
-﻿import { Link } from 'react-router-dom'
+import Photo from '../components/Photo'
+import { Link } from 'react-router-dom'
 import {
   Heart, Star, Shield, Lightbulb,
   MapPin, Globe, ArrowRight,
@@ -227,7 +228,7 @@ export default function About() {
               <div className="lg:col-span-4">
                 <div className={`rounded-3xl p-8 text-center ${isBunono ? 'bg-mosai-red-light' : 'bg-mosai-blue-light'}`}>
                   <div className="w-24 h-24 rounded-full mx-auto flex items-center justify-center mb-4 bg-white shadow-sm">
-                    <img src={mosaiLogo} alt="MOSAI Schools crest" className="w-20 h-20 object-contain" loading="lazy" decoding="async" />
+                    <Photo src={mosaiLogo} alt="MOSAI Schools crest" className="w-20 h-20 object-contain" loading="lazy" decoding="async" />
                   </div>
                   {p.headteacher && <p className="font-heading font-extrabold text-lg text-mosai-blue-dark">{p.headteacher}</p>}
                   <p className={`font-body text-sm font-semibold ${isBunono ? 'text-mosai-red' : 'text-mosai-blue'}`}>Headteacher</p>
@@ -269,13 +270,13 @@ export default function About() {
             {/* Photo collage */}
             <div className="grid grid-cols-2 gap-3 h-[480px]">
               <div className="rounded-3xl overflow-hidden row-span-2 bg-zinc-200 shadow-lg">
-                <img src={imgStory1} alt="A MOSAI learner speaking into a microphone in the school garden" className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                <Photo src={imgStory1} alt="A MOSAI learner speaking into a microphone in the school garden" className="w-full h-full object-cover" loading="lazy" decoding="async" />
               </div>
               <div className="rounded-3xl overflow-hidden bg-zinc-200 shadow-lg">
-                <img src={imgStory2} alt="Young MOSAI learners in costume performing a drama on stage" className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                <Photo src={imgStory2} alt="Young MOSAI learners in costume performing a drama on stage" className="w-full h-full object-cover" loading="lazy" decoding="async" />
               </div>
               <div className="rounded-3xl overflow-hidden relative bg-zinc-200 shadow-lg">
-                <img src={imgStory3} alt="A guest speaker addressing parents and learners at a MOSAI celebration" className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                <Photo src={imgStory3} alt="A guest speaker addressing parents and learners at a MOSAI celebration" className="w-full h-full object-cover" loading="lazy" decoding="async" />
                 <div className="absolute inset-0 bg-mosai-blue-dark/65 flex flex-col items-center justify-center text-white text-center p-4">
                   <p className="font-heading font-extrabold text-4xl">2025</p>
                   <p className="font-body text-xs text-blue-200 mt-1">Founded, Nalugala Campus</p>
@@ -327,7 +328,7 @@ export default function About() {
             <div className="lg:col-span-4">
               <div className="relative">
                 <div className="rounded-3xl overflow-hidden shadow-2xl aspect-[3/4] bg-zinc-200">
-                  <img
+                  <Photo
                     src={imgDirector}
                     alt="Director, MOSAI Schools"
                     className="w-full h-full object-cover"
@@ -446,7 +447,7 @@ export default function About() {
               return (
                 <div key={c.name} className="grid grid-cols-1 lg:grid-cols-2 rounded-3xl overflow-hidden shadow-md">
                   <div className={`relative h-72 lg:h-auto bg-zinc-200 ${imgRight ? 'lg:order-2' : ''}`}>
-                    <img
+                    <Photo
                       src={c.image}
                       alt={c.imageAlt}
                       className="w-full h-full object-cover"
@@ -552,7 +553,7 @@ export default function About() {
                 >
                   {fac.photo ? (
                     <>
-                      <img
+                      <Photo
                         src={fac.photo.img}
                         alt={fac.photo.alt}
                         className="absolute inset-0 w-full h-full object-cover"
@@ -580,7 +581,7 @@ export default function About() {
 
       {/* 10 — CTA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <section className="relative h-80 overflow-hidden">
-        <img
+        <Photo
           src={imgCta}
           alt=""
           aria-hidden

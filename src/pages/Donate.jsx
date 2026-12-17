@@ -1,3 +1,4 @@
+import Photo from '../components/Photo'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -318,7 +319,7 @@ export function DonationForm({ theme = 'nalugala' }) {
                 {/* Official logos on a white tile (MTN on its own yellow), so they keep their true colours
                     whichever chip state or theme is showing. */}
                 <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/5" style={m.id === 'mtn' ? { backgroundColor: m.color } : undefined}>
-                  <img src={METHOD_LOGOS[m.id]} alt="" className="max-h-full max-w-full object-contain" />
+                  <Photo src={METHOD_LOGOS[m.id]} alt="" className="max-h-full max-w-full object-contain" />
                 </span>
                 {m.label}
               </button>
@@ -438,7 +439,7 @@ export function DonatePage({ variant = 'nalugala' }) {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-6 sm:overflow-visible sm:px-0">
             {STRIPS[variant].map((p, i) => (
-              <img
+              <Photo
                 key={i} src={p.img} alt={p.alt} loading="lazy" decoding="async"
                 className={`h-28 w-40 shrink-0 snap-start rounded-2xl object-cover shadow-sm sm:h-32 sm:w-full ${bunono ? (i % 2 ? 'rotate-1' : '-rotate-1') : ''}`}
               />

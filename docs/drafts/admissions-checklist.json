@@ -1,0 +1,24 @@
+{
+  "slug": "admissions-checklist",
+  "headline": "Applying for a 2027 place at MOSAI",
+  "category": "Admissions",
+  "image": "gate",
+  "description": "Organise a campus visit and the paperwork for your preferred class.",
+  "author": "MOSAI Schools",
+  "date": "",
+  "seoTitle": "Applying for a 2027 place at MOSAI | MOSAI Schools",
+  "sections": [
+    [
+      "Confirm the class first",
+      "Choose the campus and tell the office when you hope to start. For a transfer, ask which reports to bring. Confirm availability before arranging a move."
+    ],
+    [
+      "Keep a copy",
+      "Use the school’s latest application form and keep a record of the date you submitted it. Ask when to follow up. An application receipt does not guarantee a place."
+    ]
+  ],
+  "links": [
+    "/admissions",
+    "/downloads"
+  ]
+}

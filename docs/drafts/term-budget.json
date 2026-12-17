@@ -1,0 +1,24 @@
+{
+  "slug": "term-budget",
+  "headline": "How to build a school fees budget",
+  "category": "Fees",
+  "image": "gate",
+  "description": "Make room for supplies and transport when comparing term quotations.",
+  "author": "MOSAI Schools",
+  "date": "",
+  "seoTitle": "How to build a school fees budget | MOSAI Schools",
+  "sections": [
+    [
+      "Separate one-off costs",
+      "Write down the class tuition confirmed by the school. Keep first-time purchases such as uniforms apart from recurring items like exercise books. Ask which items are already included."
+    ],
+    [
+      "Compare like with like",
+      "For a day learner, add both journeys. For boarding, use the published boarding amount and check the packing list. Leave space for costs that need an office quotation."
+    ]
+  ],
+  "links": [
+    "/school-fees",
+    "/downloads"
+  ]
+}

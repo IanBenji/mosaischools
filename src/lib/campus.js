@@ -27,9 +27,17 @@ const CHOICE_KEY  = 'mosai.campus.chosen'   // records that the visitor made an 
 
 export const DEFAULT_CAMPUS = 'nalugala'
 
+// Only use coordinates supplied and verified by the school.
+function coordinates(value) {
+  if (!/^[-+]?\d+(?:\.\d+)?,\s*[-+]?\d+(?:\.\d+)?$/.test(value)) return
+  const [latitude, longitude] = value.split(',').map(Number)
+  if (Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180) return { latitude, longitude }
+}
+
 export const CAMPUSES = {
   nalugala: {
     name: 'Nalugala',
+    geo: coordinates(import.meta.env.VITE_NALUGALA_GEO),
     tagline: 'Flagship Campus · Est. 2025',
     blurb: 'Our main campus on Garuga Road, with a swimming pool, boarding and modern classrooms.',
     location: 'Garuga Road, off Kampala to Entebbe Rd',
@@ -79,7 +87,7 @@ export const CAMPUSES = {
       welcome:     null,               // flagship uses the Director's message
       staff:       null,
     },
-    mapQuery: 'Garuga Road, Katabi, Wakiso District, Uganda',
+    mapQuery: 'MOSAI Schools Nalugala, Garuga Road, Katabi, Wakiso District, Uganda',
     // Visual personality — Nalugala reads calm "lake & sky".
     theme: {
       heroGradient: 'linear-gradient(158deg, #153764 0%, #2E6BB8 52%, #6EC6F2 100%)',
@@ -93,6 +101,7 @@ export const CAMPUSES = {
   },
   bunono: {
     name: 'Bunono',
+    geo: coordinates(import.meta.env.VITE_BUNONO_GEO),
     tagline: 'New Campus · Opened 2026',
     blurb: 'Our newest campus in Bunono Village, the same MOSAI care, closer to home.',
     location: 'Bunono Village, Kabaale Ward, Katabi',
@@ -143,7 +152,7 @@ export const CAMPUSES = {
       staff:
         'Our school is run by a competent and qualified team that nurtures learners in both academic and moral affairs to bring up a holistic person. Led by an experienced headteacher, our teaching staff are fully qualified to Ministry of Education and Sports standards, from Grade III to graduate level, with many pursuing further upgrading courses at university. Our support staff are well trained in their areas of speciality and committed to the warm customer care that families know us for.',
     },
-    mapQuery: 'Katabi Town Council, Wakiso District, Uganda',
+    mapQuery: 'MOSAI Schools Bunono, Bunono Village, Kabaale Ward, Katabi Town Council, Wakiso District, Uganda',
     // Visual personality — Bunono reads fresh "garden & growing".
     theme: {
       heroGradient: 'linear-gradient(158deg, #7A1414 0%, #E14B4B 52%, #FF8A6B 100%)',
@@ -158,6 +167,10 @@ export const CAMPUSES = {
 }
 
 // Shared across every MOSAI campus — vision, mission and the four core values.
+for (const campus of Object.values(CAMPUSES)) {
+  if (campus.geo) campus.mapQuery = campus.geo.latitude + ',' + campus.geo.longitude
+}
+
 export const MOSAI_ETHOS = {
   vision:  'To become a model centre of excellence in Mathematics, Science, Technology and Innovation.',
   mission: 'To provide a conducive environment where learners can acquire knowledge, grow and develop to their full potential for self reliance.',
@@ -211,7 +224,10 @@ function writeStorage(store, key, value) {
     return false
   }
 }
-const local = () => (typeof window === 'undefined' ? null : window.localStorage)
+function local() {
+  try { return typeof window === 'undefined' ? null : window.localStorage }
+  catch { return null }
+}
 
 /* The saved choice, or null if there is no valid one. */
 export function readCampusChoice() {
@@ -219,7 +235,7 @@ export function readCampusChoice() {
   if (!store) return null
   const flag = readStorage(store, CHOICE_KEY)
   const slug = readStorage(store, STORAGE_KEY)
-  if (slug !== null && !CAMPUSES[slug]) {
+  if (slug !== null && !Object.hasOwn(CAMPUSES, slug)) {
     // Corrupt or out of date: forget it rather than keep tripping over it.
     writeStorage(store, STORAGE_KEY, null)
     writeStorage(store, CHOICE_KEY, null)

@@ -39,7 +39,7 @@ export default function Announcements() {
           </Link>
         </div>
 
-        {loading ? (
+        {loading && !items.length ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[0, 1, 2].map(i => (
               <div key={i} className="animate-pulse rounded-3xl bg-white p-6 shadow-sm">
@@ -80,7 +80,7 @@ export default function Announcements() {
                       className="mt-1 text-sm font-bold font-heading inline-flex items-center gap-1 hover:gap-2 transition-all"
                       style={{ color: colour }}
                     >
-                      Read More <ArrowRight className="w-4 h-4" />
+                      School news <ArrowRight className="w-4 h-4" />
                     </Link>
                   </div>
                 </div>

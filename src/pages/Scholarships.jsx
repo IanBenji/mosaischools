@@ -1,3 +1,4 @@
+import Photo from '../components/Photo'
 import { Link } from 'react-router-dom'
 import {
   GraduationCap, HeartHandshake, Sparkles, Users,
@@ -82,7 +83,7 @@ export default function Scholarships() {
             </div>
 
             <div className="relative">
-              <img
+              <Photo
                 src={purposeImg}
                 alt="MOSAI Schools learners"
                 className="h-80 w-full rounded-3xl object-cover shadow-xl sm:h-96"

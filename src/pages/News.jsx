@@ -1,3 +1,4 @@
+import { ArticleCards } from './DetailPage'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -34,7 +35,7 @@ export default function News() {
   const wa         = campusInfo.whatsapp.replace(/[^\d]/g, '')
 
   return (
-    <main className="bg-mist">
+    <main className="long-page bg-mist">
 
       <PageHeader
         crumb="News"
@@ -60,6 +61,7 @@ export default function News() {
           </Link>
         </div>
       </PageHeader>
+      <ArticleCards />
 
       <section className="bg-mist-deep py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -94,7 +96,7 @@ export default function News() {
                 )}
               </div>
 
-              {announcements.loading ? (
+              {announcements.loading && !announcements.rows.length ? (
                 <LoadingRows count={3} />
               ) : shown.length === 0 ? (
                 <EmptyState icon={Megaphone} title="Nothing posted just yet">
@@ -143,7 +145,7 @@ export default function News() {
                                 className="group inline-flex items-center gap-1.5 font-heading text-sm font-bold"
                                 style={{ color: colour }}
                               >
-                                Read more
+                                {item.link === "/calendar" ? "View term dates" : item.link === "/admissions" ? "Explore admissions" : "Details for " + item.title}
                                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                               </Link>
                             ) : (
@@ -154,7 +156,7 @@ export default function News() {
                                 className="inline-flex items-center gap-1.5 font-heading text-sm font-bold"
                                 style={{ color: colour }}
                               >
-                                Read more <ArrowUpRight className="h-4 w-4" />
+                                {item.link === "/calendar" ? "View term dates" : item.link === "/admissions" ? "Explore admissions" : "Details for " + item.title} <ArrowUpRight className="h-4 w-4" />
                               </a>
                             ))}
                             <a

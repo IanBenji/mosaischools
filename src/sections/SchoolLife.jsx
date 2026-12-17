@@ -1,4 +1,5 @@
-﻿import { NAL } from '../assets/nalugala-campus'
+import Photo from '../components/Photo'
+import { NAL } from '../assets/nalugala-campus'
 
 // Every caption below describes what is actually in its photograph.
 import imgGraduation from '../assets/TON_8855.webp'  // nursery graduates celebrating
@@ -68,7 +69,7 @@ export default function SchoolLife() {
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4 auto-rows-[180px] sm:auto-rows-[220px]">
           {tiles.map((t) => (
             <figure key={t.kicker} className={`relative rounded-3xl overflow-hidden group bg-zinc-200 ${t.span || ''}`}>
-              <img
+              <Photo
                 src={t.img}
                 alt={t.alt}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"

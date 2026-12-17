@@ -1,3 +1,4 @@
+import { useLocation, useNavigate } from 'react-router-dom'
 import { createContext, useContext, useState, useRef, useCallback, useEffect } from 'react'
 import {
   CAMPUSES, DEFAULT_CAMPUS, CAMPUS_STORAGE_KEYS,
@@ -21,28 +22,51 @@ const CLEAR_AT  = 950   // ms — remove the curtain once it has wiped away
  * appears while it is false. Switching plays a brief campus-coloured curtain
  * wipe (see CampusTransition); `switching` holds the incoming slug meanwhile. */
 export function CampusProvider({ children }) {
-  const [campus, setCampusState] = useState(() => readCampusChoice() ?? DEFAULT_CAMPUS)
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const explicit = /^\/campuses\/(nalugala|bunono)\/?$/.exec(pathname)?.[1]
+  const [savedCampus, setCampusState] = useState(() => readCampusChoice() ?? DEFAULT_CAMPUS)
+  const campus = explicit || savedCampus
   const [chosen, setChosen]       = useState(() => readCampusChoice() !== null)
   const [switching, setSwitching] = useState(null)   // incoming slug during the wipe
   const timers = useRef([])
 
+  // Remember a direct campus visit when following a shared route, even without storage.
+  const [previousPath, setPreviousPath] = useState(null)
+  if (previousPath !== pathname) {
+    setPreviousPath(pathname)
+    if (explicit) {
+      setCampusState(explicit)
+      setChosen(true)
+    }
+  }
+  useEffect(() => {
+    if (explicit) saveCampusChoice(explicit)
+  }, [explicit])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
   /* Persist + switch to a campus. Used by both the picker and the navbar. Always
    * records the choice (so the popup stops appearing) even when the visitor picks
    * the campus they are already viewing; only plays the wipe when it changes. */
   const chooseCampus = useCallback((slug) => {
-    if (!CAMPUSES[slug]) return
+    if (!Object.hasOwn(CAMPUSES, slug)) return
     saveCampusChoice(slug)   // if storage is blocked this lasts for the visit only
     setChosen(true)
-    if (slug === campus) return
-    setSwitching(slug)
     timers.current.forEach(clearTimeout)
+    if (slug === campus) {
+      setSwitching(null)
+      setCampusState(slug)
+      return
+    }
+    setSwitching(slug)
     timers.current = [
-      setTimeout(() => setCampusState(slug), SWAP_AT),
+      setTimeout(() => {
+        setCampusState(slug)
+        if (explicit) navigate('/campuses/' + slug)
+      }, SWAP_AT),
       setTimeout(() => setSwitching(null), CLEAR_AT),
     ]
-  }, [campus])
+  }, [campus, explicit, navigate])
 
   /* A choice made in another tab applies here too, without the curtain, so two
    * open tabs never disagree about which campus the family is at. */
@@ -62,7 +86,7 @@ export function CampusProvider({ children }) {
       value={{
         campus,
         campusInfo: CAMPUSES[campus],
-        chosen,
+        chosen: Boolean(explicit) || chosen,
         chooseCampus,
         setCampus: chooseCampus,   // alias — navbar switcher
         switching,

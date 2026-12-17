@@ -12,7 +12,7 @@ export default function ScrollRestoration() {
     const seek = () => {
       const el = document.getElementById(decodeURIComponent(hash.slice(1)))
       if (el) el.scrollIntoView({ block: 'start' })
-      else if (tries++ < 20) timer = setTimeout(seek, 50)   // page may still be rendering
+      else if (tries++ < 120) timer = setTimeout(seek, 50)   // page may still be rendering
       else window.scrollTo(0, 0)
     }
     seek()

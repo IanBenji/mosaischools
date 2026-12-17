@@ -15,19 +15,8 @@ import RouteSeo            from './components/RouteSeo'
 import WhatsAppButton      from './components/WhatsAppButton'
 
 // Public pages
-import Home         from './pages/Home'
-import About        from './pages/About'
-import Programs     from './pages/Programs'
-import Admissions   from './pages/Admissions'
-import Scholarships from './pages/Scholarships'
-import Donate       from './pages/Donate'
-import News         from './pages/News'
-import Calendar     from './pages/Calendar'
-import Downloads    from './pages/Downloads'
-import Gallery      from './pages/Gallery'
-import Contact      from './pages/Contact'
-import Privacy      from './pages/Privacy'
-import Terms        from './pages/Terms'
+import DetailPage from './pages/DetailPage'
+import { details } from './lib/details'
 import NotFound     from './pages/NotFound'
 
 /* Staff content checker at /admin. Unlisted, disallowed in robots.txt, and
@@ -108,7 +97,8 @@ export function AppShell({ children }) {
 
 /* Everything inside the router. The browser wraps it in a BrowserRouter; the
  * prerender wraps it in a StaticRouter so each page is written out as HTML. */
-export function AppRoutes() {
+export function AppRoutes({ pages }) {
+  const { Home, About, Programs, Admissions, Scholarships, Donate, News, Calendar, Downloads, Gallery, Contact, Privacy, Terms } = pages
   return (
       <>
         <RouteSeo />
@@ -182,6 +172,7 @@ export function AppRoutes() {
             <>
               <Navbar />
               <ScrollToTop />
+              <Suspense fallback={<div className="min-h-screen pt-40 text-center" role="status">Loading...</div>}>
               <Routes>
                 <Route path="/"             element={<Home />}         />
                 <Route path="/about"        element={<About />}        />
@@ -196,8 +187,10 @@ export function AppRoutes() {
                 <Route path="/contact"      element={<Contact />}      />
                 <Route path="/privacy"      element={<Privacy />}      />
                 <Route path="/terms"        element={<Terms />}        />
+                {Object.keys(details).map(path => <Route key={path} path={path} element={<DetailPage path={path} />} />)}
                 <Route path="*"             element={<NotFound />}     />
               </Routes>
+              </Suspense>
               <WhatsAppButton />
               <Footer />
             </>
@@ -208,13 +201,13 @@ export function AppRoutes() {
   )
 }
 
-function App() {
+function App({ pages }) {
   return (
-    <AppShell>
-      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-        <AppRoutes />
-      </BrowserRouter>
-    </AppShell>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <AppShell>
+        <AppRoutes pages={pages} />
+      </AppShell>
+    </BrowserRouter>
   )
 }
 

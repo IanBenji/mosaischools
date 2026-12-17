@@ -131,7 +131,7 @@ export default function AdmissionsBunono() {
       <PhotoBand img={bunonoPhotos[12]} cap="Splash time" bg="bg-mist" />
 
       {/* Application form */}
-      <section id="apply" className="relative bg-cream py-16">
+      <section id="apply" className="scroll-mt-16 relative bg-cream py-16">
         <WaveDivider variant="scallop" color="#F3F6FA" flip className="absolute top-0 left-0 right-0" />
         <div className="relative z-[3] max-w-3xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-8">

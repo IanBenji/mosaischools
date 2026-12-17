@@ -44,19 +44,15 @@
          the wrong campus first. Search engines see the default campus. -->
     <script>
       try {
-        if (localStorage.getItem('mosai.campus.chosen') === '1' && localStorage.getItem('mosai.campus') === 'bunono') {
+        if (!location.pathname.startsWith('/campuses/') && localStorage.getItem('mosai.campus.chosen') === '1' && localStorage.getItem('mosai.campus') === 'bunono') {
           document.documentElement.className += ' campus-alt';
         }
       } catch (e) { /* storage blocked: show the default campus */ }
     </script>
     <style>.campus-alt #root[data-prerendered] { visibility: hidden; }</style>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Open+Sans:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="root"><!--app--></div>

@@ -1,10 +1,5 @@
 User-agent: *
 Allow: /
-
-# Portal routes are not part of the public site
-Disallow: /login
-Disallow: /admin
-Disallow: /teacher
-Disallow: /parent
+Disallow: /api/
 
 Sitemap: https://www.mosaischools.com/sitemap.xml

@@ -1,3 +1,4 @@
+import ArticleEditor from '../components/ArticleEditor'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -279,6 +280,7 @@ export default function Admin() {
             </p>
           </div>
         </header>
+        <ArticleEditor />
 
         {/* Drop zone */}
         <section

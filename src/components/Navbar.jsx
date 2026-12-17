@@ -1,3 +1,4 @@
+import Photo from '../components/Photo'
 import { useState, useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Menu, X, MapPin, ChevronDown, Check, Heart } from 'lucide-react'
@@ -226,7 +227,7 @@ export default function Navbar() {
                   ? 'bg-white/90 group-hover:bg-white'
                   : 'bg-white group-hover:bg-gray-50'
               }`}>
-                <img src={mosaiLogo} alt="MOSAI Schools" className="w-full h-full object-contain" />
+                <Photo src={mosaiLogo} alt="MOSAI Schools" className="w-full h-full object-contain" />
               </div>
               <span className={`font-heading font-extrabold text-xl leading-tight transition-colors duration-200 ${
                 isTransparent ? 'text-white' : 'text-mosai-blue-dark'
@@ -478,7 +479,7 @@ export default function Navbar() {
             <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
               <Link to="/" onClick={closeMenu} className="flex items-center gap-2">
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white p-1 ring-1 ring-gray-100">
-                  <img src={mosaiLogo} alt="" className="h-full w-full object-contain" />
+                  <Photo src={mosaiLogo} alt="" className="h-full w-full object-contain" />
                 </div>
                 <span className="font-heading text-base font-extrabold leading-none text-mosai-blue-dark">
                   MOSAI <span className="text-mosai-red">Schools</span>
