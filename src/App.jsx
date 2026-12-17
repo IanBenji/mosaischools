@@ -11,6 +11,7 @@ import CampusPicker        from './components/CampusPicker'
 import ScrollToTop         from './components/ScrollToTop'
 import ScrollRestoration   from './components/ScrollRestoration'
 import RouteAnalytics      from './components/RouteAnalytics'
+import RouteSeo            from './components/RouteSeo'
 import WhatsAppButton      from './components/WhatsAppButton'
 
 // Public pages
@@ -91,12 +92,26 @@ function VisitorChrome() {
   )
 }
 
-function App() {
+/* Providers that sit outside the router. Shared by the browser (App, below)
+ * and the build-time prerender (src/entry-server.jsx). */
+export function AppShell({ children }) {
   return (
     // <ThemeProvider>  (dark theme switched off for now)
     <AuthProvider>
       <CampusProvider>
-      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+        {children}
+      </CampusProvider>
+    </AuthProvider>
+    // </ThemeProvider>
+  )
+}
+
+/* Everything inside the router. The browser wraps it in a BrowserRouter; the
+ * prerender wraps it in a StaticRouter so each page is written out as HTML. */
+export function AppRoutes() {
+  return (
+      <>
+        <RouteSeo />
         <ScrollRestoration />
         <RouteAnalytics />
         <VisitorChrome />
@@ -189,10 +204,17 @@ function App() {
           } />
 
         </Routes>
+      </>
+  )
+}
+
+function App() {
+  return (
+    <AppShell>
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+        <AppRoutes />
       </BrowserRouter>
-      </CampusProvider>
-    </AuthProvider>
-    // </ThemeProvider>
+    </AppShell>
   )
 }
 

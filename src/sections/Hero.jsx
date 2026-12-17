@@ -66,7 +66,12 @@ export default function Hero() {
             </span>
           </div>
 
+          {/* The small first line says what and where the school is: it is the
+              page's main heading, so it is what search engines read first. */}
           <h1 className="font-heading font-extrabold text-5xl sm:text-6xl lg:text-7xl text-white leading-[1.05] mb-6">
+            <span className="mb-3 block font-body text-sm font-bold uppercase tracking-[0.18em] text-white/80 sm:text-base">
+              Nursery &amp; Primary School in Katabi, Wakiso
+            </span>
             {hero.headline}<br />
             <span className="crayon-underline" style={{ '--crayon-color': theme.crayon }}>{hero.accentWord}</span>
           </h1>

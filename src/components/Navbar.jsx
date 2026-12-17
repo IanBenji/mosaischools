@@ -42,6 +42,38 @@ const parentLinks = [
 // Routes that should light up the "For Parents" tab when active.
 const parentPaths = parentLinks.map(l => l.to)
 
+/* Keyboard support shared by the two header dropdowns (campus, For Parents).
+ * Arrow Down on the button opens the panel and moves to its first item; inside
+ * the panel the arrows, Home and End move between items; Escape and Tab close
+ * it, Escape returning focus to the button. Mouse and touch go through onClick. */
+function items(panel) {
+  return panel ? [...panel.querySelectorAll('a[href], button:not([disabled])')] : []
+}
+
+function onTriggerKey(e, open, setOpen, panelRef) {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+  e.preventDefault()
+  const last = e.key === 'ArrowUp'
+  if (!open) setOpen(true)
+  // The panel renders on the next frame when it was closed.
+  requestAnimationFrame(() => {
+    const list = items(panelRef.current)
+    list[last ? list.length - 1 : 0]?.focus()
+  })
+}
+
+function onPanelKey(e, setOpen, panelRef, triggerRef) {
+  const list = items(panelRef.current)
+  const at = list.indexOf(document.activeElement)
+  const move = (i) => { e.preventDefault(); list[(i + list.length) % list.length]?.focus() }
+  if (e.key === 'ArrowDown') move(at + 1)
+  else if (e.key === 'ArrowUp') move(at - 1)
+  else if (e.key === 'Home') move(0)
+  else if (e.key === 'End') move(list.length - 1)
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false); triggerRef.current?.focus() }
+  else if (e.key === 'Tab') setOpen(false)
+}
+
 export default function Navbar() {
   const [menuOpen,    setMenuOpen]    = useState(false)
   const [menuClosing, setMenuClosing] = useState(false)
@@ -83,10 +115,14 @@ export default function Navbar() {
   const isBunono = campus === 'bunono'
   const [campusOpen, setCampusOpen] = useState(false)
   const campusRef = useRef(null)
+  const campusBtnRef = useRef(null)
+  const campusPanelRef = useRef(null)
 
   // "For Parents" dropdown
   const [parentsOpen, setParentsOpen] = useState(false)
   const parentsRef = useRef(null)
+  const parentsBtnRef = useRef(null)
+  const parentsPanelRef = useRef(null)
   const inParentSection = parentPaths.includes(location.pathname)
 
   useEffect(() => {
@@ -97,10 +133,10 @@ export default function Navbar() {
     function onEscape(e) {
       if (e.key === 'Escape') { setCampusOpen(false); setParentsOpen(false) }
     }
-    document.addEventListener('mousedown', onDocClick)
+    document.addEventListener('pointerdown', onDocClick)
     document.addEventListener('keydown', onEscape)
     return () => {
-      document.removeEventListener('mousedown', onDocClick)
+      document.removeEventListener('pointerdown', onDocClick)
       document.removeEventListener('keydown', onEscape)
     }
   }, [])
@@ -180,10 +216,10 @@ export default function Navbar() {
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
 
             {/* Logo + campus switcher */}
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link to="/" className="flex items-center gap-2 group">
               <div className={`w-10 h-10 rounded-full flex items-center justify-center p-1 transition-colors duration-200 ${
                 isTransparent
@@ -205,8 +241,10 @@ export default function Navbar() {
 
             <div className="relative block" ref={campusRef}>
               <button
+                ref={campusBtnRef}
                 type="button"
                 onClick={() => setCampusOpen(o => !o)}
+                onKeyDown={(e) => onTriggerKey(e, campusOpen, setCampusOpen, campusPanelRef)}
                 aria-haspopup="listbox"
                 aria-expanded={campusOpen}
                 title="Switch campus"
@@ -219,18 +257,24 @@ export default function Navbar() {
                 }`}
               >
                 <MapPin className={`w-3 h-3 shrink-0 sm:w-3.5 sm:h-3.5 ${isTransparent ? 'text-white' : isBunono ? 'text-mosai-red' : 'text-mosai-blue'}`} />
-                <span className={`hidden text-[9px] font-bold uppercase tracking-wider sm:inline ${isTransparent ? 'text-white/60' : 'opacity-60'}`}>
+                <span className={`hidden text-[9px] font-bold uppercase tracking-wider sm:inline lg:hidden xl:inline ${isTransparent ? 'text-white/60' : 'opacity-60'}`}>
                   Campus:
                 </span>
                 <span className="font-bold">{campusInfo.name}</span>
-                <span className={`hidden font-semibold md:inline ${isTransparent ? 'text-white/60' : 'opacity-60'}`}>· Switch</span>
+                <span className={`hidden font-semibold md:inline lg:hidden xl:inline ${isTransparent ? 'text-white/60' : 'opacity-60'}`}>· Switch</span>
                 <ChevronDown className={`w-3 h-3 opacity-70 transition-transform duration-200 sm:w-3.5 sm:h-3.5 ${campusOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {/* On a phone the panel is centred under the chip so it cannot run
                   off the edge of a narrow screen. */}
               {campusOpen && (
-                <div className="absolute left-1/2 top-full z-50 mt-2 w-[min(18rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border border-gray-100 bg-white p-1.5 shadow-xl sm:left-0 sm:w-72 sm:translate-x-0" role="listbox">
+                <div
+                  ref={campusPanelRef}
+                  onKeyDown={(e) => onPanelKey(e, setCampusOpen, campusPanelRef, campusBtnRef)}
+                  className="absolute left-1/2 top-full z-50 mt-2 w-[min(18rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border border-gray-100 bg-white p-1.5 shadow-xl sm:left-0 sm:w-72 sm:translate-x-0"
+                  role="listbox"
+                  aria-label="Choose a campus"
+                >
                   {Object.entries(CAMPUSES).map(([slug, c]) => {
                     const isActive = slug === campus
                     return (
@@ -262,14 +306,14 @@ export default function Navbar() {
             </div>
 
             {/* Desktop nav links */}
-            <div className="hidden lg:flex items-center gap-0">
+            <div className="hidden lg:flex items-center gap-0 xl:gap-0.5">
               {navLinksBefore.map((link) => (
                 <NavLink
                   key={link.to}
                   to={link.to}
                   end={link.to === '/'}
                   className={({ isActive }) =>
-                    `group relative font-body font-semibold text-sm px-3 py-2 transition-colors duration-150 ${
+                    `group relative font-body font-semibold text-sm px-2.5 xl:px-3 py-2 transition-colors duration-150 ${
                       isActive
                         ? 'text-mosai-red'
                         : isTransparent
@@ -296,11 +340,13 @@ export default function Navbar() {
               {/* For Parents */}
               <div className="relative" ref={parentsRef}>
                 <button
+                  ref={parentsBtnRef}
                   type="button"
                   onClick={() => setParentsOpen(o => !o)}
-                  aria-haspopup="true"
+                  onKeyDown={(e) => onTriggerKey(e, parentsOpen, setParentsOpen, parentsPanelRef)}
                   aria-expanded={parentsOpen}
-                  className={`group relative flex items-center gap-1 font-body font-semibold text-sm px-3 py-2 transition-colors duration-150 ${
+                  aria-controls="parents-menu"
+                  className={`group relative flex items-center gap-1 font-body font-semibold text-sm px-2.5 xl:px-3 py-2 transition-colors duration-150 ${
                     inParentSection
                       ? 'text-mosai-red'
                       : isTransparent
@@ -320,7 +366,12 @@ export default function Navbar() {
                 </button>
 
                 {parentsOpen && (
-                  <div className="absolute left-0 top-full mt-2 w-80 rounded-2xl border border-gray-100 bg-white p-1.5 shadow-xl z-50">
+                  <div
+                    id="parents-menu"
+                    ref={parentsPanelRef}
+                    onKeyDown={(e) => onPanelKey(e, setParentsOpen, parentsPanelRef, parentsBtnRef)}
+                    className="absolute left-0 top-full mt-2 w-80 rounded-2xl border border-gray-100 bg-white p-1.5 shadow-xl z-50"
+                  >
                     {parentLinks.map((link) => (
                       <NavLink
                         key={link.to}
@@ -343,7 +394,7 @@ export default function Navbar() {
                   key={link.to}
                   to={link.to}
                   className={({ isActive }) =>
-                    `group relative font-body font-semibold text-sm px-3 py-2 transition-colors duration-150 ${
+                    `group relative font-body font-semibold text-sm px-2.5 xl:px-3 py-2 transition-colors duration-150 ${
                       isActive
                         ? 'text-mosai-red'
                         : isTransparent
@@ -375,7 +426,7 @@ export default function Navbar() {
             <NavLink
               to="/donate"
               className={({ isActive }) =>
-                `hidden lg:inline-flex items-center gap-1.5 font-heading font-bold text-sm px-5 py-2.5 rounded-full transition-all duration-200 hover:-translate-y-0.5 ${
+                `hidden lg:inline-flex items-center gap-1.5 shrink-0 font-heading font-bold text-sm px-4 xl:px-5 py-2.5 rounded-full transition-all duration-200 hover:-translate-y-0.5 ${
                   isActive
                     ? 'bg-mosai-red-dark text-white shadow-md'
                     : isTransparent
@@ -397,8 +448,9 @@ export default function Navbar() {
             <button
               className={`lg:hidden -mr-2 p-2 transition-colors ${isTransparent ? 'text-white' : 'text-mosai-blue-dark'}`}
               onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
-              aria-label="Open menu"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
+              aria-controls="site-menu"
             >
               <Menu className="w-6 h-6" />
             </button>
@@ -412,7 +464,7 @@ export default function Navbar() {
           open. It always sits on white, so the links stay readable whatever
           the hero behind it looks like. */}
       {menuOpen && (
-        <div className="fixed inset-0 z-[8500] overflow-hidden lg:hidden" role="dialog" aria-modal="true" aria-label="Site menu">
+        <div id="site-menu" className="fixed inset-0 z-[8500] overflow-hidden lg:hidden" role="dialog" aria-modal="true" aria-label="Site menu">
           <div
             className={`absolute inset-0 ${menuClosing ? 'nav-drawer-backdrop--out' : 'nav-drawer-backdrop'}`}
             onClick={closeMenu}

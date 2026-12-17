@@ -35,3 +35,6 @@ src/assets/nalugala/
 
 # Local Claude Code settings and worktrees
 .claude/
+
+# Wrangler's local dev state and temp bundles
+.wrangler/

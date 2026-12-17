@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { MapPin, ArrowRight, X, Check } from 'lucide-react'
-import { CAMPUSES } from '../lib/campus'
+import { CAMPUSES, pickerRecentlyDismissed, rememberPickerDismissed, DISMISS_DAYS } from '../lib/campus'
 import { useCampus } from '../context/CampusContext'
 import mosaiLogo from '../assets/mosailogo-removebg-preview.png'
 
@@ -9,12 +9,12 @@ import mosaiLogo from '../assets/mosailogo-removebg-preview.png'
  * A friendly "which campus is your child at?" popup. It appears only for a
  * visitor who has not yet chosen a campus, and only once they have *started
  * browsing* — after they scroll past the hero or a few seconds pass, whichever
- * comes first. Picking a campus persists the choice (see CampusContext), so the
- * popup never returns on future visits. Closing without choosing simply hides it
- * for the current session (a returning session may still offer it, since no
- * choice was recorded).
+ * comes first. Picking a campus saves the choice in the browser (see
+ * CampusContext and lib/campus.js), so the popup does not return on later pages,
+ * reloads or visits. Closing it without choosing is remembered for DISMISS_DAYS,
+ * after which it may ask once more, since no choice was recorded. Clearing the
+ * browser's site data forgets both, and the popup may appear again.
  */
-const DISMISS_KEY = 'mosai.campus.picker.dismissed'
 const SCROLL_TRIGGER = 480   // px scrolled before we consider them "browsing"
 const TIME_TRIGGER   = 7000  // ms fallback if they don't scroll
 
@@ -26,9 +26,7 @@ export default function CampusPicker() {
   // Decide whether/when to reveal the popup.
   useEffect(() => {
     if (chosen) return
-    let dismissed = false
-    try { dismissed = sessionStorage.getItem(DISMISS_KEY) === '1' } catch { /* ignore */ }
-    if (dismissed) return
+    if (pickerRecentlyDismissed()) return
 
     let done = false
     const reveal = () => {
@@ -58,7 +56,7 @@ export default function CampusPicker() {
 
   function close() {
     setClosing(true)
-    try { sessionStorage.setItem(DISMISS_KEY, '1') } catch { /* ignore */ }
+    rememberPickerDismissed()
     setTimeout(() => { setOpen(false); setClosing(false) }, 220)
   }
 
@@ -107,7 +105,7 @@ export default function CampusPicker() {
             Which campus is your child at?
           </h2>
           <p className="mx-auto mt-2 max-w-md font-body text-sm text-blue-100/80">
-            Choose a campus to see the right information for your family. You can switch anytime from the menu at the top.
+            Choose a campus to see the right information for your family. We will remember it on this device, and you can switch anytime with the campus button at the top of the page.
           </p>
         </div>
 
@@ -156,6 +154,7 @@ export default function CampusPicker() {
           className="mb-6 block w-full text-center font-body text-sm font-semibold text-gray-400 transition-colors hover:text-gray-600"
         >
           Not sure yet, keep looking around
+          <span className="mt-0.5 block text-xs font-normal">We won't ask again for {DISMISS_DAYS} days.</span>
         </button>
       </div>
     </div>

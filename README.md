@@ -353,19 +353,36 @@ service); it currently links to an email instead.
 
 ## Deployment
 
-This is a single-page app using client-side routing, served as static files
-from `dist/` after `npm run build`.
+The live site (www.mosaischools.com) runs on **Cloudflare Workers**. The
+GitHub repo is connected through Workers Builds: every push to `main` runs
+`npm run build` and then `npx wrangler deploy` (see `wrangler.jsonc`), and the
+site updates a minute or two later. Pushes to other branches do not touch the
+live site.
 
-- **SPA fallback:** configure your host to **rewrite all routes to
-  `/index.html`** (e.g. Netlify `_redirects`, Vercel rewrites, or an Nginx
-  `try_files` fallback) so deep links don't 404.
-- **Domain/SEO:** update the domain in `public/robots.txt`,
-  `public/sitemap.xml`, and the canonical / Open Graph URLs in `index.html` if
-  it isn't `www.mosaischools.com`.
-- **Link previews:** add a `public/og-image.jpg` (1200×630) for rich previews —
-  referenced by the Open Graph / Twitter tags in `index.html`.
-- **Environment:** set the `VITE_*` variables in your host's build settings so
-  they're baked into the production build.
+`npm run build` does three things:
+
+1. `vite build`: the app, into `dist/`.
+2. `vite build --ssr src/entry-server.jsx`: a throwaway server copy of the app.
+3. `node scripts/prerender.mjs`: uses that copy to write one HTML file per
+   page (`dist/about.html`, `dist/programs.html`, ...), plus `404.html`,
+   `admin.html` and `sitemap.xml`. Each file has the page's own title,
+   description, canonical URL, sharing tags and structured data, and the
+   page's content as HTML, so search engines and link previews read it without
+   running JavaScript. The build fails if a page has no `<h1>`, more than one,
+   or an image with no `alt`.
+
+- **Page titles and descriptions:** edit `src/lib/seo.js`. Adding a public page
+  means adding a `<Route>` in `src/App.jsx` **and** an entry in `PAGES` in
+  `src/lib/seo.js`; without the second it gets a 404 on a fresh load.
+- **Unknown URLs** return `404.html` with a real 404 status
+  (`not_found_handling: "404-page"`); `/about/` and `/about.html` redirect to
+  `/about`.
+- **Link previews** use `public/og-image.jpg` (1200×630).
+- **Environment:** set the `VITE_*` variables in the Cloudflare build settings
+  so they are baked into the production build. The contact form inbox is the
+  `MAIL_TO` secret on the Worker.
+- `npm run deploy` publishes a copy to GitHub Pages; it is not the live site.
+  Vercel is also connected to the repo but does not serve the domain.
 
 ---
 

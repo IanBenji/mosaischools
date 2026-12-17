@@ -27,37 +27,29 @@
     </script>
     -->
 
-    <!-- Primary meta tags -->
-    <title>MOSAI Schools: Where Every Child Shines! | Katabi, Wakiso, Uganda</title>
-    <meta
-      name="description"
-      content="MOSAI Schools is a God fearing, nurturing school in Katabi, Wakiso District, Uganda, offering quality early years and primary education across our Nalugala and Bunono campuses. Apply today."
-    />
     <meta name="author" content="MOSAI Schools" />
     <meta name="theme-color" content="#0b2a5b" />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://www.mosaischools.com/" />
 
-    <!-- Open Graph / Facebook / WhatsApp -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="MOSAI Schools" />
-    <meta property="og:url" content="https://www.mosaischools.com/" />
-    <meta property="og:title" content="MOSAI Schools: Where Every Child Shines!" />
-    <meta
-      property="og:description"
-      content="A God fearing, nurturing school in Katabi, Wakiso District, Uganda. Quality early years and primary education across our Nalugala and Bunono campuses."
-    />
-    <meta property="og:image" content="https://www.mosaischools.com/og-image.jpg" />
-    <meta property="og:locale" content="en_UG" />
+    <!-- Title, description, canonical URL, sharing tags and structured data.
+         Each page's are written in here at build time by scripts/prerender.mjs
+         from src/lib/seo.js; RouteSeo updates them as the visitor moves between
+         pages. Edit the wording in src/lib/seo.js, not here. -->
+    <!--seo:start-->
+    <title>MOSAI Schools | Nursery &amp; Primary School in Katabi, Wakiso</title>
+    <!--seo:end-->
 
-    <!-- Twitter / X -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="MOSAI Schools: Where Every Child Shines!" />
-    <meta
-      name="twitter:description"
-      content="A God fearing, nurturing school in Katabi, Wakiso District, Uganda. Quality early years and primary education."
-    />
-    <meta name="twitter:image" content="https://www.mosaischools.com/og-image.jpg" />
+    <!-- Families who chose the Bunono campus see Bunono pages. The HTML sent to
+         the browser is the default campus, so for them it stays hidden until
+         the app has drawn their campus (a moment later), instead of flashing
+         the wrong campus first. Search engines see the default campus. -->
+    <script>
+      try {
+        if (localStorage.getItem('mosai.campus.chosen') === '1' && localStorage.getItem('mosai.campus') === 'bunono') {
+          document.documentElement.className += ' campus-alt';
+        }
+      } catch (e) { /* storage blocked: show the default campus */ }
+    </script>
+    <style>.campus-alt #root[data-prerendered] { visibility: hidden; }</style>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -67,7 +59,7 @@
     />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--app--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

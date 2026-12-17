@@ -182,27 +182,82 @@ export const ACCENT = {
   },
 }
 
-export function saveCampus(slug) {
-  try { localStorage.setItem(STORAGE_KEY, slug) } catch { /* private mode */ }
-}
+/* ── The visitor's saved campus ──────────────────────────────────────────────
+ * Kept in localStorage: it is a browsing preference, not account data, so it
+ * lives in the browser and goes away when the visitor clears their site data
+ * (after which the picker is allowed to ask again).
+ *
+ *   mosai.campus         the slug they chose ('nalugala' | 'bunono')
+ *   mosai.campus.chosen  '1' once they have chosen explicitly
+ *
+ * These are the keys the site has always used, so visitors who chose before
+ * this change keep their choice. Older versions did not write mosai.campus when
+ * the visitor picked the default campus; a choice flag with no slug is read as
+ * the default campus for that reason.
+ *
+ * Anything unreadable (storage blocked, a slug for a campus that no longer
+ * exists, a hand-edited value) counts as no choice: the site shows the default
+ * campus and the picker may ask again. It never throws. */
 
-export function getSavedCampus() {
+function readStorage(store, key) {
+  try { return store.getItem(key) } catch { return null }
+}
+function writeStorage(store, key, value) {
   try {
-    const slug = localStorage.getItem(STORAGE_KEY)
-    return CAMPUSES[slug] ? slug : null
+    if (value === null) store.removeItem(key)
+    else store.setItem(key, value)
+    return true
   } catch {
-    return null
+    return false
   }
 }
+const local = () => (typeof window === 'undefined' ? null : window.localStorage)
 
-/* Whether the visitor has explicitly picked a campus (via the picker popup or
- * the navbar switcher). Distinct from getSavedCampus so a first time visitor
- * still defaults to the flagship *without* counting as having chosen — which is
- * what keeps the popup from ever reappearing once they do choose. */
-export function markCampusChosen() {
-  try { localStorage.setItem(CHOICE_KEY, '1') } catch { /* private mode */ }
+/* The saved choice, or null if there is no valid one. */
+export function readCampusChoice() {
+  const store = local()
+  if (!store) return null
+  const flag = readStorage(store, CHOICE_KEY)
+  const slug = readStorage(store, STORAGE_KEY)
+  if (slug !== null && !CAMPUSES[slug]) {
+    // Corrupt or out of date: forget it rather than keep tripping over it.
+    writeStorage(store, STORAGE_KEY, null)
+    writeStorage(store, CHOICE_KEY, null)
+    return null
+  }
+  if (flag !== '1') return null
+  return slug ?? DEFAULT_CAMPUS
 }
 
-export function hasChosenCampus() {
-  try { return localStorage.getItem(CHOICE_KEY) === '1' } catch { return false }
+/* Save a confirmed choice. Both keys are written every time, including for the
+ * default campus, so the saved value never depends on what the default is. */
+export function saveCampusChoice(slug) {
+  if (!CAMPUSES[slug]) return false
+  const store = local()
+  if (!store) return false
+  return writeStorage(store, STORAGE_KEY, slug) && writeStorage(store, CHOICE_KEY, '1')
+}
+
+export const CAMPUS_STORAGE_KEYS = [STORAGE_KEY, CHOICE_KEY]
+
+/* ── "Not sure yet" ──────────────────────────────────────────────────────────
+ * Closing the picker without choosing is remembered for a while, so the visitor
+ * is not asked on every visit, but not forever, since no choice was made. */
+const DISMISS_KEY = 'mosai.campus.picker.dismissedAt'
+export const DISMISS_DAYS = 30
+
+export function rememberPickerDismissed() {
+  writeStorage(local(), DISMISS_KEY, String(Date.now()))
+}
+
+export function pickerRecentlyDismissed(now = Date.now()) {
+  const store = local()
+  if (!store) return false
+  const raw = readStorage(store, DISMISS_KEY)
+  if (raw === null) return false
+  const at = Number(raw)
+  const valid = Number.isFinite(at) && at <= now
+  if (valid && now - at < DISMISS_DAYS * 86_400_000) return true
+  writeStorage(store, DISMISS_KEY, null)   // expired or garbage
+  return false
 }

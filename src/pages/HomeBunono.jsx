@@ -111,6 +111,9 @@ export default function HomeBunono() {
               </span>
 
               <h1 className="font-heading font-extrabold text-5xl sm:text-6xl xl:text-7xl text-white leading-[1.02] mb-5 drop-shadow-sm">
+                <span className="mb-3 block font-body text-sm font-bold uppercase tracking-[0.18em] text-white/85 sm:text-base">
+                  Nursery &amp; Primary School in Bunono, Katabi
+                </span>
                 A New Home to{' '}
                 <span className="crayon-underline text-white" style={{ '--crayon-color': '#5FBB6E' }}>Shine.</span>
               </h1>
