@@ -8,14 +8,13 @@ import {
 import { feeRange, FEES } from '../lib/fees'
 import Lightbox    from '../components/Lightbox'
 import { useCampus } from '../context/CampusContext'
-import PageHeader  from '../components/PageHeader'
+import ProgramsIntro from '../components/ProgramsIntro'
 import PhotoBand   from '../components/PhotoBand'
 import Doodles     from '../components/Doodles'
 import WaveDivider from '../components/WaveDivider'
 import PrimaryJourney from '../components/PrimaryJourney'
 import { BUN, bunonoPhotos } from '../assets/bunono'
 
-import imgHeader from '../assets/bunono/bunono-09.webp'  // learners at Bunono
 
 /* Bunono PROGRAMS — storybook design. */
 
@@ -50,43 +49,31 @@ export default function ProgramsBunono() {
   ]
 
   return (
-    <main className="bg-cream overflow-hidden">
-      <PageHeader
-        crumb="Programs"
-        title="Our"
-        accentWord="Programs"
-        subtitle={`Age appropriate learning at Bunono Campus, from ${p.classes}, where every little learner grows at their own happy pace.`}
-        image={imgHeader}
-        nextBg={CREAM}
-      />
-
-      {/* Classes — big bubble cards */}
-      <section className="relative py-16">
-        <Doodles names={['balloon', 'star']} count={2} />
-        <div className="relative z-[3] max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-12">
-            <p className="font-heading font-extrabold text-mosai-red uppercase tracking-widest text-sm">Little learners, big dreams</p>
-            <h2 className={`font-heading font-extrabold text-4xl sm:text-5xl mt-2 ${INK}`}>
-              Our{' '}
-              <span className="crayon-underline" style={{ '--crayon-color': '#FFC93C' }}>Classes</span>
-            </h2>
+    <main className="programs-page bg-cream">
+      <ProgramsIntro />
+      <section className="relative py-12 sm:py-16">
+        <div className="relative z-[3] mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <div className="mb-8">
+            <p className="text-xs font-extrabold uppercase tracking-[.16em] text-mosai-red">Ages and school hours</p>
+            <h2 className={`mt-2 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl ${INK}`}>Find your child’s class</h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="grid gap-5 md:grid-cols-2">
             {classes.map((c, i) => {
               const Icon = c.icon
               return (
                 <div
                   key={c.name}
-                  className="flex items-start gap-5 bg-white rounded-[2rem] p-7 shadow-sm border-2 border-dashed hover:-translate-y-1 transition-transform duration-200"
-                  style={{ borderColor: c.color, transform: `rotate(${i % 2 ? 0.8 : -0.8}deg)` }}
+                  id={c.name === 'Primary' ? undefined : c.name.toLowerCase().replace(' ', '-')}
+                  className={`flex items-start gap-4 rounded-3xl border-t-4 bg-white p-5 shadow-sm sm:gap-5 sm:p-7 ${i === classes.length - 1 ? 'md:col-span-2' : ''}`}
+                  style={{ borderColor: c.color }}
                 >
-                  <div className="w-16 h-16 shrink-0 rounded-full flex items-center justify-center shadow-md" style={{ backgroundColor: c.color }}>
-                    <Icon className="w-8 h-8 text-white" />
+                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl sm:h-14 sm:w-14" style={{ backgroundColor: c.color + '38' }}>
+                    <Icon className={`h-6 w-6 ${INK}`} />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <h3 className={`font-heading font-extrabold text-2xl ${INK}`}>{c.name}</h3>
-                      <span className="font-heading font-bold text-sm px-2.5 py-0.5 rounded-full text-white" style={{ backgroundColor: c.color }}>{c.age}</span>
+                      <span className="rounded-full px-2.5 py-1 font-heading text-xs font-extrabold text-[#101c32]" style={{ backgroundColor: c.color }}>{c.age}</span>
                     </div>
                     <p className="flex items-center gap-1.5 font-body text-xs text-gray-400 mt-1"><Clock className="w-3.5 h-3.5" /> {c.time}</p>
                     <p className={`font-body text-sm mt-2 ${INK2}`}>{c.note}</p>
@@ -140,7 +127,7 @@ export default function ProgramsBunono() {
       <PhotoBand img={bunonoPhotos[14]} cap="Swimming lessons" bg="bg-cream" />
 
       {/* Activities — playful chip groups */}
-      <section className="relative bg-mist py-16">
+      <section id="activities" className="relative bg-mist py-16">
         <WaveDivider variant="scallop" color={CREAM} flip className="absolute top-0 left-0 right-0" />
         <div className="relative z-[3] max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
@@ -163,7 +150,7 @@ export default function ProgramsBunono() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {g.items.map((it) => (
-                      <span key={it} className="font-body text-sm font-semibold px-4 py-1.5 rounded-full bg-white shadow-sm" style={{ color: g.color }}>{it}</span>
+                      <span key={it} className="font-body text-sm font-semibold px-4 py-1.5 rounded-full bg-white shadow-sm text-[#43261A]">{it}</span>
                     ))}
                   </div>
                 </div>

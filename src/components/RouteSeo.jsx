@@ -1,3 +1,5 @@
+import useContent from '../hooks/useContent'
+import { articlePage } from '../lib/articles'
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { headHtml } from '../lib/seo'
@@ -9,18 +11,28 @@ import { headHtml } from '../lib/seo'
  * the tags marked data-seo (and the title) are touched. */
 export default function RouteSeo() {
   const { pathname } = useLocation()
+  return pathname.startsWith('/news/') ? <StoryMeta pathname={pathname} /> : <Meta pathname={pathname} />
+}
+
+function StoryMeta({ pathname }) {
+  const { rows } = useContent('articles', true)
+  const story = rows.find(row => '/news/' + row.slug === pathname.replace(/\/+$/, ''))
+  return <Meta pathname={pathname} article={articlePage(story)} />
+}
+
+function Meta({ pathname, article }) {
 
   useEffect(() => {
     const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/'
     const tpl = document.createElement('template')
-    tpl.innerHTML = headHtml(path)
+    tpl.innerHTML = headHtml(path, article)
     const next = [...tpl.content.children]
 
     document.head.querySelectorAll('[data-seo]').forEach((el) => el.remove())
     const title = next.find((el) => el.tagName === 'TITLE')
     if (title) document.title = title.textContent
     next.filter((el) => el.tagName !== 'TITLE').forEach((el) => document.head.appendChild(el))
-  }, [pathname])
+  }, [pathname, article])
 
   return null
 }

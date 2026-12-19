@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react'
 
-/* Index of the current slide for a hero slideshow.
- * Advances every `ms`; picking a slide restarts the timer. Does not auto-advance
- * for visitors who ask for reduced motion (they can still use the dots). */
 export default function useSlideshow(count, ms = 6000) {
   const [index, setIndex] = useState(0)
-  const [tick, setTick] = useState(0)   // bumps when the visitor picks a slide
+  const [paused, setPaused] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
 
   useEffect(() => {
-    if (count < 2) return
-    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduce) return
-    const t = setInterval(() => setIndex((i) => (i + 1) % count), ms)
-    return () => clearInterval(t)
-  }, [count, ms, tick])
+    if (count < 2 || paused) return
+    const timer = setTimeout(() => setIndex((index + 1) % count), ms)
+    return () => clearTimeout(timer)
+  }, [index, count, ms, paused])
 
-  const go = (i) => { setIndex(((i % count) + count) % count); setTick((n) => n + 1) }
-  return [index % Math.max(count, 1), go]
+  function go(i) {
+    setIndex((i + count) % count)
+    setPaused(true)
+  }
+
+  return [index, go, paused, () => setPaused(value => !value)]
 }

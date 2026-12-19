@@ -2,12 +2,11 @@ import Photo from '../components/Photo'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  CalendarDays, School, MapPin, UserCog, Users, GraduationCap,
-  Heart, Shield, Sparkles, Award, ArrowRight, Sprout,
+  Heart, Shield, Sparkles, Award, ArrowRight,
 } from 'lucide-react'
 import { useCampus }   from '../context/CampusContext'
 import { MOSAI_ETHOS } from '../lib/campus'
-import PageHeader  from '../components/PageHeader'
+import CampusProfile from '../components/CampusProfile'
 import PhotoBand   from '../components/PhotoBand'
 import Doodles     from '../components/Doodles'
 import WaveDivider from '../components/WaveDivider'
@@ -15,7 +14,6 @@ import AboutLifeBunono from '../sections/AboutLifeBunono'
 import Lightbox    from '../components/Lightbox'
 import { BUN, bunonoPhotos } from '../assets/bunono'
 
-import imgHeader     from '../assets/bunono/bunono-02.webp'  // morning assembly, Bunono
 import mosaiLogo     from '../assets/mosailogo-removebg-preview.png'
 import imgDirector   from '../assets/Director.webp'          // shared Director, same as Nalugala
 
@@ -43,64 +41,9 @@ export default function AboutBunono() {
   const p = campusInfo.profile
   const [spaceIdx, setSpaceIdx] = useState(null)
 
-  const facts = [
-    { icon: CalendarDays,  label: 'Opened',      value: p.opened,      color: '#FF8A6B' },
-    { icon: School,        label: 'Classes',     value: p.classes,     color: '#FFC93C' },
-    { icon: Users,         label: 'Enrolment',   value: p.enrolment,   color: '#5FBB6E' },
-    { icon: UserCog,       label: 'Director',    value: p.director,    color: '#6EC6F2' },
-    { icon: GraduationCap, label: 'Headteacher', value: p.headteacher, color: '#9B7EDE' },
-    { icon: MapPin,        label: 'Where',       value: `${p.address}, ${p.area}`, color: '#FF8A6B' },
-  ].filter(f => f.value)
-
   return (
-    <main className="bg-cream overflow-hidden">
-      <PageHeader
-        crumb="About"
-        title="About"
-        accentWord="Bunono"
-        subtitle="A warm, brand new nursery and primary school in Bunono Village, Katabi, offering quality, affordable and holistic education in a safe, caring, learner friendly home."
-        image={imgHeader}
-        nextBg={CREAM}
-      />
-
-      {/* Fun facts — colourful bubble cards */}
-      <section className="relative py-16">
-        <Doodles names={['star', 'balloon']} count={2} />
-        <div className="relative z-[3] max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-12">
-            <p className="font-heading font-extrabold text-mosai-red uppercase tracking-widest text-sm">Say hello 👋</p>
-            <h2 className={`font-heading font-extrabold text-4xl sm:text-5xl mt-2 ${INK}`}>
-              Meet{' '}
-              <span className="crayon-underline" style={{ '--crayon-color': '#FFC93C' }}>Bunono Campus</span>
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {facts.map((f, i) => {
-              const Icon = f.icon
-              return (
-                <div
-                  key={f.label}
-                  className="bg-white rounded-[2rem] p-7 shadow-sm border-2 border-dashed hover:-translate-y-1.5 transition-transform duration-200"
-                  style={{ borderColor: f.color, transform: `rotate(${i % 2 ? 1 : -1}deg)` }}
-                >
-                  <div className="w-14 h-14 rounded-full flex items-center justify-center mb-4 shadow-md" style={{ backgroundColor: f.color }}>
-                    <Icon className="w-7 h-7 text-white" />
-                  </div>
-                  <p className="font-body text-[11px] font-bold uppercase tracking-widest text-gray-400">{f.label}</p>
-                  <p className={`font-heading font-bold mt-1 leading-snug ${INK}`}>{f.value}</p>
-                </div>
-              )
-            })}
-          </div>
-          <div className="mt-8 flex items-center justify-center gap-3 bg-white rounded-full px-6 py-4 shadow-sm max-w-2xl mx-auto border-2 border-dashed border-crayon-grass">
-            <Sprout className="w-6 h-6 text-crayon-grass shrink-0" />
-            <p className={`font-body text-sm ${INK2}`}><span className={`font-bold ${INK}`}>Growing together!</span> {p.growth}.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* scattered photo */}
-      <PhotoBand img={bunonoPhotos[38]} cap="Welcome to Bunono" bg="bg-cream" />
+    <main className="bg-cream">
+      <CampusProfile />
 
       {/* Headteacher welcome — speech bubble */}
       {p.welcome && (
@@ -179,11 +122,11 @@ export default function AboutBunono() {
         <div className="relative z-[3] max-w-5xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="bg-mosai-red text-white p-10 shadow-lg rotate-1" style={{ borderRadius: '46% 54% 42% 58% / 55% 42% 58% 45%' }}>
-              <p className="font-heading font-bold uppercase tracking-widest text-white/70 text-xs mb-3">Our Vision</p>
+              <p className="font-heading font-bold uppercase tracking-widest text-white text-xs mb-3">Our Vision</p>
               <p className="font-heading font-extrabold text-2xl leading-snug">{MOSAI_ETHOS.vision}</p>
             </div>
-            <div className="bg-crayon-grass text-white p-10 shadow-lg -rotate-1" style={{ borderRadius: '58% 42% 55% 45% / 45% 55% 45% 55%' }}>
-              <p className="font-heading font-bold uppercase tracking-widest text-white/80 text-xs mb-3">Our Mission</p>
+            <div className="bg-[#237647] text-white p-10 shadow-lg -rotate-1" style={{ borderRadius: '58% 42% 55% 45% / 45% 55% 45% 55%' }}>
+              <p className="font-heading font-bold uppercase tracking-widest text-white text-xs mb-3">Our Mission</p>
               <p className="font-heading font-extrabold text-2xl leading-snug">{MOSAI_ETHOS.mission}</p>
             </div>
           </div>

@@ -1,24 +1,19 @@
-import Photo from '../components/Photo'
-import { trackEvent } from '../lib/analytics'
-import { useLocation } from 'react-router-dom'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
-  MapPin, Phone, Mail, Clock, Send, ArrowRight,
-  Building2, CheckCircle, AlertCircle, Calendar,
-  GraduationCap, CreditCard, BookOpen, MessageCircle,
+  MapPin, Phone, Mail, Clock, Send, ArrowRight, CheckCircle,
+  AlertCircle, CalendarDays, MessageCircle, ArrowUpRight,
 } from 'lucide-react'
+import { trackEvent } from '../lib/analytics'
+import { focusFirstInvalid } from '../lib/focusFirstInvalid'
 import { sendForm } from '../lib/sendForm'
 import SimpleCaptcha from '../components/SimpleCaptcha'
 import { checkRateLimit, sanitize } from '../lib/formSecurity'
 import { useCampus } from '../context/CampusContext'
-import { CAMPUSES } from '../lib/campus'
+import CampusLink from '../components/CampusLink'
 import PageHeader from '../components/PageHeader'
-import ContactBunono from './ContactBunono'
-
 import { NAL } from '../assets/nalugala-campus'
-
-const headerImg = NAL.office.img   // the Nalugala front office, where visiting families are received
+import { BUN } from '../assets/bunono'
 
 const SUBJECTS = [
   'General Inquiry',
@@ -37,8 +32,12 @@ const SUBJECTS = [
 export function ContactForm({ defaultSubject = '' }) {
   const { campus } = useCampus()
   const { hash } = useLocation()
-  const blank = { name: '', email: '', phone: '', subject: defaultSubject || (hash === "#visit" ? "Book a School Visit" : ""), message: '', website: '' }
-  const [form, setForm]       = useState(blank)
+  const blank = { name: '', email: '', phone: '', message: '', website: '' }
+  const [draft, setForm] = useState(blank)
+  // A visit link can be opened after the form mounts. Preserve the draft and
+  // use the link's subject until the visitor chooses one explicitly.
+  const suggested = defaultSubject || (hash === '#visit' ? 'Book a School Visit' : '')
+  const form = { ...draft, subject: draft.subject ?? suggested }
   const [errs, setErrs]       = useState({})
   const [loading, setLoading] = useState(false)
   const [sent, setSent]       = useState(false)
@@ -72,7 +71,11 @@ export function ContactForm({ defaultSubject = '' }) {
     // Honeypot: bots fill the hidden field, humans leave it blank
     if (form.website) return
     const v = validate()
-    if (Object.keys(v).length) { setErrs(v); return }
+    if (Object.keys(v).length) {
+      setErrs(v)
+      focusFirstInvalid(e.currentTarget)
+      return
+    }
     if (!checkRateLimit()) {
       setErrs({ captcha: 'Too many submissions. Please wait an hour before trying again.' })
       return
@@ -120,23 +123,28 @@ export function ContactForm({ defaultSubject = '' }) {
 
   const inp = (label, name, type = 'text', placeholder = '', required = true) => (
     <div>
-      <label className="block font-body text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+      <label htmlFor={'contact-' + name} className="block font-body text-sm font-bold text-gray-700 mb-2">
         {label}{required && <span className="text-mosai-red ml-0.5">*</span>}
       </label>
       <input
+        id={'contact-' + name}
+        required={required}
+        autoComplete={type === 'tel' ? 'tel' : name}
+        aria-invalid={!!errs[name]}
+        aria-describedby={errs[name] ? 'contact-error-' + name : undefined}
         type={type}
         name={name}
         value={form[name]}
         onChange={change}
         placeholder={placeholder}
-        className={`w-full font-body text-sm px-4 py-3 rounded-xl border bg-gray-50 focus:bg-white transition-all duration-150 focus:outline-none focus:ring-2 ${
+        className={`w-full min-w-0 font-body text-base sm:text-sm px-4 py-3 rounded-xl border bg-gray-50 focus:bg-white transition-all duration-150 focus:outline-none focus:ring-2 ${
           errs[name]
             ? 'border-red-300 focus:ring-red-100'
             : 'border-gray-200 focus:border-mosai-blue focus:ring-mosai-blue/15'
         }`}
       />
       {errs[name] && (
-        <p className="flex items-center gap-1 text-xs text-red-500 mt-1 font-body">
+        <p id={'contact-error-' + name} className="flex items-center gap-1 text-xs text-red-700 mt-1 font-body">
           <AlertCircle className="w-3 h-3" />{errs[name]}
         </p>
       )}
@@ -144,7 +152,7 @@ export function ContactForm({ defaultSubject = '' }) {
   )
 
   return (
-    <form id="visit" onSubmit={submit} noValidate className="scroll-mt-28 space-y-5">
+    <form onSubmit={submit} noValidate className="space-y-5">
       {/* Honeypot — hidden from humans, bots fill it in */}
       <input
         type="text"
@@ -157,22 +165,23 @@ export function ContactForm({ defaultSubject = '' }) {
         style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: 0 }}
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 [&>*]:min-w-0">
         {inp('Full Name', 'name', 'text', 'e.g. Sarah Nankunda')}
         {inp('Email Address', 'email', 'email', 'you@example.com')}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 [&>*]:min-w-0">
         {inp('Phone Number', 'phone', 'tel', '+256 700 000 000', false)}
         <div>
-          <label className="block font-body text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+          <label htmlFor="contact-subject" className="block font-body text-sm font-bold text-gray-700 mb-2">
             Subject<span className="text-mosai-red ml-0.5">*</span>
           </label>
           <select
-            name="subject"
+            name="subject" id="contact-subject" required aria-invalid={!!errs.subject}
+            aria-describedby={errs.subject ? 'contact-error-subject' : undefined}
             value={form.subject}
             onChange={change}
-            className={`w-full font-body text-sm px-4 py-3 rounded-xl border bg-gray-50 focus:bg-white transition-all duration-150 focus:outline-none focus:ring-2 ${
+            className={`w-full min-w-0 font-body text-base sm:text-sm px-4 py-3 rounded-xl border bg-gray-50 focus:bg-white transition-all duration-150 focus:outline-none focus:ring-2 ${
               errs.subject
                 ? 'border-red-300 focus:ring-red-100'
                 : 'border-gray-200 focus:border-mosai-blue focus:ring-mosai-blue/15'
@@ -182,7 +191,7 @@ export function ContactForm({ defaultSubject = '' }) {
             {SUBJECTS.map(s => <option key={s}>{s}</option>)}
           </select>
           {errs.subject && (
-            <p className="flex items-center gap-1 text-xs text-red-500 mt-1 font-body">
+            <p id={'contact-error-subject'} className="flex items-center gap-1 text-xs text-red-700 mt-1 font-body">
               <AlertCircle className="w-3 h-3" />{errs.subject}
             </p>
           )}
@@ -190,23 +199,24 @@ export function ContactForm({ defaultSubject = '' }) {
       </div>
 
       <div>
-        <label className="block font-body text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+        <label htmlFor="contact-message" className="block font-body text-sm font-bold text-gray-700 mb-2">
           Your Message<span className="text-mosai-red ml-0.5">*</span>
         </label>
         <textarea
-          name="message"
+          name="message" id="contact-message" required aria-invalid={!!errs.message}
+          aria-describedby={errs.message ? 'contact-error-message' : undefined}
           value={form.message}
           onChange={change}
           rows={5}
           placeholder="How can we help you? Tell us about your inquiry…"
-          className={`w-full font-body text-sm px-4 py-3 rounded-xl border bg-gray-50 focus:bg-white transition-all duration-150 focus:outline-none focus:ring-2 resize-none ${
+          className={`w-full min-w-0 font-body text-base sm:text-sm px-4 py-3 rounded-xl border bg-gray-50 focus:bg-white transition-all duration-150 focus:outline-none focus:ring-2 resize-none ${
             errs.message
               ? 'border-red-300 focus:ring-red-100'
               : 'border-gray-200 focus:border-mosai-blue focus:ring-mosai-blue/15'
           }`}
         />
         {errs.message && (
-          <p className="flex items-center gap-1 text-xs text-red-500 mt-1 font-body">
+          <p id={'contact-error-message'} className="flex items-center gap-1 text-xs text-red-700 mt-1 font-body">
             <AlertCircle className="w-3 h-3" />{errs.message}
           </p>
         )}
@@ -219,7 +229,10 @@ export function ContactForm({ defaultSubject = '' }) {
         </p>
       </div>
 
-      <SimpleCaptcha onChange={setCaptchaOk} error={errs.captcha} seed={captchaSeed} />
+      <SimpleCaptcha onChange={ok => {
+        setCaptchaOk(ok)
+        if (ok && errs.captcha) setErrs(prev => ({ ...prev, captcha: '' }))
+      }} error={errs.captcha} seed={captchaSeed} />
 
       <button
         type="submit"
@@ -242,263 +255,92 @@ export function ContactForm({ defaultSubject = '' }) {
   )
 }
 
-// â”€â”€ Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+const shortcuts = [
+  ['Apply for admission', '/admissions#apply'], ['Programs', '/programs'],
+  ['School fees', '/admissions#fees'], ['School gallery', '/gallery'],
+]
+
 export default function Contact() {
   const { campus, campusInfo } = useCampus()
-  if (campus === 'bunono') return <ContactBunono />
-  const isBunono = campus === 'bunono'
-  const p        = campusInfo.profile
-  const tel      = campusInfo.phone.replace(/\s+/g, '')
-  const altTel   = campusInfo.altPhone ? campusInfo.altPhone.replace(/\s+/g, '') : null
-  const wa       = campusInfo.whatsapp.replace(/[^\d]/g, '')
-  const mapSrc   = `https://maps.google.com/maps?q=${encodeURIComponent(campusInfo.mapQuery)}&t=&z=14&ie=UTF8&iwloc=&output=embed`
-  const campusHero = campusInfo.hero.backgrounds[0]
-
+  const { name, profile, phone, altPhone, email, whatsapp, mapQuery } = campusInfo
+  const { hash } = useLocation()
+  const booking = hash === '#visit'
+  const bunono = campus === 'bunono'
+  const photo = bunono ? BUN.gate : NAL.office
+  const location = encodeURIComponent(mapQuery)
+  const wa = whatsapp.replace(/\D/g, '')
+  const heading = 'font-heading text-3xl font-extrabold tracking-tight text-gray-900'
+  const icon = 'mt-1 h-5 w-5 shrink-0 text-mosai-red'
   return (
-    <main className="bg-mist">
-
-      {/* â”€â”€ 1. Page Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+    <main className={bunono ? 'bg-cream' : 'bg-mist'}>
       <PageHeader
-        crumb="Contact"
-        title="Contact"
-        accentWord="Us"
-        subtitle={`We'd love to hear from you. Reach out to our ${campusInfo.name} Campus with any questions about admissions, programs, or school life, and our team responds within one working day.`}
-        image={headerImg}
-        nextBg="#F3F6FA"
+        crumb="Contact" title="Contact" accentWord={name}
+        kicker="School office"
+        subtitle="Ask about a class, discuss admissions or arrange a visit. The school office is open Monday to Friday from 8:00 AM to 4:00 PM."
+        image={photo.img} imageAlt={photo.alt} position={bunono ? 'center 65%' : 'center'}
       >
-        <div className="flex flex-wrap gap-3">
-          <a
-            href={`tel:${tel}`}
-            className="inline-flex items-center gap-2 bg-mosai-red hover:bg-mosai-red-dark text-white font-heading font-bold text-sm px-6 py-3 rounded-full transition-colors duration-200 shadow-lg"
-          >
-            <Phone className="w-4 h-4" /> Call Us Now
-          </a>
-          <a
-            href={`mailto:${campusInfo.email}`}
-            className="inline-flex items-center gap-2 border border-white/40 hover:bg-white/10 text-white font-heading font-bold text-sm px-6 py-3 rounded-full transition-colors duration-200 backdrop-blur-sm"
-          >
-            <Mail className="w-4 h-4" /> Send an Email
-          </a>
-        </div>
+        <Link to="/contact#visit" className="page-action"><CalendarDays /> Book a Visit</Link>
+        <a href={'tel:' + phone} className="page-action page-action--outline"><Phone /> {phone}</a>
       </PageHeader>
-
-      {/* â”€â”€ 2. Contact Info Cards â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <section className="bg-mist pb-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 -mt-12 relative z-10">
-
-            {/* Location — active campus */}
-            <div key={campus} className="fade-in-up bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-xl transition-shadow duration-300 group sm:col-span-2 lg:col-span-1">
-              <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4 group-hover:scale-105 transition-transform duration-200 ${isBunono ? 'bg-mosai-red-light' : 'bg-mosai-blue-light'}`}>
-                <MapPin className={`w-5 h-5 ${isBunono ? 'text-mosai-red' : 'text-mosai-blue'}`} />
-              </div>
-              <p className="font-body text-xs text-gray-400 uppercase tracking-wide mb-1">{campusInfo.name} Campus</p>
-              <p className="font-heading font-bold text-sm text-mosai-blue-dark leading-snug">
-                {p.address}<br />
-                {p.area}<br />
-                Wakiso District, Uganda
-              </p>
-            </div>
-
-            {/* Campuses — active one highlighted */}
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-xl transition-shadow duration-300 group">
-              <div className="w-11 h-11 bg-mosai-blue-light rounded-xl flex items-center justify-center mb-4 group-hover:scale-105 transition-transform duration-200">
-                <Building2 className="w-5 h-5 text-mosai-blue" />
-              </div>
-              <p className="font-body text-xs text-gray-400 uppercase tracking-wide mb-2">Our Campuses</p>
-              {Object.entries(CAMPUSES).map(([slug, c]) => {
-                const active = slug === campus
-                return (
-                  <div key={slug} className={`mb-2 last:mb-0 rounded-lg px-2 py-1.5 -mx-2 ${active ? (slug === 'bunono' ? 'bg-mosai-red-light' : 'bg-mosai-blue-light') : ''}`}>
-                    <p className="font-heading font-bold text-sm text-mosai-blue-dark flex items-center gap-1.5">
-                      {c.name} Campus
-                      {active && <span className={`text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full ${slug === 'bunono' ? 'bg-mosai-red text-white' : 'bg-mosai-blue text-white'}`}>You're here</span>}
-                    </p>
-                    <p className="font-body text-xs text-gray-500">{c.location} · Est. {c.profile.openedShort}</p>
-                  </div>
-                )
-              })}
-            </div>
-
-            {/* Phone & Email — active campus */}
-            <div key={`contact-${campus}`} className="fade-in-up bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-xl transition-shadow duration-300 group">
-              <div className="w-11 h-11 bg-mosai-red-light rounded-xl flex items-center justify-center mb-4 group-hover:scale-105 transition-transform duration-200">
-                <Phone className="w-5 h-5 text-mosai-red" />
-              </div>
-              <p className="font-body text-xs text-gray-400 uppercase tracking-wide mb-1">Phone · School Office</p>
-              <a href={`tel:${tel}`} className="font-heading font-extrabold text-base text-mosai-blue-dark hover:text-mosai-blue transition-colors block">
-                {campusInfo.phone}
-              </a>
-              {altTel && (
-                <>
-                  <p className="font-body text-[11px] text-gray-400 uppercase tracking-wide mt-2">Also</p>
-                  <a href={`tel:${altTel}`} className="font-heading font-bold text-sm text-mosai-blue-dark hover:text-mosai-blue transition-colors block">
-                    {campusInfo.altPhone}
-                  </a>
-                </>
-              )}
-              <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-body text-xs font-semibold text-mosai-red hover:text-mosai-red-dark transition-colors mt-1.5 mb-4">
-                <MessageCircle className="w-3.5 h-3.5" /> Chat on WhatsApp
-              </a>
-              <div className="w-11 h-11 bg-mosai-blue-light rounded-xl flex items-center justify-center mb-3 group-hover:scale-105 transition-transform duration-200">
-                <Mail className="w-5 h-5 text-mosai-blue" />
-              </div>
-              <p className="font-body text-xs text-gray-400 uppercase tracking-wide mb-1">Email</p>
-              <a href={`mailto:${campusInfo.email}`} className="font-heading font-bold text-sm text-mosai-blue-dark hover:text-mosai-blue transition-colors break-all">
-                {campusInfo.email}
-              </a>
-            </div>
-
-            {/* Hours */}
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-xl transition-shadow duration-300 group">
-              <div className="w-11 h-11 bg-mosai-blue-light rounded-xl flex items-center justify-center mb-4 group-hover:scale-105 transition-transform duration-200">
-                <Clock className="w-5 h-5 text-mosai-blue" />
-              </div>
-              <p className="font-body text-xs text-gray-400 uppercase tracking-wide mb-3">Office Hours</p>
-              <ul className="space-y-2">
-                {[
-                  { day: 'Mon to Fri', hours: '8:00 AM to 4:00 PM', open: true },
-                  { day: 'Saturday',  hours: 'Closed',             open: false },
-                  { day: 'Sunday',    hours: 'Closed',             open: false },
-                ].map(row => (
-                  <li key={row.day} className="flex justify-between items-center font-body text-xs">
-                    <span className="text-gray-500">{row.day}</span>
-                    <span className={`font-semibold ${row.open ? 'text-mosai-blue-dark' : 'text-gray-400'}`}>{row.hours}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="font-body text-xs text-mosai-red mt-3 leading-snug">
-                Offices open during holidays for admissions inquiries.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* â”€â”€ 3 + 4. Form & Map â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <section className="py-16 bg-mist-deep">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
-
-            {/* Contact Form */}
-            <div className="lg:col-span-3 bg-white rounded-3xl shadow-sm border border-gray-100 p-7 sm:p-10">
-              <span className="font-body text-xs font-bold text-mosai-red uppercase tracking-widest">Send Us a Message</span>
-              <h2 className="font-heading font-extrabold text-3xl text-mosai-blue-dark mt-1 mb-2">Get in Touch</h2>
-              <p className="font-body text-sm text-gray-500 mb-7 leading-relaxed">
-                Fill in the form below and a member of our team will respond within one working day, Monday to Friday.
-              </p>
-              <ContactForm />
-            </div>
-
-            {/* Right panel */}
-            <div className="lg:col-span-2 space-y-5 lg:sticky lg:top-28">
-
-              {/* Google Map embed — active campus */}
-              <div className="rounded-2xl overflow-hidden shadow-md border border-gray-100" style={{ height: '280px' }}>
-                <iframe
-                  key={campus}
-                  title={`MOSAI Schools ${campusInfo.name} Campus, ${campusInfo.mapQuery}`}
-                  src={mapSrc}
-                  width="100%"
-                  height="280"
-                  style={{ border: 0 }}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
-
-              {/* Map note — active campus */}
-              <div className={`flex items-start gap-2.5 rounded-xl px-4 py-3 ${isBunono ? 'bg-mosai-red-light' : 'bg-mosai-blue-light'}`}>
-                <MapPin className={`w-4 h-4 mt-0.5 shrink-0 ${isBunono ? 'text-mosai-red' : 'text-mosai-blue'}`} />
-                <p className="font-body text-xs text-mosai-blue-dark leading-relaxed">
-                  <span className="font-semibold">{campusInfo.name} Campus</span>, {p.address}, {p.area}, Wakiso District, Uganda.
-                </p>
-              </div>
-
-              {/* Quick Links */}
-              <div className="bg-mosai-blue-dark rounded-2xl p-6 text-white">
-                <h3 className="font-heading font-bold text-base text-white mb-4">Quick Links</h3>
-                <div className="space-y-1">
-                  {[
-                    { label: 'Apply Now',      to: '/admissions',       icon: GraduationCap },
-                    { label: 'Programs',       to: '/programs',          icon: BookOpen      },
-                    { label: 'Fee Structure',  to: '/admissions',        icon: CreditCard    },
-                    { label: 'School Gallery', to: '/gallery',           icon: Building2     },
-                  ].map((link) => {
-                    const Icon = link.icon
-                    return (
-                    <Link
-                      key={link.label}
-                      to={link.to}
-                      className="flex items-center justify-between py-2.5 border-b border-white/10 last:border-0 group text-white/80 hover:text-white transition-colors"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Icon className="w-4 h-4 text-mosai-red-light shrink-0" />
-                        <span className="font-body text-sm font-semibold">{link.label}</span>
-                      </div>
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
-                    </Link>
-                    )
-                  })}
-                </div>
-              </div>
-
-              {/* Campus image — active campus */}
-              <div className="relative rounded-2xl overflow-hidden group shadow-md">
-                <Photo
-                  key={campus}
-                  src={campusHero}
-                  alt={`${campusInfo.name} Campus`}
-                  className="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-mosai-blue-dark/80 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 text-white">
-                  <p className="font-heading font-bold text-sm">{campusInfo.name} Campus</p>
-                  <p className="font-body text-xs text-blue-200">{campusInfo.location} · Est. {p.openedShort}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* â”€â”€ 5. Schedule a Visit banner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <section className="py-12 bg-mosai-blue-dark">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="flex items-start gap-4">
-              <div className="w-11 h-11 bg-mosai-red rounded-xl flex items-center justify-center shrink-0">
-                <Calendar className="w-5 h-5 text-white" />
-              </div>
+      <div className="mx-auto grid max-w-7xl items-start gap-8 px-5 py-10 sm:px-6 md:py-14 lg:grid-cols-[1.4fr_1fr] lg:gap-14 lg:px-8">
+        <section id="visit" className="min-w-0 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-9">
+          <h2 className={heading}>{booking ? 'Arrange a school visit' : 'Send a message'}</h2>
+          <p className="mb-7 mt-3 text-sm leading-relaxed text-gray-600">
+            {booking && 'Tell us which class you’re interested in and when you’d like to visit. '}
+            The {name} office will reply within one working day.
+          </p>
+          <ContactForm />
+        </section>
+        <aside className="min-w-0">
+          <h2 className={heading}>{name} Campus</h2>
+          <ul className="mt-6 space-y-5 leading-7 text-gray-700">
+            <li className="flex gap-3">
+              <MapPin className={icon} />
+              <div>{profile.address}<br />{profile.area}, Uganda</div>
+            </li>
+            <li className="flex gap-3">
+              <Clock className={icon} />
               <div>
-                <h2 className="font-heading font-extrabold text-xl text-white">
-                  Schedule a Visit to {campusInfo.name} Campus
-                </h2>
-                <p className="font-body text-blue-200 text-sm mt-1">
-                  Come and see our {campusInfo.name} Campus in person. Our team is available Mon to Fri, 8:00 AM to 4:00 PM.
-                  <span className="text-mosai-red-light"> Offices also open during holidays for admissions.</span>
-                </p>
+                <p>Monday to Friday, 8:00 AM to 4:00 PM</p>
+                <p className="mt-1 text-sm leading-relaxed text-gray-600">Open during school holidays for admissions. Closed on weekends.</p>
               </div>
-            </div>
-            <div className="flex gap-3 shrink-0">
-              <a
-                href={`tel:${tel}`}
-                className="font-heading font-bold text-sm bg-mosai-red hover:bg-mosai-red-dark text-white px-6 py-3 rounded-full transition-colors duration-200 whitespace-nowrap"
-              >
-                Call to Book
-              </a>
-              <a
-                href={`mailto:${campusInfo.email}`}
-                className="font-heading font-bold text-sm border border-white/30 hover:bg-white/10 text-white px-6 py-3 rounded-full transition-colors duration-200 whitespace-nowrap"
-              >
-                Email Us
-              </a>
-            </div>
+            </li>
+            <li className="flex flex-wrap items-center gap-x-3">
+              <Phone className={icon} />
+              <a href={'tel:' + phone} className="font-bold hover:underline">{phone}</a>
+              {altPhone && <a href={'tel:' + altPhone} className="font-bold hover:underline">{altPhone}</a>}
+            </li>
+            <li className="flex gap-3">
+              <Mail className={icon} /><a href={'mailto:' + email} className="break-all font-bold hover:underline">{email}</a>
+            </li>
+          </ul>
+          <div className="mt-5 flex flex-wrap gap-2 font-heading text-sm font-extrabold">
+            <a href={'https://wa.me/' + wa} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-mosai-blue shadow-sm hover:underline">
+              <MessageCircle size={18} /> WhatsApp
+            </a>
+            <a href={'https://www.google.com/maps/search/?api=1&query=' + location} target="_blank" rel="noreferrer"
+              className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-white hover:underline ${bunono ? 'bg-mosai-red-dark' : 'bg-mosai-blue-dark'}`}>
+              Directions <ArrowUpRight size={17} />
+            </a>
           </div>
+          <iframe key={campus} title={`MOSAI Schools ${name} Campus, ${mapQuery}`}
+            className="mt-7 rounded-3xl border border-gray-200 bg-white"
+            src={`https://maps.google.com/maps?q=${location}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
+            width="100%" height="260" allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+          <CampusLink slug={bunono ? 'nalugala' : 'bunono'} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-mosai-red hover:underline">
+            Looking for {bunono ? 'Nalugala' : 'Bunono'} Campus? <ArrowRight size={17} />
+          </CampusLink>
+        </aside>
+      </div>
+      <nav aria-label="School information" className="bg-white">
+        <div className="mx-auto grid max-w-7xl gap-x-5 px-5 py-6 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+          {shortcuts.map(([label, to]) => (
+            <Link key={to} to={to} className="flex min-h-12 items-center gap-2 font-bold text-mosai-blue hover:underline">
+              {label} <ArrowRight size={17} />
+            </Link>
+          ))}
         </div>
-      </section>
-
+      </nav>
     </main>
   )
 }

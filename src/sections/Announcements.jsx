@@ -1,18 +1,13 @@
 import { Link } from 'react-router-dom'
 import { Calendar, ArrowRight, Megaphone } from 'lucide-react'
 import { useCampus } from '../context/CampusContext'
-import useSheetData from '../hooks/useSheetData'
+import useContent from '../hooks/useContent'
 import { visibleAnnouncements, colourFor } from '../lib/schoolData'
 
-/* Home-page "Latest News" strip — the three most recent notices.
- *
- * Content comes from the school's announcements sheet (see src/lib/schoolData.js)
- * rather than being hardcoded here, so the office can post without a developer.
- * The full list lives at /news.
- */
+
 export default function Announcements() {
   const { campus } = useCampus()
-  const { rows, loading } = useSheetData('announcements')
+  const { rows, loading } = useContent('announcements')
   const items = visibleAnnouncements(rows, campus).slice(0, 3)
 
   // Nothing to show and nothing on the way — drop the section entirely rather
@@ -20,7 +15,7 @@ export default function Announcements() {
   if (!loading && items.length === 0) return null
 
   return (
-    <section className="py-20 bg-cream">
+    <section data-school-section="" className="py-20 bg-cream">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
@@ -62,7 +57,7 @@ export default function Announcements() {
                   <div className="p-6 flex flex-col gap-3">
                     <div className="flex items-center justify-between">
                       <span
-                        className="inline-flex items-center gap-1.5 font-heading text-xs font-bold px-3 py-1.5 rounded-full text-white"
+                        className="inline-flex items-center gap-1.5 font-heading text-xs font-bold px-3 py-1.5 rounded-full text-[#101c32]"
                         style={{ backgroundColor: colour }}
                       >
                         <Megaphone className="w-3.5 h-3.5" />
@@ -77,8 +72,7 @@ export default function Announcements() {
                     <p className="font-body text-sm text-gray-500 leading-relaxed line-clamp-4">{item.body}</p>
                     <Link
                       to="/news"
-                      className="mt-1 text-sm font-bold font-heading inline-flex items-center gap-1 hover:gap-2 transition-all"
-                      style={{ color: colour }}
+                      className="mt-1 text-sm font-bold font-heading inline-flex items-center gap-1 hover:gap-2 transition-all text-mosai-blue"
                     >
                       School news <ArrowRight className="w-4 h-4" />
                     </Link>

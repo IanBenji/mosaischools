@@ -53,15 +53,14 @@ export default function PrimaryJourney({ top, variant = 'dark' }) {
               style={dark ? undefined : { borderColor: color }}
             >
               {isNewest && (
-                <span className={`absolute -top-3 right-5 inline-flex items-center gap-1 font-heading font-bold text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full shadow ${dark ? 'bg-mosai-red text-white' : 'text-white'}`}
+                <span className={`absolute -top-3 right-5 inline-flex items-center gap-1 font-heading font-bold text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full shadow ${dark ? 'bg-mosai-red text-white' : 'text-[#101c32]'}`}
                   style={dark ? undefined : { backgroundColor: color }}>
                   <Sparkles className="w-3 h-3" /> Now offered
                 </span>
               )}
               <div className="flex items-baseline gap-3 mb-3">
                 <span
-                  className={`font-heading font-black text-4xl leading-none ${dark ? (isNewest ? 'text-mosai-red' : 'text-mosai-red-light') : ''}`}
-                  style={dark ? undefined : { color }}
+                  className={`font-heading font-black text-4xl leading-none ${dark ? (isNewest ? 'text-mosai-red' : 'text-mosai-red-light') : 'text-[#43261A]'}`}
                 >
                   P.{c.n}
                 </span>
@@ -80,7 +79,7 @@ export default function PrimaryJourney({ top, variant = 'dark' }) {
         <div className={`mt-4 flex flex-wrap items-center gap-2 rounded-2xl px-5 py-3 ${dark ? 'bg-white/[0.04] border border-dashed border-white/15' : 'bg-white/70 border-2 border-dashed border-[#E8D9C8]'}`}>
           <span className={`font-body text-xs font-semibold mr-1 ${dark ? 'text-blue-300' : 'text-[#7A5C4A]'}`}>Coming in the years ahead:</span>
           {upcoming.map((c) => (
-            <span key={c.n} className={`inline-flex items-center gap-1 font-heading font-bold text-xs px-3 py-1 rounded-full ${dark ? 'bg-white/5 text-white/60' : 'bg-cream text-[#7A5C4A]'}`}>
+            <span key={c.n} className={`inline-flex items-center gap-1 font-heading font-bold text-xs px-3 py-1 rounded-full ${dark ? 'bg-white/5 text-white/90' : 'bg-cream text-[#7A5C4A]'}`}>
               <Lock className="w-3 h-3" /> P.{c.n}
             </span>
           ))}

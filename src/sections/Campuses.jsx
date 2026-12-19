@@ -1,4 +1,5 @@
 import Photo from '../components/Photo'
+import CampusLink from '../components/CampusLink'
 import { Link } from 'react-router-dom'
 import { MapPin, CalendarDays, ArrowRight } from 'lucide-react'
 import { CAMPUSES } from '../lib/campus'
@@ -86,7 +87,7 @@ export default function Campuses() {
                       }`}>
                         {campus.badge}
                       </span>
-                      <h3 className="font-heading font-extrabold text-2xl text-mosai-blue-dark mt-3"><Link to={isBlue ? "/campuses/nalugala" : "/campuses/bunono"} className="hover:underline">{campus.name}</Link></h3>
+                      <h3 className="font-heading font-extrabold text-2xl text-mosai-blue-dark mt-3"><CampusLink slug={isBlue ? 'nalugala' : 'bunono'} className="hover:underline">{campus.name}</CampusLink></h3>
                     </div>
                     <div className={`w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center ${
                       isBlue ? 'bg-mosai-blue-light' : 'bg-mosai-red-light'

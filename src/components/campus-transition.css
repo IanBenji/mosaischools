@@ -1,0 +1,149 @@
+.campus-journey {
+  --campus-color: #153764;
+  --sky: #a9e2ff;
+  --sun: #ffce4b;
+  --road: 17%;
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(var(--sky), #fff9e9 65%, #62a956 65%);
+  animation: campus-iris var(--travel-time) both;
+}
+.campus-journey--bunono {
+  --campus-color: #92262a;
+  --sky: #ffceb0;
+  --sun: #ffab36;
+}
+.journey-greeting {
+  position: absolute;
+  z-index: 1;
+  top: 22%;
+  width: 100%;
+  text-align: center;
+  font-family: Nunito, sans-serif;
+  color: var(--campus-color);
+  animation: campus-arrival var(--travel-time) both;
+}
+.journey-greeting span {
+  font-size: clamp(.75rem, 2.3vmin, 1.25rem);
+  font-weight: 900;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+}
+.journey-greeting strong {
+  display: block;
+  margin-top: .09em;
+  font-size: min(9.5vw, 12vh, 7.5rem);
+  font-weight: 1000;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+.journey-greeting svg {
+  width: min(44vw, 44vh);
+  margin: .3rem auto;
+  color: var(--sun);
+  animation: campus-stroke var(--travel-time) both;
+  transform-origin: left;
+}
+.journey-sun {
+  position: absolute;
+  top: 11%;
+  right: 12%;
+  width: 12vmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 0 2vmin #ffffff52, 0 0 0 4vmin #ffffff33;
+}
+.journey-cloud {
+  position: absolute;
+  height: 3.2vmin;
+  width: 20vmin;
+  border-radius: 10vmin;
+  background: #fffdf5;
+  animation: campus-cloud var(--travel-time) both;
+}
+.journey-cloud::before, .journey-cloud::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 13%;
+  width: 45%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: inherit;
+}
+.journey-cloud::after { left: 51%; width: 31%; }
+.journey-cloud--left { left: 6%; top: 17%; }
+.journey-cloud--right { right: 0; top: 44%; }
+.journey-hills {
+  position: absolute;
+  width: 100%;
+  height: 39%;
+  bottom: 22%;
+}
+.journey-school {
+  position: absolute;
+  right: 5%;
+  bottom: 23%;
+  width: min(32vw, 57vh);
+}
+.journey-road {
+  position: absolute;
+  bottom: 8%;
+  height: 15%;
+  width: 100%;
+  background: #45546b;
+  border-block: .7vmin solid #dfc589;
+}
+.journey-road::before {
+  content: '';
+  position: absolute;
+  bottom: 25%;
+  width: 100%;
+  height: .65vmin;
+  background: repeating-linear-gradient(90deg, #fff4da 0 8vmin, transparent 8vmin 14vmin);
+}
+.journey-bus {
+  position: absolute;
+  bottom: var(--road);
+  left: 50%;
+  width: min(50vw, 42vh);
+  animation: campus-drive var(--travel-time) linear both;
+}
+.journey-bus .journey-bus__body { animation: campus-suspension .25s ease-in-out infinite alternate; }
+.journey-bus .journey-bus__wheel { animation: campus-wheel .38s linear infinite; }
+@keyframes campus-iris {
+  0%   { clip-path: circle(0 at 50% 60%); }
+  21%, 78% { clip-path: circle(85% at 50% 60%); }
+  100% { clip-path: circle(0 at 50% 60%); }
+}
+@keyframes campus-arrival {
+  0%, 14% { opacity: 0; transform: translateY(20px) scale(.88); }
+  30% { opacity: 1; transform: translateY(-2px) scale(1.035); }
+  40%, 80% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; transform: translateY(-15px); }
+}
+@keyframes campus-stroke {
+  0%, 30% { transform: scaleX(0); }
+  53%, 100% { transform: scaleX(1); }
+}
+@keyframes campus-drive {
+  0% { transform: translateX(calc(-55vw - 100%)); animation-timing-function: ease-out; }
+  39% { transform: translateX(-81%); }
+  64% { transform: translateX(-23%); animation-timing-function: ease-in; }
+  100% { transform: translateX(55vw); }
+}
+@keyframes campus-wheel { to { transform: rotate(360deg); } }
+@keyframes campus-suspension { to { transform: translateY(1.5px); } }
+@keyframes campus-cloud { from { transform: translateX(7vw); } to { transform: translateX(-4vw); } }
+@media (orientation: portrait) {
+  .journey-school { width: 50vw; }
+  .journey-hills { height: 35%; }
+  .journey-greeting { top: 29%; }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .campus-journey { display: none; }
+}

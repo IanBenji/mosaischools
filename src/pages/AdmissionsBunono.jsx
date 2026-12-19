@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom'
 import {
-  FileText, ClipboardCheck, CalendarHeart, Mail, PartyPopper,
   Home as HomeIcon, GraduationCap, CreditCard, ArrowRight, Sparkles,
 } from 'lucide-react'
 import { useCampus } from '../context/CampusContext'
-import PageHeader  from '../components/PageHeader'
+import AdmissionIntro from '../components/AdmissionIntro'
 import PhotoBand   from '../components/PhotoBand'
 import Doodles     from '../components/Doodles'
 import WaveDivider from '../components/WaveDivider'
@@ -12,21 +11,12 @@ import { AppForm } from './Admissions'
 import { feeRange, FEES } from '../lib/fees'
 import { bunonoPhotos } from '../assets/bunono'
 
-import imgHeader from '../assets/bunono/bunono-44.webp'  // Bunono campus building + crest
 
 /* Bunono ADMISSIONS — storybook design, reuses the shared AppForm. */
 
 const CREAM = 'rgb(var(--rgb-cream))'   // #FFF8EE, follows the theme
 const INK  = 'text-[#43261A]'
 const INK2 = 'text-[#7A5C4A]'
-
-const STEPS = [
-  { icon: FileText,       title: 'Apply Online',     color: '#FF8A6B' },
-  { icon: ClipboardCheck, title: 'Submit Documents', color: '#FFC93C' },
-  { icon: CalendarHeart,  title: 'Assessment Day',   color: '#5FBB6E' },
-  { icon: Mail,           title: 'Offer Letter',     color: '#6EC6F2' },
-  { icon: PartyPopper,    title: 'Pay & Enroll',     color: '#9B7EDE' },
-]
 
 export default function AdmissionsBunono() {
   const { campusInfo } = useCampus()
@@ -39,50 +29,10 @@ export default function AdmissionsBunono() {
 
   return (
     <main className="bg-cream overflow-hidden">
-      <PageHeader
-        crumb="Admissions"
-        kicker="Applications 2027 · Now enrolling"
-        title="Join the"
-        accentWord="MOSAI Family"
-        subtitle="Spaces at our brand new Bunono Campus are limited. Secure your child's place in a school where every learner is known, loved and inspired."
-        image={imgHeader}
-        nextBg={CREAM}
-      />
-
-      {/* Steps — colourful bubbles */}
-      <section className="relative py-16">
-        <Doodles names={['star', 'balloon']} count={2} />
-        <div className="relative z-[3] max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-12">
-            <h2 className={`font-heading font-extrabold text-4xl sm:text-5xl ${INK}`}>
-              How to{' '}
-              <span className="crayon-underline" style={{ '--crayon-color': '#FFC93C' }}>Apply</span>
-            </h2>
-            <p className={`font-body mt-3 ${INK2}`}>Five simple, friendly steps.</p>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
-            {STEPS.map((s, i) => {
-              const Icon = s.icon
-              return (
-                <div key={s.title} className="text-center">
-                  <div className="relative w-20 h-20 rounded-full mx-auto flex items-center justify-center shadow-lg ring-4 ring-cream" style={{ backgroundColor: s.color }}>
-                    <Icon className="w-9 h-9 text-white" />
-                    <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-white text-mosai-red-dark font-heading font-extrabold text-sm flex items-center justify-center shadow">{i + 1}</span>
-                  </div>
-                  <p className={`font-heading font-bold text-sm mt-3 ${INK}`}>{s.title}</p>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* scattered photo */}
-      <PhotoBand img={bunonoPhotos[8]} cap="Poolside fun" bg="bg-cream" />
+      <AdmissionIntro />
 
       {/* Fees — playful cards */}
       <section id="fees" className="relative bg-mist py-16">
-        <WaveDivider variant="scallop" color={CREAM} flip className="absolute top-0 left-0 right-0" />
         <div className="relative z-[3] max-w-5xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
             <h2 className={`font-heading font-extrabold text-4xl sm:text-5xl ${INK}`}>
@@ -97,24 +47,24 @@ export default function AdmissionsBunono() {
             <p className={`font-body text-sm ${INK2}`}><span className={`font-bold ${INK}`}>One time admission fee:</span> UGX 30,000</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 min-[920px]:grid-cols-2 gap-6">
             {fees.map((f) => (
               <div key={f.name} className="bg-cream rounded-[2rem] overflow-hidden shadow-sm border-2 border-dashed" style={{ borderColor: f.color }}>
-                <div className="px-7 py-5 text-white" style={{ backgroundColor: f.color }}>
+                <div className="px-7 py-5 text-[#43261a]" style={{ backgroundColor: f.color }}>
                   <h3 className="font-heading font-extrabold text-xl">{f.name}</h3>
-                  <p className="font-body text-sm text-white/90">{f.sub}</p>
+                  <p className="font-body text-sm text-[#43261a]">{f.sub}</p>
                 </div>
                 <div className="px-5 sm:px-7 py-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="text-center">
                     <HomeIcon className="w-5 h-5 mx-auto mb-1" style={{ color: f.color }} />
-                    <p className="font-body text-xs text-gray-400 uppercase tracking-wide">Day Scholar</p>
-                    <p className={`font-heading font-extrabold text-base sm:text-lg whitespace-nowrap ${INK}`}>{feeRange(f.day)}</p>
+                    <p className="font-body text-xs text-gray-600 uppercase tracking-wide">Day Scholar</p>
+                    <p className={`font-heading font-extrabold text-base lg:text-lg ${INK}`}>{feeRange(f.day)}</p>
                   </div>
                   <div className="text-center border-t sm:border-t-0 sm:border-l border-dashed pt-4 sm:pt-0" style={{ borderColor: f.color }}>
                     <GraduationCap className="w-5 h-5 mx-auto mb-1" style={{ color: f.color }} />
-                    <p className="font-body text-xs text-gray-400 uppercase tracking-wide">Boarding</p>
-                    <p className={`font-heading font-extrabold text-base sm:text-lg whitespace-nowrap ${INK}`}>{f.board ? feeRange(f.board) : 'Not offered'}</p>
-                    {!f.board && <p className="font-body text-xs text-gray-400">Day school only</p>}
+                    <p className="font-body text-xs text-gray-600 uppercase tracking-wide">Boarding</p>
+                    <p className={`font-heading font-extrabold text-base lg:text-lg ${INK}`}>{f.board ? feeRange(f.board) : 'Not offered'}</p>
+                    {!f.board && <p className="font-body text-xs text-gray-600">Day school only</p>}
                   </div>
                 </div>
               </div>
@@ -135,7 +85,7 @@ export default function AdmissionsBunono() {
         <WaveDivider variant="scallop" color="#F3F6FA" flip className="absolute top-0 left-0 right-0" />
         <div className="relative z-[3] max-w-3xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-8">
-            <span className="inline-flex items-center gap-2 bg-crayon-grass text-white font-heading font-extrabold text-xs uppercase tracking-wide px-4 py-2 rounded-full shadow mb-4">
+            <span className="inline-flex items-center gap-2 bg-[#217347] text-white font-heading font-extrabold text-xs uppercase tracking-wide px-4 py-2 rounded-full shadow mb-4">
               <Sparkles className="w-4 h-4" /> Apply online
             </span>
             <h2 className={`font-heading font-extrabold text-4xl ${INK}`}>Application Form</h2>

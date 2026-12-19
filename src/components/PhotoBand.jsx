@@ -11,24 +11,24 @@ export default function PhotoBand({ img, cap, alt, bg = 'bg-cream', height = 'h-
   return (
     <section className={`${bg} pb-14`}>
       <div className={`${maxW} mx-auto px-4 sm:px-6`}>
-        <figure
+        <button type="button" aria-label={cap || alt || "View photo"}
           onClick={() => setIdx(0)}
-          className={`group relative cursor-pointer overflow-hidden rounded-[2.5rem] shadow-xl bg-zinc-200 ${height}`}
+          className={`group relative block w-full cursor-pointer overflow-hidden rounded-[2.5rem] shadow-xl bg-zinc-200 ${height}`}
         >
-          <Photo src={img} alt={alt || cap || ''}className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-200 flex items-center justify-center">
+          <Photo src={img} alt={alt || cap || ''} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
+          <span className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-200 flex items-center justify-center">
             <span className="w-12 h-12 rounded-full bg-white/20 border border-white/40 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
               <ZoomIn className="w-6 h-6 text-white" />
             </span>
-          </div>
+          </span>
           {cap && (
-            <figcaption className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm rounded-full px-4 py-1.5 font-heading font-bold text-white text-sm">
+            <span className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm rounded-full px-4 py-1.5 font-heading font-bold text-white text-sm">
               {cap}
-            </figcaption>
+            </span>
           )}
-        </figure>
+        </button>
       </div>
-      <Lightbox photos={[{ img, cap }]} index={idx} setIndex={setIdx} />
+      <Lightbox photos={[{ img, cap, alt }]} index={idx} setIndex={setIdx} />
     </section>
   )
 }

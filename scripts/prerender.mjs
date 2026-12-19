@@ -1,3 +1,4 @@
+import { schoolDay } from '../src/lib/publication.js'
 import { variants } from './images.mjs'
 /* Writes a real HTML file for every public page, after `vite build`.
  *
@@ -40,7 +41,7 @@ if (!SEO_BLOCK.test(template) || !template.includes(APP_SLOT)) {
 function page(headFor, body) {
   return template
     .replace(SEO_BLOCK, () => headHtml(headFor))
-    .replace(APP_SLOT, () => (body === null ? '<div id="root"></div>' : `<div id="root" data-prerendered>${body}</div>`))
+    .replace(APP_SLOT, () => (body === null ? '<div id="root"></div>' : `<div id="root" data-prerendered data-school-day="${schoolDay()}">${body}</div>`))
 }
 
 const fileFor = (p) => (p === '/' ? 'index.html' : `${p.slice(1)}.html`)
@@ -69,7 +70,8 @@ const notFound = render('/404')
 fs.writeFileSync(path.join(dist, '404.html'), page('/404', notFound))
 
 // The staff tool renders only in the browser; its file is an empty shell.
-fs.writeFileSync(path.join(dist, 'admin.html'), page('/admin', null))
+// The office uses self-hosted scripts only. It has no campus preference to restore.
+fs.writeFileSync(path.join(dist, 'admin.html'), page('/admin', null).replace(/<script>[\s\S]*?<\/script>/g, ''))
 
 /* The sitemap lists exactly the pages written above, so a page added to
  * src/lib/seo.js is listed automatically and a removed one drops out. No

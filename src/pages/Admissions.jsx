@@ -1,4 +1,5 @@
 import Photo from '../components/Photo'
+import { focusFirstInvalid } from '../lib/focusFirstInvalid'
 import { sendForm } from '../lib/sendForm'
 import { checkRateLimit } from '../lib/formSecurity'
 import { useState } from 'react'
@@ -11,15 +12,14 @@ import {
 import { Link } from 'react-router-dom'
 import { useCampus } from '../context/CampusContext'
 import { CAMPUSES } from '../lib/campus'
-import useSheetData from '../hooks/useSheetData'
+import useContent from '../hooks/useContent'
 import { formDocuments } from '../lib/schoolData'
 import { trackEvent } from '../lib/analytics'
-import PageHeader from '../components/PageHeader'
+import AdmissionIntro, { AdmissionChecklist } from '../components/AdmissionIntro'
 import { LoadingRows, EmptyState, StaleNotice } from '../components/DataState'
 import AdmissionsBunono from './AdmissionsBunono'
 import SimpleCaptcha from '../components/SimpleCaptcha'
 import { feeRange, FEES } from '../lib/fees'
-import headerImg  from '../assets/IMG_8754.webp'
 import photoT     from '../assets/TON_8742.webp'
 import photoA     from '../assets/TON_8855.webp'
 import photoB     from '../assets/IMG_8791.webp'
@@ -115,20 +115,6 @@ const classes = [
 ]
 
 
-const steps = [
-  { n: '01', title: 'Apply Online',       desc: 'Fill in the application form below or collect a paper copy from our office.',             color: 'bg-mosai-blue'     },
-  { n: '02', title: 'Submit Documents',   desc: 'Bring certified copies of all required documents to the admissions office.',              color: 'bg-mosai-red'      },
-  { n: '03', title: 'Assessment Day',     desc: 'A brief, child friendly session helps us understand your child\'s needs and readiness.',  color: 'bg-mosai-blue'     },
-  { n: '04', title: 'Offer Letter',       desc: 'Receive a written decision within five working days of the assessment.',                  color: 'bg-mosai-red'      },
-  { n: '05', title: 'Pay and Enroll',     desc: 'Confirm your place by paying the registration fee and receive the welcome pack.',         color: 'bg-mosai-blue'     },
-]
-
-/* The four cards under "Downloadable Forms" used to be written out here, with
- * href="#" on every one, so nothing was ever downloaded. They now come from the
- * Forms category of the school's documents sheet, which means the office adds a
- * form the same way it posts a notice and no developer is involved.
- *
- * A sheet cannot carry an icon, so one is chosen from the file type instead. */
 const ICON_FOR_TYPE = { PDF: FileText, DOC: FileText, DOCX: FileText, LINK: ArrowRight, PAGE: ArrowRight }
 
 // File types the browser opens rather than saves, so we do not force a download.
@@ -162,6 +148,7 @@ function applicationText(form) {
 }
 
 export function AppForm() {
+  const formFile = useContent('documents').rows.find(d => d.id === 'documents-d0')
   const { campusInfo, campus } = useCampus()
   const campusNames = Object.values(CAMPUSES).map(c => `${c.name} Campus`)
   const blank = {
@@ -212,7 +199,11 @@ export function AppForm() {
   async function submit(e) {
     e.preventDefault()
     const v = validate()
-    if (Object.keys(v).length) { setErrs(v); return }
+    if (Object.keys(v).length) {
+      setErrs(v)
+      focusFirstInvalid(e.currentTarget)
+      return
+    }
     if (sending) return
     const message = applicationText(form)
     if (message.length > 5000) return setErrs({ submit: 'Please shorten the notes or contact the school directly.' })
@@ -244,32 +235,34 @@ export function AppForm() {
   )
 
   const inp = (label, name, type = 'text', placeholder = '', opt = false) => (
-    <div>
-      <label className="block font-body text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+    <div className="min-w-0">
+      <label htmlFor={'application-' + name} className="block font-body text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
         {label}{!opt && <span className="text-mosai-red ml-0.5">*</span>}
       </label>
-      <input type={type} name={name} value={form[name]} onChange={change}
+      <input id={'application-' + name} type={type} name={name} value={form[name]} onChange={change}
+        required={!opt} aria-invalid={!!errs[name]} aria-describedby={errs[name] ? 'error-' + name : undefined}
         placeholder={placeholder}
-        className={`w-full px-4 py-3 rounded-xl border text-sm font-body bg-gray-50 focus:bg-white transition-all duration-150 focus:outline-none focus:ring-2 ${
+        className={`w-full min-w-0 px-4 py-3 rounded-xl border text-base sm:text-sm font-body bg-gray-50 focus:bg-white transition-all duration-150 focus:outline-none focus:ring-2 ${
           errs[name] ? 'border-red-300 focus:ring-red-100' : 'border-gray-200 focus:border-mosai-blue focus:ring-mosai-blue/15'
         }`} />
-      {errs[name] && <p className="text-xs text-red-500 mt-1 font-body">{errs[name]}</p>}
+      {errs[name] && <p id={'error-' + name} className="text-xs text-red-700 mt-1 font-body">{errs[name]}</p>}
     </div>
   )
 
   const sel = (label, name, options, opt = false) => (
-    <div>
-      <label className="block font-body text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+    <div className="min-w-0">
+      <label htmlFor={'application-' + name} className="block font-body text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
         {label}{!opt && <span className="text-mosai-red ml-0.5">*</span>}
       </label>
-      <select name={name} value={form[name]} onChange={change}
-        className={`w-full px-4 py-3 rounded-xl border text-sm font-body bg-gray-50 focus:bg-white transition-all duration-150 focus:outline-none focus:ring-2 ${
+      <select id={'application-' + name} name={name} value={form[name]} onChange={change}
+        required={!opt} aria-invalid={!!errs[name]} aria-describedby={errs[name] ? 'error-' + name : undefined}
+        className={`w-full min-w-0 px-4 py-3 rounded-xl border text-base sm:text-sm font-body bg-gray-50 focus:bg-white transition-all duration-150 focus:outline-none focus:ring-2 ${
           errs[name] ? 'border-red-300 focus:ring-red-100' : 'border-gray-200 focus:border-mosai-blue focus:ring-mosai-blue/15'
         }`}>
         <option value="">Select…</option>
         {options.map(o => <option key={o}>{o}</option>)}
       </select>
-      {errs[name] && <p className="text-xs text-red-500 mt-1 font-body">{errs[name]}</p>}
+      {errs[name] && <p id={'error-' + name} className="text-xs text-red-700 mt-1 font-body">{errs[name]}</p>}
     </div>
   )
 
@@ -323,12 +316,12 @@ export function AppForm() {
           <span className="w-8 h-8 rounded-full bg-mosai-blue text-white flex items-center justify-center font-heading font-bold text-sm">3</span>
           <h3 className="font-heading font-bold text-lg text-mosai-blue-dark">Additional Notes</h3>
         </div>
-        <label className="block font-body text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
-          Special needs, medical conditions or any other information <span className="text-gray-300 normal-case font-normal">(optional)</span>
+        <label htmlFor="application-notes" className="block font-body text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+          Special needs, medical conditions or any other information <span className="text-gray-600 normal-case font-normal">(optional)</span>
         </label>
-        <textarea name="notes" value={form.notes} onChange={change} rows={4}
+        <textarea id="application-notes" name="notes" value={form.notes} onChange={change} rows={4}
           placeholder="e.g. dietary restrictions, medical conditions, preferred language…"
-          className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-body bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:border-mosai-blue focus:ring-mosai-blue/15 transition-all resize-none" />
+          className="w-full min-w-0 px-4 py-3 rounded-xl border border-gray-200 text-base sm:text-sm font-body bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:border-mosai-blue focus:ring-mosai-blue/15 transition-all resize-none" />
       </div>
 
       {/* Consent */}
@@ -339,7 +332,10 @@ export function AppForm() {
         </p>
       </div>
 
-      <SimpleCaptcha onChange={setCaptchaOk} error={errs.captcha} seed={captchaSeed} />
+      <SimpleCaptcha onChange={ok => {
+        setCaptchaOk(ok)
+        if (ok && errs.captcha) setErrs(prev => ({ ...prev, captcha: '' }))
+      }} error={errs.captcha} seed={captchaSeed} />
 
       {/* How submission works */}
       <div className="bg-mosai-blue-light rounded-2xl px-5 py-4 flex gap-3 items-start">
@@ -350,7 +346,7 @@ export function AppForm() {
       </div>
 
       {errs.submit && <p role="alert" className="text-mosai-red">{errs.submit}</p>}
-      <a href="/documents/mosai-admission-form-2027.pdf" className="underline block">Print the 2027 application instead (PDF)</a>
+      {formFile && <a data-school-section="" href={formFile.url} className="underline block">{formFile.title} ({formFile.fileType})</a>}
       <button type="submit" disabled={sending}
         className="w-full flex items-center justify-center gap-2 bg-mosai-red hover:bg-mosai-red-dark text-white font-heading font-bold text-base py-4 rounded-2xl transition-all duration-200 shadow-sm hover:shadow-md active:scale-[0.98]">
         <MailIcon className="w-5 h-5" /> {sending ? 'Sending...' : 'Send Application'}
@@ -374,87 +370,42 @@ function AdmissionsNalugala() {
   const isBunono = campus === 'bunono'
   const p        = campusInfo.profile
   const tel      = campusInfo.phone.replace(/\s+/g, '')
-  const documents = useSheetData('documents')
+  const documents = useContent('documents')
   const forms     = formDocuments(documents.rows, campus)
 
   return (
     <main className="long-page bg-mist">
-
-      {/* â”€â”€ Hero â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <PageHeader
-        crumb="Admissions"
-        kicker="Now accepting applications for 2027"
-        title="Join the"
-        accentWord="MOSAI Family"
-        subtitle="Spaces are limited. Secure your child's place in a school where every learner is known, valued and inspired to grow."
-        image={headerImg}
-        nextBg="#153764"
-      >
-        <div className="flex flex-wrap gap-3">
-          <a href="#apply" className="inline-flex items-center gap-2 bg-mosai-red hover:bg-mosai-red-dark text-white font-heading font-bold text-sm px-6 py-3 rounded-full shadow-lg transition-all duration-200">
-            Apply Now <ArrowRight className="w-4 h-4" />
-          </a>
-          <a href="#fees" className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-white font-heading font-bold text-sm px-6 py-3 rounded-full transition-all duration-200">
-            View Fees
-          </a>
-        </div>
-      </PageHeader>
-
-      {/* â”€â”€ Key numbers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <section className="bg-mosai-blue-dark">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-white/10">
-            {[
-              { v: '3',    l: 'Class Levels'       },
-              { v: '3',    l: 'Terms per Year'      },
-              { v: '5',    l: 'Steps to Enroll'     },
-              { v: 'Open', l: 'Applications 2027'   },
-            ].map((s, i) => (
-              <div key={i} className="text-center text-white py-7 px-4">
-                <p className="font-heading font-extrabold text-3xl">{s.v}</p>
-                <p className="font-body text-xs text-blue-300 uppercase tracking-widest mt-1">{s.l}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <AdmissionIntro />
 
       {/* â”€â”€ Requirements — image + card tabs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <section className="py-24">
+      <section id="requirements" className="py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <span className="font-body text-xs font-bold text-mosai-red uppercase tracking-widest">Before You Apply</span>
-            <h2 className="font-heading font-extrabold text-4xl text-mosai-blue-dark mt-2">Admission Requirements</h2>
+          <div className="mb-7 text-center">
+            <span className="text-xs font-bold uppercase tracking-[.16em] text-mosai-red">Before you apply</span>
+            <h2 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-mosai-blue-dark sm:text-4xl">Admission requirements</h2>
           </div>
 
-          {/* Class selector tabs */}
-          <div className="flex flex-wrap justify-center gap-3 mb-10">
+          <div className="mx-auto mb-7 grid max-w-5xl grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
             {classes.map((c, i) => {
               const Icon = c.icon
               return (
                 <button
-                  key={i}
+                  key={c.name}
                   onClick={() => setActiveClass(i)}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-heading font-bold transition-all duration-200 ${
-                    activeClass === i
-                      ? c.color === 'red'
-                        ? 'bg-mosai-red text-white shadow-md shadow-red-200'
-                        : 'bg-mosai-blue text-white shadow-md shadow-blue-200'
-                      : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                  }`}
+                  aria-pressed={activeClass === i}
+                  className={`flex items-center gap-2.5 rounded-2xl px-3 py-3 text-left font-heading text-sm font-extrabold shadow-sm sm:justify-center sm:py-4 sm:text-base ${activeClass === i
+                    ? 'bg-mosai-blue-dark text-white'
+                    : 'bg-white text-mosai-blue-dark hover:bg-mosai-blue-light'}`}
                 >
-                  <Icon className="w-4 h-4" />
-                  {c.name}
-                  <span className={`text-xs font-normal ml-0.5 ${activeClass === i ? 'text-white/70' : 'text-gray-400'}`}>
-                    {c.age}
-                  </span>
+                  <Icon className={activeClass === i ? 'text-crayon-sun' : 'text-mosai-blue'} size={20} />
+                  <span>{c.name}<span className="block text-xs font-semibold opacity-90">Ages {c.age}</span></span>
                 </button>
               )
             })}
           </div>
 
           {/* Content card — image + details side by side */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 rounded-3xl overflow-hidden shadow-2xl max-w-5xl mx-auto">
+          <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl shadow-md lg:grid-cols-2">
             {/* Left: photo */}
             <div className="relative h-64 lg:h-auto min-h-72">
               <Photo
@@ -529,20 +480,15 @@ function AdmissionsNalugala() {
           </div>
 
           {/* Admission fee banner */}
-          <div className="flex items-start gap-4 bg-mosai-blue-dark text-white rounded-2xl px-6 py-5 mb-6">
-            <div className="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center shrink-0">
-              <GraduationCap className="w-5 h-5 text-white" />
+          <div className="mb-6 flex items-start gap-4 rounded-2xl bg-mosai-blue-dark p-5 text-white sm:items-center sm:px-6">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15">
+              <GraduationCap size={20} />
             </div>
-            <div className="flex-1">
-              <p className="font-heading font-bold text-base">Admission Fee</p>
-              <p className="font-body text-sm text-blue-200 mt-0.5">
-                A one time admission fee of <span className="font-bold text-white">UGX 30,000/=</span> is charged when a child is enrolled.
-                Paid via the School Pay System using your child's unique code.
+            <div>
+              <p className="font-heading text-lg font-extrabold">Admission fee <span className="inline-block text-crayon-sun">UGX 30,000</span></p>
+              <p className="mt-1 text-sm leading-relaxed text-blue-100">
+                Pay once when your child enrols, using their unique code in the School Pay System.
               </p>
-            </div>
-            <div className="shrink-0 text-right">
-              <p className="font-heading font-extrabold text-2xl">UGX 30,000</p>
-              <p className="font-body text-xs text-blue-300">one time only</p>
             </div>
           </div>
 
@@ -593,9 +539,9 @@ function AdmissionsNalugala() {
             {/* Primary */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               <div className="bg-mosai-red px-6 py-5">
-                <p className="font-body text-xs text-red-200 uppercase tracking-widest mb-1">Primary Section · {campusInfo.name}</p>
+                <p className="font-body text-xs text-white uppercase tracking-widest mb-1">Primary Section · {campusInfo.name}</p>
                 <h3 className="font-heading font-extrabold text-xl text-white">{p.primaryRange}</h3>
-                <p className="font-body text-sm text-red-200 mt-1">Adding one class each year to P.7</p>
+                <p className="font-body text-sm text-white mt-1">Adding one class each year to P.7</p>
               </div>
               <div className="px-6 py-5 space-y-4">
                 <div className="flex items-center justify-between py-3 border-b border-gray-100">
@@ -684,33 +630,6 @@ function AdmissionsNalugala() {
         </div>
       </section>
 
-      {/* â”€â”€ Process — horizontal card strip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <section className="py-24 bg-mist overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <span className="font-body text-xs font-bold text-mosai-red uppercase tracking-widest">Simple and Clear</span>
-            <h2 className="font-heading font-extrabold text-4xl text-mosai-blue-dark mt-2">How to Apply</h2>
-          </div>
-
-          <div className="relative">
-            {/* Connector line */}
-            <div className="hidden lg:block absolute top-10 left-[10%] right-[10%] h-0.5 bg-gradient-to-r from-mosai-blue via-mosai-red to-mosai-blue" />
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-5">
-              {steps.map((step, i) => (
-                <div key={i} className="flex flex-col items-center text-center group">
-                  <div className={`relative z-10 w-20 h-20 rounded-2xl ${step.color} flex flex-col items-center justify-center text-white shadow-lg group-hover:scale-105 transition-transform duration-200 mb-4`}>
-                    <span className="font-heading font-extrabold text-2xl leading-none">{step.n}</span>
-                  </div>
-                  <h3 className="font-heading font-bold text-sm text-mosai-blue-dark mb-1.5">{step.title}</h3>
-                  <p className="font-body text-xs text-gray-400 leading-relaxed">{step.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* â”€â”€ Image break with quote â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <section className="relative h-72 overflow-hidden">
         <Photo src={photoB} alt="" className="absolute inset-0 w-full h-full object-cover object-center" />
@@ -760,14 +679,7 @@ function AdmissionsNalugala() {
               {/* Checklist */}
               <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
                 <p className="font-heading font-bold text-sm text-mosai-blue-dark mb-4">What happens next?</p>
-                {steps.slice(1).map((s, i) => (
-                  <div key={i} className="flex gap-3 mb-3 last:mb-0">
-                    <span className={`w-6 h-6 rounded-full ${s.color} text-white font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5`}>
-                      {i + 2}
-                    </span>
-                    <p className="font-body text-xs text-gray-500 leading-relaxed">{s.title}</p>
-                  </div>
-                ))}
+                <AdmissionChecklist />
               </div>
             </div>
 
@@ -780,7 +692,7 @@ function AdmissionsNalugala() {
       </section>
 
       {/* â”€â”€ Downloads â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <section className="py-20 bg-mist">
+      <section data-school-section="" className="py-20 bg-mist">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
@@ -832,7 +744,7 @@ function AdmissionsNalugala() {
                       )}
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="font-body text-xs text-gray-300">
+                      <span className="font-body text-xs text-gray-600">
                         {[doc.fileType, doc.size].filter(Boolean).join(' · ')}
                       </span>
                       <span className="inline-flex items-center gap-1 font-body text-xs font-semibold text-mosai-blue">

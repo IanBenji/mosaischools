@@ -5,6 +5,10 @@
   "name": "mosaischools",
   "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
+  "durable_objects": {
+    "bindings": [{ "name": "OFFICE", "class_name": "SchoolOffice" }]
+  },
+  "migrations": [{ "tag": "office-v1", "new_sqlite_classes": ["SchoolOffice"] }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

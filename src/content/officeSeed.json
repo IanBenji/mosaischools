@@ -1,0 +1,361 @@
+[
+  {
+    "id": "announcements-sheet-0",
+    "kind": "announcements",
+    "fields": {
+      "campus": "both",
+      "title": "Term III 2026 begins on 7 September",
+      "body": "All learners should report by 7:30 AM in full uniform. Please make sure fees are settled through the School Pay System before the first day.",
+      "date": "2026-09-07",
+      "link": "/calendar",
+      "category": "Academic Calendar",
+      "ticker": "",
+      "expires": "2026-09-07"
+    }
+  },
+  {
+    "id": "announcements-sheet-1",
+    "kind": "announcements",
+    "fields": {
+      "campus": "both",
+      "title": "Admissions open for the 2027 intake",
+      "pinned": true,
+      "body": "We are accepting applications for Baby Class, Middle Class, Top Class and Primary. Places are limited, so visit either campus or contact the office to begin.",
+      "date": "",
+      "link": "/admissions",
+      "category": "Admissions",
+      "ticker": "",
+      "expires": ""
+    }
+  },
+  {
+    "id": "announcements-sheet-2",
+    "kind": "announcements",
+    "fields": {
+      "campus": "bunono",
+      "title": "Visitation Day at Bunono",
+      "body": "Parents and guardians are welcome between 10:00 AM and 3:00 PM. Please carry your child's report card.",
+      "date": "2026-08-20",
+      "link": "/calendar",
+      "category": "Events",
+      "ticker": "",
+      "expires": "2026-08-20"
+    }
+  },
+  {
+    "id": "announcements-sheet-3",
+    "kind": "announcements",
+    "fields": {
+      "campus": "both",
+      "title": "Mid-term break for Term III",
+      "body": "Learners will break off on Friday 16 October and return on Monday 26 October. Transport will run on both days at the usual times.",
+      "date": "2026-10-16",
+      "link": "/calendar",
+      "category": "Academic Calendar",
+      "ticker": "",
+      "expires": "2026-10-26"
+    }
+  },
+  {
+    "id": "announcements-a0",
+    "kind": "announcements",
+    "fields": {
+      "campus": "both",
+      "title": "Term I 2027 Begins: Monday 1 February 2027",
+      "body": "Term I of the 2027 academic year runs from Monday 1 February to Friday 30 April 2027, following the Ministry of Education and Sports provisional calendar. Please ensure school fees are settled via the School Pay System and uniforms are ready before the first day of term.",
+      "link": "/calendar",
+      "ticker": "Term I 2027 begins Monday 1 February 2027",
+      "pinned": false,
+      "category": "Academic Calendar",
+      "date": "2027-02-01",
+      "expires": "2027-02-01"
+    }
+  },
+  {
+    "id": "announcements-a1",
+    "kind": "announcements",
+    "fields": {
+      "campus": "both",
+      "title": "Applications 2027 Now Open",
+      "body": "MOSAI Schools is accepting applications from Toddler Class (day care) and the Nursery classes through to Primary Five. Spaces are limited. Visit either campus or contact us to begin the enrolment process.",
+      "link": "/admissions",
+      "ticker": "Applications 2027 open: Toddler Class (day care) to Primary Five",
+      "pinned": true,
+      "category": "Admissions",
+      "date": "",
+      "archived": true
+    }
+  },
+  {
+    "id": "announcements-a2",
+    "kind": "announcements",
+    "fields": {
+      "campus": "both",
+      "title": "Four Languages: English, Swahili, French and Chinese",
+      "body": "MOSAI Schools offers instruction in four languages: English, Swahili, French, and Chinese, giving every learner a multilingual foundation for a globalised future.",
+      "link": "/programs",
+      "ticker": "Four languages offered: English, Swahili, French and Chinese",
+      "pinned": false,
+      "category": "Languages",
+      "date": ""
+    }
+  },
+  {
+    "id": "terms-I",
+    "kind": "terms",
+    "fields": {
+      "campus": "both",
+      "title": "Term I",
+      "start": "2027-02-01",
+      "end": "2027-04-30",
+      "holidayStart": "2027-05-01",
+      "holidayEnd": "2027-05-23",
+      "provisional": true
+    }
+  },
+  {
+    "id": "terms-II",
+    "kind": "terms",
+    "fields": {
+      "campus": "both",
+      "title": "Term II",
+      "start": "2027-05-24",
+      "end": "2027-08-20",
+      "holidayStart": "2027-08-21",
+      "holidayEnd": "2027-09-12",
+      "provisional": true
+    }
+  },
+  {
+    "id": "terms-III",
+    "kind": "terms",
+    "fields": {
+      "campus": "both",
+      "title": "Term III",
+      "start": "2027-09-13",
+      "end": "2027-12-03",
+      "holidayStart": "2027-12-04",
+      "holidayEnd": "2028-01-30",
+      "provisional": true
+    }
+  },
+  {
+    "id": "documents-d0",
+    "kind": "documents",
+    "fields": {
+      "campus": "both",
+      "title": "Application for Admission, 2027",
+      "description": "Print it, fill it in and bring it to the office with the documents listed on the form.",
+      "category": "Forms",
+      "url": "/documents/mosai-admission-form-2027.pdf",
+      "filetype": "PDF",
+      "size": "205 KB",
+      "updated": "2026-11-13"
+    }
+  },
+  {
+    "id": "documents-d1",
+    "kind": "documents",
+    "fields": {
+      "campus": "both",
+      "title": "Learner Medical Form",
+      "description": "Required for every boarder. Part B is completed and stamped by a clinician.",
+      "category": "Forms",
+      "url": "/documents/mosai-learner-medical-form.pdf",
+      "filetype": "PDF",
+      "size": "203 KB",
+      "updated": "2026-11-13"
+    }
+  },
+  {
+    "id": "documents-d2",
+    "kind": "documents",
+    "fields": {
+      "campus": "both",
+      "title": "Fee structure, 2027",
+      "description": "Termly tuition for Day and Boarding, other charges, and how to pay through the School Pay System.",
+      "category": "Fees",
+      "url": "/documents/mosai-fee-structure-2027.pdf",
+      "filetype": "PDF",
+      "size": "204 KB",
+      "updated": "2026-11-13"
+    }
+  },
+  {
+    "id": "documents-d3",
+    "kind": "documents",
+    "fields": {
+      "campus": "both",
+      "title": "Termly requirements list, 2027",
+      "description": "What Toddler, Nursery, Primary and boarding learners bring on the first day of term.",
+      "category": "Requirements",
+      "url": "/documents/mosai-requirements-list-2027.pdf",
+      "filetype": "PDF",
+      "size": "205 KB",
+      "updated": "2026-11-13"
+    }
+  },
+  {
+    "id": "documents-d4",
+    "kind": "documents",
+    "fields": {
+      "campus": "both",
+      "title": "School uniform list",
+      "description": "Uniform for boys and girls, sports and house wear, and grooming rules.",
+      "category": "Uniform",
+      "url": "/documents/mosai-uniform-list.pdf",
+      "filetype": "PDF",
+      "size": "203 KB",
+      "updated": "2026-11-13"
+    }
+  },
+  {
+    "id": "homepage-0",
+    "kind": "homepage",
+    "fields": {
+      "campus": "both",
+      "title": "School fees payable via School Pay System only. No cash accepted"
+    }
+  },
+  {
+    "id": "homepage-1",
+    "kind": "homepage",
+    "fields": {
+      "campus": "both",
+      "title": "Nalugala Campus (2025) and Bunono Campus (2026), both now open"
+    }
+  },
+  {
+    "id": "homepage-2",
+    "kind": "homepage",
+    "fields": {
+      "campus": "both",
+      "title": "Day school for Nursery · Day and Boarding for Primary learners"
+    }
+  },
+  {
+    "id": "homepage-3",
+    "kind": "homepage",
+    "fields": {
+      "campus": "both",
+      "title": "Modern classrooms with digital interactive boards and computers"
+    }
+  },
+  {
+    "id": "homepage-4",
+    "kind": "homepage",
+    "fields": {
+      "campus": "both",
+      "title": "Swimming pool on site with trained instructors"
+    }
+  },
+  {
+    "id": "homepage-5",
+    "kind": "homepage",
+    "fields": {
+      "campus": "both",
+      "title": "Safe school transport covering key routes along Kampala to Entebbe Road"
+    }
+  },
+  {
+    "id": "articles-getting-to-bunono",
+    "kind": "articles",
+    "fields": {
+      "campus": "both",
+      "title": "Visiting our Bunono campus in Kabaale Ward",
+      "slug": "getting-to-bunono",
+      "category": "Campus news",
+      "image": "front",
+      "description": "Plan a first visit to the Bunono campus in Katabi and prepare questions about class placement, the school day and the journey home.",
+      "author": "MOSAI Schools",
+      "date": "2026-12-17",
+      "seoTitle": "Visiting our Bunono campus in Kabaale Ward | MOSAI Schools",
+      "sections": [
+        [
+          "Before leaving home",
+          "Bunono Campus opened in February 2026. When calling to arrange your visit, specify Bunono Village in Kabaale Ward so that the office directs you to the right gate. Ask for a nearby landmark and confirm a time when someone can walk you through the school."
+        ],
+        [
+          "On the tour",
+          "Start at the entrance and follow the route a learner takes to the classroom. Look at the covered verandas and the play area. Ask where children gather at collection time and how a change in the usual pickup arrangement is handled."
+        ]
+      ],
+      "links": [
+        "/campuses/bunono",
+        "/facilities",
+        "/school-transport"
+      ]
+    }
+  },
+  {
+    "id": "articles-planning-for-term-one-2027",
+    "kind": "articles",
+    "fields": {
+      "campus": "both",
+      "title": "Preparing for Term I at MOSAI Schools in 2027",
+      "slug": "planning-for-term-one-2027",
+      "category": "School news",
+      "image": "gate",
+      "description": "Use the provisional term dates and the school’s 2027 forms to organise a visit, check your child’s class and prepare for the first day.",
+      "author": "MOSAI Schools",
+      "date": "2026-12-17",
+      "seoTitle": "Preparing for Term I at MOSAI Schools in 2027 | MOSAI Schools",
+      "sections": [
+        [
+          "Start with the calendar",
+          "The provisional school calendar places the first day of Term I on Monday 1 February 2027 and the last day on Friday 30 April. Before booking travel, check the calendar again and ask the office whether the reporting arrangements for your child’s class have changed."
+        ],
+        [
+          "Keep three lists",
+          "Use one list for documents to take to the office, another for items to label at home and a third for questions about fees and collection. If your child will board, leave time for the medical form. The clinician completes Part B."
+        ]
+      ],
+      "links": [
+        "/calendar",
+        "/downloads",
+        "/school-fees"
+      ]
+    }
+  },
+  {
+    "id": "scholarships-school",
+    "kind": "scholarships",
+    "fields": {
+      "campus": "both",
+      "title": "MOSAI Schools scholarship",
+      "body": "MOSAI Schools provides a limited number of scholarships to vulnerable and disadvantaged, yet able and gifted children. Scholarships are awarded based on assessment criteria established and approved by the school management.",
+      "eligibility": [
+        {
+          "icon": "BookOpen",
+          "title": "Demonstrated ability or gift",
+          "text": "Evidence of academic promise, or a clear gift in areas such as mathematics, science, music, sport or leadership."
+        },
+        {
+          "icon": "Home",
+          "title": "Genuine financial need",
+          "text": "The family is unable to meet school fees in full. Orphaned children, children of single parents or guardians, and households with very low or irregular income are given priority."
+        },
+        {
+          "icon": "ShieldCheck",
+          "title": "Vulnerable circumstances",
+          "text": "Children living with a disability, children in the care of elderly guardians, and children at real risk of dropping out are especially encouraged to apply."
+        },
+        {
+          "icon": "Smile",
+          "title": "Good conduct and attitude",
+          "text": "A willingness to learn, respect for others, and conduct in keeping with our values of God fearing, Love, Humility and Excellence."
+        },
+        {
+          "icon": "CalendarCheck",
+          "title": "Correct age and class",
+          "text": "The child must be of the right age for an available class, from Toddler Class (day care) through the primary classes offered at the chosen campus."
+        },
+        {
+          "icon": "Handshake",
+          "title": "Family partnership",
+          "text": "A parent or guardian must commit to supporting attendance, homework, school meetings and the child’s general welfare at home."
+        }
+      ]
+    }
+  }
+]

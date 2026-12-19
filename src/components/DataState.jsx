@@ -58,12 +58,9 @@ export function EmptyState({ icon: Icon, title, children, bunono = false, accent
   )
 }
 
-/* Shown only when the school's sheet could not be reached. Deliberately quiet:
- * whatever was cached or bundled is still on screen above it, so this is a
- * footnote rather than an error page. */
 export function StaleNotice({ bunono = false }) {
   return (
-    <p className={`mt-6 flex items-center justify-center gap-2 font-body text-xs ${bunono ? 'text-[#A98B77]' : 'text-gray-400'}`}>
+    <p className={`mt-6 flex items-center justify-center gap-2 font-body text-xs ${bunono ? 'text-[#7A5C4A]' : 'text-gray-600'}`}>
       <AlertCircle className="h-3.5 w-3.5" />
       We could not check for updates just now, so this may not be the very latest.
     </p>

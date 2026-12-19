@@ -1,281 +1,173 @@
-import Photo from '../components/Photo'
+import useContent from '../hooks/useContent'
+import { formatDate, parseDate } from '../lib/schoolData'
 import { Link } from 'react-router-dom'
 import {
-  GraduationCap, HeartHandshake, Sparkles, Users,
-  BookOpen, Home, ShieldCheck, Smile, CalendarCheck, Handshake,
-  Quote, Info, Phone, MessageCircle, ArrowRight, Heart,
+  GraduationCap, HeartHandshake, Sparkles, Users, BookOpen, Home, ShieldCheck,
+  Smile, CalendarCheck, Handshake, Phone, MessageCircle, ArrowRight,
+  Heart, CheckCircle, ChevronDown,
 } from 'lucide-react'
 import { useCampus } from '../context/CampusContext'
 import { SCHOLARSHIPS } from '../lib/giving'
 import PageHeader from '../components/PageHeader'
 import { ContactForm } from './Contact'
-import ScholarshipsBunono from './ScholarshipsBunono'
+import { BUN } from '../assets/bunono'
+import graduation from '../assets/TON_8807.webp'
 
-import headerImg from '../assets/TON_8807.webp'   // graduation day
-import purposeImg from '../assets/IMG_8818.webp'  // talent show
-
-const ICONS = {
+const icons = {
   GraduationCap, HeartHandshake, Sparkles, Users,
   BookOpen, Home, ShieldCheck, Smile, CalendarCheck, Handshake,
 }
+const wrap = 'mx-auto max-w-7xl px-5 py-12 sm:px-6 md:py-16 lg:px-8'
+const heading = 'font-heading text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl'
+const eyebrow = 'mb-2 text-xs font-extrabold uppercase tracking-[.16em] text-mosai-red'
 
-const CREAM = 'rgb(var(--rgb-cream))'   // #FFF8EE, follows the theme
+function Eligibility({ bunono, award }) {
+  return (
+    <section className={wrap}>
+      <p className={eyebrow}>Who can apply?</p>
+      <h2 className={heading}>{award.title}</h2>
+      <p className="mt-3 max-w-2xl leading-7 text-gray-700">
+        {award.body}
+      </p>
+      {award.expires && <p className="mt-3 font-bold">Apply by <time dateTime={award.expires}>{formatDate(parseDate(award.expires))}</time></p>}
+      <ul className="mt-8 grid gap-x-10 gap-y-7 md:grid-cols-2 lg:grid-cols-3">
+        {award.eligibility.map((item, index) => {
+          const Icon = icons[item.icon]
+          return (
+            <li key={index} className="flex items-start gap-4">
+              <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl shadow-sm ${bunono ? 'bg-white text-mosai-red' : 'bg-white text-mosai-blue'}`}>
+                <Icon size={23} aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="font-heading text-lg font-extrabold leading-tight text-gray-900">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">{item.text}</p>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+function AwardProcess({ bunono }) {
+  return (
+    <section data-school-section="" id="process" className="bg-white">
+      <div className={`${wrap} grid items-start gap-9 lg:grid-cols-[1fr_1.4fr] lg:gap-16`}>
+        <div>
+          <p className={eyebrow}>From enquiry to review</p>
+          <h2 className={heading}>How awards are made</h2>
+          <p className="mt-4 leading-7 text-gray-700">The school considers your child’s strengths alongside your family’s circumstances. Awards can cover all or part of the fees.</p>
+        </div>
+        <ol className="divide-y divide-gray-100">
+          {SCHOLARSHIPS.process.map(({ title, text }, i) => (
+            <li key={title}>
+              <details className="group" open={i === 0}>
+                <summary className="flex cursor-pointer list-none items-center gap-4 py-4 font-heading text-lg font-extrabold text-gray-900 [&::-webkit-details-marker]:hidden">
+                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm ${bunono ? 'bg-cream text-mosai-red' : 'bg-mist text-mosai-blue'}`}>{i + 1}</span>
+                  {title}
+                  <ChevronDown size={18} className="ml-auto shrink-0 group-open:rotate-180" />
+                </summary>
+                <p className="pb-5 leading-7 text-gray-600 sm:pl-[3.25rem]">{text}</p>
+              </details>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
 
 export default function Scholarships() {
   const { campus, campusInfo } = useCampus()
-  if (campus === 'bunono') return <ScholarshipsBunono />
-
-  const tel = campusInfo.phone.replace(/\s+/g, '')
-  const wa  = campusInfo.whatsapp.replace(/[^\d]/g, '')
-
+  const bunono = campus === 'bunono'
+  const { rows, loading, error } = useContent('scholarships')
+  const wa = campusInfo.whatsapp.replace(/\D/g, '')
   return (
-    <main className="bg-mist">
-
-      {/* ── 1. Page header ─────────────────────────────────────────────── */}
+    <main className={bunono ? 'bg-cream' : 'bg-mist'}>
       <PageHeader
-        crumb="Scholarships"
-        title="MOSAI"
-        accentWord="Scholarships"
-        kicker="Limited places · Awarded on merit and need"
-        subtitle="A limited number of scholarships for vulnerable and disadvantaged, yet able and gifted children, so that ability, not circumstance, decides how far a child goes."
-        image={headerImg}
-        nextBg="#F3F6FA"
+        crumb="Scholarships" title="Scholarships" kicker={campusInfo.name + ' Campus'}
+        subtitle="MOSAI offers a limited number of places to gifted children whose families need help with school fees. There is no fee to apply."
+        image={bunono ? BUN.exercise.img : graduation}
+        imageAlt={bunono ? BUN.exercise.alt : 'Nursery graduates celebrating together in their gowns and caps'}
+        position="center 40%"
       >
-        <div className="flex flex-wrap gap-3">
-          <a
-            href="#apply"
-            className="inline-flex items-center gap-2 rounded-full bg-mosai-red px-6 py-3 font-heading text-sm font-bold text-white shadow-lg transition-colors duration-200 hover:bg-mosai-red-dark"
-          >
-            <GraduationCap className="h-4 w-4" /> Apply for a Scholarship
-          </a>
-          <a
-            href={`tel:${tel}`}
-            className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 font-heading text-sm font-bold text-white backdrop-blur-sm transition-colors duration-200 hover:bg-white/10"
-          >
-            <Phone className="h-4 w-4" /> Speak to the Office
-          </a>
-        </div>
+        {rows.length > 0 ? <><a data-school-section="" className="page-action" href="#apply">Start an application <ArrowRight /></a>
+        <a data-school-section="" className="page-action page-action--outline" href="#eligibility">Eligibility</a></> : <Link className="page-action" to="/contact">Contact the office <ArrowRight /></Link>}
       </PageHeader>
+      {rows.length ? <>
+      <div data-school-section="" id="eligibility">{rows.map(award => <Eligibility key={award.id} award={award} bunono={bunono} />)}</div>
+      <AwardProcess bunono={bunono} />
 
-      {/* ── 2. The school's statement + purpose ────────────────────────── */}
-      <section className="bg-mist py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-          {/* Official wording, quoted */}
-          <div className="mx-auto -mt-2 mb-14 max-w-4xl rounded-3xl bg-mosai-blue-light p-8 sm:p-10">
-            <Quote className="mb-4 h-8 w-8 text-mosai-blue" />
-            <p className="font-heading text-xl leading-relaxed font-bold text-mosai-blue-dark sm:text-2xl">
-              {SCHOLARSHIPS.statement}
+      <section data-school-section="" id="apply" className={`${wrap} grid items-start gap-7 lg:grid-cols-[1.5fr_1fr] lg:gap-12`}>
+        <div className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-9">
+          <p className={eyebrow}>Scholarship enquiry</p>
+          <h2 className={heading}>Tell us about your child</h2>
+          <p className="mb-7 mt-3 text-sm leading-relaxed text-gray-600">
+            Share your child’s age, the class you’re considering and a brief description of your circumstances.
+            The office will reply within one working day to explain what to bring.
+          </p>
+          <ContactForm defaultSubject="Scholarship Application" />
+        </div>
+        <aside className="space-y-8">
+          <div className={`rounded-3xl p-6 text-white sm:p-8 ${bunono ? 'bg-mosai-red-dark' : 'bg-mosai-blue-dark'}`}>
+            <h3 className="font-heading text-2xl font-extrabold">Talk to the school office</h3>
+            <p className="mt-3 text-sm leading-relaxed">
+              Call or visit {campusInfo.name} Campus, Monday to Friday, 8:00 AM to 4:00 PM.
             </p>
-            <p className="mt-4 font-body text-sm text-gray-500">MOSAI Schools management</p>
+            <div className="mt-5 flex flex-wrap gap-3 text-sm font-bold">
+              <a href={'tel:' + campusInfo.phone} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-crayon-sun px-4 text-mosai-blue-dark">
+                <Phone size={16} /> {campusInfo.phone}
+              </a>
+              <a href={'https://wa.me/' + wa} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 px-4 hover:bg-white/10">
+                <MessageCircle size={17} /> WhatsApp
+              </a>
+            </div>
           </div>
-
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-            <div>
-              <span className="font-body text-xs font-bold tracking-widest text-mosai-red uppercase">Why we do this</span>
-              <h2 className="mt-2 mb-5 font-heading text-3xl font-extrabold text-mosai-blue-dark sm:text-4xl">
-                Every child deserves a{' '}
-                <span className="crayon-underline" style={{ '--crayon-color': campusInfo.theme.crayon }}>fair start</span>
-              </h2>
-              {SCHOLARSHIPS.purpose.map((para) => (
-                <p key={para.slice(0, 24)} className="mb-4 font-body leading-relaxed text-gray-600">{para}</p>
+          <div>
+            <h3 className="font-heading text-2xl font-extrabold text-gray-900">What families should know</h3>
+            <ul className="mt-5 space-y-4">
+              {SCHOLARSHIPS.goodToKnow.map(line => (
+                <li key={line} className="flex items-start gap-3 text-sm leading-relaxed text-gray-700">
+                  <CheckCircle className="mt-0.5 shrink-0 text-mosai-green" size={18} /> {line}
+                </li>
               ))}
-            </div>
-
-            <div className="relative">
-              <Photo
-                src={purposeImg}
-                alt="MOSAI Schools learners"
-                className="h-80 w-full rounded-3xl object-cover shadow-xl sm:h-96"
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="absolute -bottom-6 -left-4 hidden rounded-2xl bg-mosai-red px-6 py-5 text-white shadow-xl sm:block">
-                <p className="font-heading text-3xl font-extrabold">Limited</p>
-                <p className="font-body text-xs text-red-100">places each year</p>
-              </div>
-            </div>
+            </ul>
           </div>
-        </div>
+        </aside>
       </section>
 
-      {/* ── 3. What the programme sets out to do ───────────────────────── */}
-      <section className="py-16 sm:py-20" style={{ backgroundColor: CREAM }}>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-12 text-center">
-            <span className="font-body text-xs font-bold tracking-widest text-mosai-red uppercase">Our purpose</span>
-            <h2 className="mt-2 font-heading text-3xl font-extrabold text-mosai-blue-dark sm:text-4xl">
-              What the programme is{' '}
-              <span className="crayon-underline" style={{ '--crayon-color': campusInfo.theme.crayon }}>for</span>
-            </h2>
+      </> : <div role="status" className={wrap}><h2 className={heading}>{loading ? 'Checking openings…' : error ? 'Please contact the office for scholarship information.' : 'No scholarships are open for applications right now.'}</h2></div>}
+      <section className="bg-white">
+        <div className={wrap}>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 className={heading}>The scholarship fund</h2>
+            <Link to="/donate" className="inline-flex min-h-11 items-center gap-2 font-bold text-mosai-red hover:underline">
+              <Heart size={18} /> Support a scholarship <ArrowRight size={17} />
+            </Link>
           </div>
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {SCHOLARSHIPS.aims.map((aim) => {
-              const Icon = ICONS[aim.icon]
+          <ul className="my-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+            {SCHOLARSHIPS.aims.map(aim => {
+              const Icon = icons[aim.icon]
               return (
-                <div key={aim.title} className="rounded-3xl bg-white p-7 shadow-sm transition-shadow duration-300 hover:shadow-lg">
-                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-mosai-blue-light">
-                    <Icon className="h-6 w-6 text-mosai-blue" />
-                  </div>
-                  <h3 className="mb-2 font-heading text-lg font-extrabold text-mosai-blue-dark">{aim.title}</h3>
-                  <p className="font-body text-sm leading-relaxed text-gray-500">{aim.text}</p>
-                </div>
+                <li key={aim.title}>
+                  <Icon size={25} className="mb-3 text-mosai-red" />
+                  <h3 className="font-heading text-lg font-extrabold text-gray-900">{aim.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-gray-600">{aim.text}</p>
+                </li>
               )
             })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── 4. Eligibility ─────────────────────────────────────────────── */}
-      <section className="bg-mist py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-12 max-w-2xl">
-            <span className="font-body text-xs font-bold tracking-widest text-mosai-red uppercase">Eligibility</span>
-            <h2 className="mt-2 mb-4 font-heading text-3xl font-extrabold text-mosai-blue-dark sm:text-4xl">
-              Who can{' '}
-              <span className="crayon-underline" style={{ '--crayon-color': campusInfo.theme.crayon }}>apply</span>
-            </h2>
-            <p className="font-body leading-relaxed text-gray-600">
-              School management considers every application against the criteria below. A child does not need to meet
-              all of them perfectly, but ability and genuine need must both be present.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {SCHOLARSHIPS.eligibility.map((item) => {
-              const Icon = ICONS[item.icon]
-              return (
-                <div key={item.title} className="rounded-3xl border border-gray-100 bg-white p-7 shadow-sm transition-shadow duration-300 hover:shadow-lg">
-                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-mosai-red-light">
-                    <Icon className="h-6 w-6 text-mosai-red" />
-                  </div>
-                  <h3 className="mb-2 font-heading text-lg font-extrabold text-mosai-blue-dark">{item.title}</h3>
-                  <p className="font-body text-sm leading-relaxed text-gray-500">{item.text}</p>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── 5. Assessment & selection ──────────────────────────────────── */}
-      <section className="bg-mosai-blue-dark py-16 sm:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-12 text-center">
-            <span className="font-body text-xs font-bold tracking-widest text-mosai-red-light uppercase">Assessment &amp; selection</span>
-            <h2 className="mt-2 mb-4 font-heading text-3xl font-extrabold text-white sm:text-4xl">
-              How scholarships are awarded
-            </h2>
-            <p className="mx-auto max-w-2xl font-body leading-relaxed text-blue-200">
-              Every application follows the same route, and every award is decided by a panel drawn from school
-              management against criteria they have established and approved.
-            </p>
-          </div>
-
-          <ol className="relative space-y-2">
-            {/* connecting rail */}
-            <span className="absolute top-4 bottom-4 left-[1.4rem] hidden w-px bg-white/15 sm:block" aria-hidden="true" />
-            {SCHOLARSHIPS.process.map((step, i) => (
-              <li key={step.title} className="relative flex gap-5 rounded-2xl p-4 transition-colors duration-200 hover:bg-white/5">
-                <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-mosai-red font-heading text-base font-extrabold text-white shadow-lg">
-                  {i + 1}
-                </span>
-                <div className="pt-1.5">
-                  <h3 className="font-heading text-lg font-extrabold text-white">{step.title}</h3>
-                  <p className="mt-1 font-body text-sm leading-relaxed text-blue-200">{step.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* ── 6. Good to know ────────────────────────────────────────────── */}
-      <section className="py-16 sm:py-20" style={{ backgroundColor: CREAM }}>
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 text-center">
-            <span className="font-body text-xs font-bold tracking-widest text-mosai-red uppercase">Before you apply</span>
-            <h2 className="mt-2 font-heading text-3xl font-extrabold text-mosai-blue-dark sm:text-4xl">
-              Good to{' '}
-              <span className="crayon-underline" style={{ '--crayon-color': campusInfo.theme.crayon }}>know</span>
-            </h2>
-          </div>
-
-          <ul className="space-y-3">
-            {SCHOLARSHIPS.goodToKnow.map((line) => (
-              <li key={line.slice(0, 24)} className="flex items-start gap-3 rounded-2xl bg-white p-5 shadow-sm">
-                <Info className="mt-0.5 h-5 w-5 shrink-0 text-mosai-blue" />
-                <p className="font-body text-sm leading-relaxed text-gray-600">{line}</p>
-              </li>
-            ))}
           </ul>
+          <details className="group border-t border-gray-200">
+            <summary className="flex cursor-pointer list-none items-center gap-3 py-4 font-bold text-mosai-blue [&::-webkit-details-marker]:hidden">
+              Why the fund exists <ChevronDown size={17} className="group-open:rotate-180" />
+            </summary>
+            <div className="max-w-3xl space-y-3 leading-7 text-gray-700">
+              {SCHOLARSHIPS.purpose.map(para => <p key={para}>{para}</p>)}
+            </div>
+          </details>
         </div>
       </section>
-
-      {/* ── 7. Apply / enquire ─────────────────────────────────────────── */}
-      <section id="apply" className="scroll-mt-24 bg-mist-deep py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-5">
-
-            <div className="rounded-3xl border border-gray-100 bg-white p-7 shadow-sm sm:p-10 lg:col-span-3">
-              <span className="font-body text-xs font-bold tracking-widest text-mosai-red uppercase">Start an application</span>
-              <h2 className="mt-1 mb-2 font-heading text-3xl font-extrabold text-mosai-blue-dark">Tell us about your child</h2>
-              <p className="mb-7 font-body text-sm leading-relaxed text-gray-500">
-                Send us a few details and the office will be in touch within one working day to explain the next steps
-                and what documents to bring. Please include the child’s age, the class you are hoping for, and a short
-                description of your family’s circumstances.
-              </p>
-              <ContactForm defaultSubject="Scholarship Application" />
-            </div>
-
-            <div className="space-y-5 lg:sticky lg:top-28 lg:col-span-2">
-              <div className="rounded-3xl bg-mosai-blue-dark p-7 text-white">
-                <h3 className="mb-2 font-heading text-lg font-extrabold">Would you rather talk?</h3>
-                <p className="mb-5 font-body text-sm leading-relaxed text-blue-200">
-                  Many families find it easier to explain their situation in person or on the phone. That is completely
-                  fine. Call, message or visit the {campusInfo.name} Campus office, Monday to Friday, 8:00 AM to 4:00 PM.
-                </p>
-                <div className="space-y-2.5">
-                  <a
-                    href={`tel:${tel}`}
-                    className="flex items-center gap-2.5 rounded-full bg-mosai-red px-5 py-3 font-heading text-sm font-bold text-white transition-colors hover:bg-mosai-red-dark"
-                  >
-                    <Phone className="h-4 w-4" /> {campusInfo.phone}
-                  </a>
-                  <a
-                    href={`https://wa.me/${wa}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-2.5 rounded-full border border-white/30 px-5 py-3 font-heading text-sm font-bold text-white transition-colors hover:bg-white/10"
-                  >
-                    <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
-                  </a>
-                </div>
-              </div>
-
-              <div className="rounded-3xl border border-gray-100 bg-white p-7 shadow-sm">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-mosai-red-light">
-                  <Heart className="h-6 w-6 text-mosai-red" />
-                </div>
-                <h3 className="mb-2 font-heading text-lg font-extrabold text-mosai-blue-dark">Want to fund a place?</h3>
-                <p className="mb-4 font-body text-sm leading-relaxed text-gray-500">
-                  Every scholarship exists because somebody paid for it. If you would like to sponsor a child or give to
-                  the scholarship fund, we would love to hear from you.
-                </p>
-                <Link
-                  to="/donate"
-                  className="group inline-flex items-center gap-2 font-heading text-sm font-bold text-mosai-red transition-colors hover:text-mosai-red-dark"
-                >
-                  Support the Scholarship Fund
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
     </main>
   )
 }

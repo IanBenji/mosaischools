@@ -1,3 +1,4 @@
+import Tooltip from './Tooltip'
 import { useState, useEffect } from 'react'
 import { ChevronUp } from 'lucide-react'
 
@@ -13,12 +14,14 @@ export default function ScrollToTop() {
   if (!visible) return null
 
   return (
-    <button
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      aria-label="Scroll back to top"
-      className="fixed bottom-6 right-6 z-50 w-11 h-11 bg-mosai-blue-dark hover:bg-mosai-blue text-white rounded-full shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
-    >
-      <ChevronUp className="w-5 h-5" />
-    </button>
+    <Tooltip text="Back to top">
+      <button
+        onClick={() => window.scrollTo({ top: 0, behavior: 'auto' })}
+        aria-label="Scroll back to top"
+        className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-40 ring-1 ring-white/30 w-11 h-11 bg-mosai-blue-dark hover:bg-mosai-blue text-white rounded-full shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
+      >
+        <ChevronUp className="w-5 h-5" />
+      </button>
+    </Tooltip>
   )
 }

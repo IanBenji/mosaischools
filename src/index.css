@@ -15,13 +15,32 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Maintain contrast for small type on tinted public-page backgrounds. */
+:where(html:not(.dark) .site-nav ~ main) :is(.text-gray-400, .text-gray-500) {
+  color: #526175;
+}
+:where(html:not(.dark) .site-nav ~ main) .text-mosai-red {
+  color: #bb2530;
+}
+
+.hero-shade {
+  background: linear-gradient(to top, #091f3d 38%, rgb(9 31 61 / 76%) 57%, transparent 85%);
+}
+@media (min-width: 640px) {
+  .hero-shade {
+    background:
+      linear-gradient(to right, rgb(5 23 48 / 95%), rgb(5 23 48 / 76%) 36%, transparent 74%),
+      linear-gradient(to top, rgb(5 23 48 / 80%), transparent 30%);
+  }
+}
+
 /* ── Ticker ─────────────────────────────────── */
 @keyframes ticker {
   0%   { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
 .ticker-track {
-  animation: ticker 40s linear infinite;
+  animation: ticker 60s linear infinite;
 }
 .ticker-track:hover {
   animation-play-state: paused;
@@ -64,25 +83,8 @@
   .animate-doodle-float, .animate-doodle-wiggle, .animate-doodle-spin, .animate-pop-bounce { animation: none !important; }
 }
 
-/* ── Hero slide transitions ──────────────────── */
-@keyframes slide-out {
-  from { opacity: 1; }
-  to   { opacity: 0; }
-}
-@keyframes kenburns {
-  from { transform: scale(1); }
-  to   { transform: scale(1.06); }
-}
-.slide-exit {
-  animation: slide-out 0.65s ease-in-out forwards;
-  will-change: opacity;
-}
-.slide-kenburns {
-  animation: kenburns 7s ease-out forwards;
-  will-change: transform;
-}
 @media (prefers-reduced-motion: reduce) {
-  .slide-kenburns { animation: none; }
+  .ticker-track { animation: none; }
 }
 
 /* ── Content fade-in-up ──────────────────────── */
@@ -106,51 +108,6 @@
 }
 .board-flip-in  { animation: board-flip-in  0.45s cubic-bezier(0.22,1,0.36,1) both; }
 .board-flip-out { animation: board-flip-out 0.3s ease-in both; }
-
-/* ── Campus switch curtain ───────────────────── */
-@keyframes campus-wipe {
-  0%   { transform: translateX(-100%); }
-  42%  { transform: translateX(0); }
-  58%  { transform: translateX(0); }
-  100% { transform: translateX(100%); }
-}
-@keyframes campus-wipe-label {
-  0%, 20%   { opacity: 0; transform: translateY(10px); }
-  42%, 58%  { opacity: 1; transform: translateY(0); }
-  80%, 100% { opacity: 0; transform: translateY(-10px); }
-}
-.campus-wipe {
-  animation: campus-wipe 0.95s cubic-bezier(0.7, 0, 0.3, 1) both;
-  will-change: transform;
-}
-.campus-wipe__label {
-  animation: campus-wipe-label 0.95s ease both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .campus-wipe { animation-duration: 0.6s; animation-timing-function: ease; }
-  .campus-wipe__label { animation: none; opacity: 1; }
-}
-
-/* ── Campus picker popup ─────────────────────── */
-@keyframes campus-picker-fade     { from { opacity: 0; } to { opacity: 1; } }
-@keyframes campus-picker-fade-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes campus-picker-pop {
-  0%   { opacity: 0; transform: translateY(24px) scale(0.94); }
-  60%  { opacity: 1; }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes campus-picker-pop-out {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  to   { opacity: 0; transform: translateY(12px) scale(0.97); }
-}
-.campus-picker-backdrop     { background: rgba(15, 30, 55, 0.55); backdrop-filter: blur(4px); animation: campus-picker-fade 0.25s ease both; }
-.campus-picker-backdrop--out { background: rgba(15, 30, 55, 0.55); backdrop-filter: blur(4px); animation: campus-picker-fade-out 0.22s ease both; }
-.campus-picker-card     { animation: campus-picker-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.campus-picker-card--out { animation: campus-picker-pop-out 0.22s ease both; }
-@media (prefers-reduced-motion: reduce) {
-  .campus-picker-card, .campus-picker-card--out,
-  .campus-picker-backdrop, .campus-picker-backdrop--out { animation-duration: 0.15s; animation-timing-function: ease; }
-}
 
 /* ── Mobile nav drawer ───────────────────────── */
 @keyframes nav-drawer-fade     { from { opacity: 0; } to { opacity: 1; } }
@@ -240,6 +197,14 @@
   opacity: 0 !important;
 }
 
+/* Keep section links clear of the sticky school navigation. */
+:root { --site-nav-height: 4.25rem; }
+@media (min-width: 1024px) {
+  :root { --site-nav-height: 5.5rem; }
+}
+main :is(section, div, form, article)[id] { scroll-margin-top: calc(var(--site-nav-height) + .75rem); }
+main.programs-page :is(section, div)[id] { scroll-margin-top: calc(var(--site-nav-height) + 4.5rem); }
+
 @layer base {
   html {
     font-family: 'Open Sans', sans-serif;
@@ -254,30 +219,6 @@
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Nunito', sans-serif;
-  }
-}
-
-/* ── Printing the office guide ─────────────────────
-   The staff page at /admin carries a one page set of instructions meant to be
-   printed and pinned up by the office computer. Hiding by visibility rather
-   than display means this does not depend on the page structure, so it keeps
-   working when the page is rearranged. */
-@media print {
-  body * {
-    visibility: hidden;
-  }
-  .print-guide,
-  .print-guide * {
-    visibility: visible;
-  }
-  .print-guide {
-    display: block !important;
-    position: absolute;
-    inset: 0 auto auto 0;
-    width: 100%;
-  }
-  @page {
-    margin: 16mm;
   }
 }
 
@@ -411,13 +352,49 @@ html.dark .bg-crayon-sun.text-mosai-red-dark { color: #7A1414; }
 
 /* Prevent transformed decoration extending the mobile viewport before JS. */
 #root { overflow-x: clip; }
-main h1, main h2 { overflow-wrap: anywhere; }
+main :is(h1, h2, h3, h4, p) { overflow-wrap: anywhere; }
+/* Keep the viewport at its current scale when a touch user edits a field. */
+@media (any-pointer: coarse) {
+  .site-nav ~ main :is(input, textarea, select) { font-size: max(1rem, 16px); }
+}
+main :is(input, textarea, select) { scroll-margin-block: calc(var(--site-nav-height) + 3rem); }
 
 /* Leave anchored forms, carousels and overlays in the normal rendering flow.
    Defer layout and paint of off-screen content until the parent scrolls near. */
-@media screen {
+@media screen and (hover: hover) and (pointer: fine) {
   .long-page:not(:has(:target)) > section:nth-of-type(n+3):not([id]):not(:has(.fixed)) {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 680px;
   }
+}
+
+/* Tied to an open dialog so changing routes cannot leave the page locked. */
+html:has(.school-viewer[open]) { overflow: hidden; }
+.school-viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: .75rem;
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  padding: 1rem;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  overscroll-behavior: contain;
+  background: rgb(6 17 33 / .97);
+}
+/* Dialogs sit above the decorative cursor in the browser’s top layer. */
+.mosai-cursor-active .school-viewer, .mosai-cursor-active .school-viewer * { cursor: auto !important; }
+.mosai-cursor-active .school-viewer button, .mosai-cursor-active .school-viewer button * { cursor: pointer !important; }
+.school-viewer::backdrop { background: rgb(6 17 33 / .6); }
+@media (min-width: 768px) {
+  .school-viewer[open] > div { width: min(100%, 80rem); margin-inline: auto; }
+}
+@media (max-height: 480px) {
+  .school-viewer[open] { gap: .25rem; padding-block: .3rem; }
 }

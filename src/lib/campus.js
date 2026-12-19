@@ -26,6 +26,7 @@ const STORAGE_KEY = 'mosai.campus'
 const CHOICE_KEY  = 'mosai.campus.chosen'   // records that the visitor made an explicit choice
 
 export const DEFAULT_CAMPUS = 'nalugala'
+export const CAMPUS_JOURNEY_MS = 1700
 
 // Only use coordinates supplied and verified by the school.
 function coordinates(value) {
@@ -53,15 +54,15 @@ export const CAMPUSES = {
       headline: 'Where Every',
       accentWord: 'Child Shines.',
       tagline:
-        'Our flagship home along scenic Garuga Road, with modern classrooms, a swimming pool and boarding facilities, nurturing critical thinkers from Toddler Class (Day Care) through to Primary Five.',
+        'Day care, nursery and primary education on Garuga Road, Katabi, with boarding for primary pupils.',
       backgrounds: [nalBg1, nalBg2, nalBg3],
       // Full-width homepage slideshow, in order. `pos` is the CSS object-position.
       slides: [
-        { img: nalGrad,              cap: 'Graduation day',           pos: 'center 30%', alt: 'MOSAI nursery graduates in caps and gowns celebrating on graduation day' },
+        { img: nalGrad,              cap: 'Graduation day',           pos: 'center 36%', focusRight: true, alt: 'MOSAI nursery graduates in caps and gowns celebrating on graduation day' },
         { img: NAL.classMotto.img,   cap: 'Our classrooms',           pos: 'center 45%', alt: NAL.classMotto.alt },
         { img: nalPerform,           cap: 'Performance day',          pos: 'center 35%', alt: 'MOSAI learners in white tops and trainers performing a dance routine' },
         { img: NAL.gardenLesson.img, cap: 'Learning in the garden',   pos: 'center 55%', alt: NAL.gardenLesson.alt },
-        { img: BUN.front.img,        cap: 'Our Bunono Campus',        pos: 'center 45%', alt: 'MOSAI Schools Bunono Campus: the front entrance' },
+        { img: NAL.playground.img,   cap: 'Our playground',           pos: 'center 45%', alt: NAL.playground.alt },
       ],
       collage: [
         { img: nalGrad,    title: 'Graduation Day', subtitle: 'Celebrating every milestone' },
@@ -115,9 +116,9 @@ export const CAMPUSES = {
     hero: {
       eyebrow: 'New Campus · Opened February 2026',
       headline: 'A New Home',
-      accentWord: 'To Shine.',
+      accentWord: 'to Shine.',
       tagline:
-        'Opened February 2026 in Bunono Village, Katabi, offering quality, affordable and holistic education in a safe, caring and learner friendly environment, from Toddler Class (Day Care) through Primary Five.',
+        'From Toddler Class to Primary Five in Bunono Village, Katabi, with boarding for primary pupils.',
       backgrounds: [bunBg1, bunBg2, bunBg3],
       slides: [
         { img: BUN.exercise.img, cap: 'Morning exercise',            pos: 'center 35%', alt: BUN.exercise.alt },

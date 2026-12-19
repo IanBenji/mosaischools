@@ -128,7 +128,7 @@ function DayBoarding() {
               <span className="w-12 h-12 rounded-full bg-crayon-sun flex items-center justify-center shadow-md"><Sun className="w-6 h-6 text-white" /></span>
               <div>
                 <h3 className={`font-heading font-extrabold text-2xl ${INK}`}>{day.title}</h3>
-                <p className="font-heading font-bold text-sm text-[#C9930A]">{day.tag}</p>
+                <p className="font-heading font-bold text-sm text-[#8d5d00]">{day.tag}</p>
               </div>
             </div>
             <p className={`font-body text-sm leading-relaxed mb-5 ${INK2}`}>{day.text}</p>

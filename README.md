@@ -6,132 +6,27 @@ Read the [audit and test report](docs/seo-audit.md) and [publishing and deployme
 
 ## Development
 
-Use a recent Node 22 or 24 release. Run npm ci, then npm run dev for the browser UI. The Vite development server does not provide email or analytics APIs. Use npm run build, npm run lint, npm run check:seo and node scripts/check-worker.mjs before deployment. For local Cloudflare testing, run npx wrangler dev --local after building. Do not test with real learner information.
+Use Node 22.15 or newer. Run `npm ci` and follow the [local office setup](docs/school-office.md#local-testing). Run `npm run dev:admin` to serve the complete site on localhost port 8788. For hot reload, also run `npm run dev`. Vite proxies the office and school content APIs to the local Worker. Use synthetic data for testing.
 
 ## Site structure
 
 - src/App.jsx, src/loadPages.js and src/entry-server.jsx share the browser and static route definitions.
 - src/lib/campus.js and src/lib/fees.js hold campus information and tuition bands. Check the current PDFs in public/documents when updating these.
-- src/lib/seo.js and src/lib/details.js control metadata, schema and public guides. New standalone pages also need a route. Articles are discovered from src/content/articles.
-- src/pages/Admin.jsx checks local spreadsheets and imports or exports article JSON. No server-side publishing permissions are granted by this page.
+- src/lib/seo.js and src/lib/details.js control metadata, schema and public guides. New standalone pages also need a route. Published stories get permanent links under /news/.
+- src/pages/Admin.jsx handles passkey sign-in for the school office. Direct updates are available to authorized staff through the [school office](docs/school-office.md).
 - scripts/prerender.mjs builds HTML and sitemap.xml. scripts/images.mjs creates the responsive WebP variants with Sharp.
 - worker/index.js handles canonical redirects and mail via the MAIL binding. worker/metrics.js limits GA4 payloads. Set runtime secrets in Cloudflare.
 - The legacy GitHub Pages targets are for earlier static previews only. They omit the production Worker, prerendering and API functionality.
 
-## School editable content
+## School content
 
-Announcements, term dates and downloadable documents are **not** in the code.
-Each is read at runtime from a Google Sheet the school publishes as CSV, so the
-office can post a notice without a developer or a redeploy. This is the whole
-point: a school website nobody can update goes stale within a term.
+Use [the school office](docs/school-office.md) at `/admin` to manage notices, term dates, events, documents, scholarships, stories and scrolling headlines. Sign in with an approved username and passkey. Publishing updates the public pages directly. Dates use Uganda time.
 
-### One time setup (about 15 minutes)
+The Worker stores records and files in a SQLite Durable Object. It imports `src/content/officeSeed.json` once for a new database. Future builds preserve staff edits. For a first deployment, configure the **ADMIN_ACCESS** secret and the Worker binding in the [setup instructions](docs/school-office.md). The old workbook is disconnected.
 
-For each of the three sheets:
+## Legacy portal is disabled
 
-1. Get the matching template. Easiest is the **Start from a template** panel on
-   [`/admin`](#check-a-file-before-you-publish-it-admin), which offers each one
-   with example rows or as headings only. The same files are committed under
-   [`docs/sheet-templates/`](docs/sheet-templates). Import it into a new Google
-   Sheet (*File → Import → Upload*).
-2. Replace the example rows with real data. Keep the header row exactly as it is.
-3. *Share → General access → **Anyone with the link → Viewer***. Publishing to
-   the web is **not** needed: Google's export endpoint already sends
-   `Access-Control-Allow-Origin: *`, so the site can read a link shared sheet
-   directly. That removes the fiddliest step of the old instructions.
-4. Take the sheet id from its address and put the export link into the matching
-   `VITE_SHEET_*` variable in `.env`:
-   `https://docs.google.com/spreadsheets/d/<sheet id>/export?format=csv`
-   Optionally set the matching `VITE_SHEET_*_EDIT` to the normal editing address,
-   which turns the save step on `/admin` into one button.
-5. Run `npm run deploy` once. After that, **edits to the sheet appear on the site
-   without any redeploy** (within ten minutes, which is how long responses are
-   cached).
-
-Leave a variable blank and that dataset quietly falls back to bundled defaults,
-so a half finished setup never breaks the site.
-
-### Check a file before you publish it: `/admin`
-
-There is an unlisted staff page at **`/admin`**. Drop in the Excel file or CSV you are about to
-import and it will, entirely inside your browser:
-
-- work out which of the three sheets it is, from the column headings
-- tell you if a required column is missing or a heading is misspelt
-- flag dates it cannot read, including impossible ones such as 31 September, and end dates that
-  fall before their start
-- flag a campus value it does not recognise, since a typo there hides the entry completely
-- flag links that will not open, and Google Drive links that preview rather than download
-- warn about entries that have already expired or passed, so their absence is not a surprise
-- **preview every entry exactly as parents will see it**, with a switch between the two campuses
-- offer a tidied copy of the file, with the columns in the expected order
-- hand out a blank or worked template to start from, for any of the three sheets,
-  as a real **Excel workbook** or as CSV
-
-Templates are **generated from the same `SCHEMAS` the validator checks against**
-(`src/lib/validateSheet.js`), so a template can never drift out of step with what
-the site reads. The copies in `docs/sheet-templates/` are generated from that same
-source; edit the schema, not the CSV files.
-
-The Excel workbooks come with the heading row frozen and the columns sized. One
-thing in there is deliberate and worth not "fixing": **date columns are written as
-text, not as Excel date cells** (`src/lib/templateFile.js`). A real Excel date is
-displayed in the machine's locale, so a workbook edited on a US configured laptop
-returns `9/7/2026`, which our day first parser would read as 9 July rather than
-7 September. Excel dates are also stored as timezone free serial numbers that
-shift by the reader's offset when converted back. Text has neither problem. The
-only cost is that Excel will not offer a date picker on those columns.
-
-It also carries the office's recurring routine, so nobody has to remember it:
-
-- an **Open the {sheet} sheet** button, so the office never hunts for the right
-  spreadsheet. Set the three links in `.env` as `VITE_SHEET_ANNOUNCEMENTS_EDIT`,
-  `VITE_SHEET_EVENTS_EDIT` and `VITE_SHEET_DOCUMENTS_EDIT`, or let staff paste a
-  link once from the page itself, which is remembered in that browser
-- a **Print these steps** button producing a one page guide for the office wall,
-  written for someone who does not use computers much. It is the only thing that
-  appears when the page is printed
-
-It writes nothing and uploads nothing. It is a second pair of eyes before the import, not a
-publishing tool. The save step is the Google Sheets import, and the page now says so plainly rather
-than leaving people hunting for a Save button. The page is not linked from the site, is disallowed in `robots.txt`, sets a
-`noindex` tag, and is code split so no visitor ever downloads it. Anyone who knows the address can
-open it, but since it only reads a file you give it, there is nothing there to misuse.
-
-### The sheets
-
-| Sheet | Feeds | Key columns |
-| ----- | ----- | ----------- |
-| Announcements | `/news`, the home page strip, the scrolling ticker | `date`, `title`, `body`, `category`, `ticker`, `campus`, `pinned`, `expires`, `link` |
-| Events        | `/calendar`, plus "Coming up" on `/news`           | `start`, `end`, `time`, `endtime`, `title`, `details`, `location`, `type`, `campus` |
-| Documents     | `/downloads`                                       | `title`, `description`, `category`, `url`, `filetype`, `size`, `updated`, `campus` |
-
-Conventions that apply to all three:
-
-- **`campus`** — `nalugala`, `bunono`, or blank/`all` for both. Blank is the
-  forgiving default, because the office will leave it empty most of the time.
-- **Dates** — `2026-09-07`, `07/09/2026` and `7 September 2026` all work. Dates
-  are read as local time, so an event never slips to the previous day.
-- **Times** — optional. `09:00`, `9:00` and `2:30 pm` all work. Uganda is UTC+3
-  year round with no daylight saving, which is what keeps the `.ics` export
-  simple and correct.
-- **`expires`** — an announcement disappears by itself after this date. Use it
-  and old notices stop piling up.
-- Column headings are matched loosely: `Start Date`, `start_date` and `startdate`
-  are the same column, and several names are accepted for the same field.
-
-### Why `/calendar` and `/downloads` start empty
-
-Announcements ship with a fallback because those three notices were already
-published on the site. Term dates and document links deliberately do **not**:
-inventing plausible looking dates would put information in front of parents that
-the school never approved, and parents act on term dates. Both pages render a
-proper empty state, pointing at the phone number, until the school fills its
-sheet.
-
----
-
-## ⚠️ Portal is disabled (requires a backend)
+The old portal below is separate from the active [school office](docs/school-office.md).
 
 The **login** page and the **parent / teacher / admin dashboards** are built
 but currently run on **mock / `localStorage` data only** — there is no real

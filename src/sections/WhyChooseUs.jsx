@@ -92,7 +92,7 @@ export default function WhyChooseUs() {
 
                 {/* Content */}
                 <div className={imageLeft ? '' : 'lg:[direction:ltr]'}>
-                  <span className="inline-block font-heading text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full" style={{ backgroundColor: p.color + '22', color: p.color }}>
+                  <span className="inline-block font-heading text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full text-mosai-blue" style={{ backgroundColor: p.color + '22' }}>
                     Promise {i + 1}
                   </span>
                   <h3 className="font-heading font-extrabold text-3xl text-mosai-blue-dark mt-3 mb-4">{p.title}</h3>

@@ -1,90 +1,95 @@
-import Photo from '../components/Photo'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
+import Photo from './Photo'
+import Tooltip from './Tooltip'
 
-/* Reusable image lightbox. Parent owns the open index:
- *   const [idx, setIdx] = useState(null)
- *   <Photo onClick={() => setIdx(i)} />
- *   <Lightbox photos={PHOTOS} index={idx} setIndex={setIdx} />
- * Each photo may use { img | src } and { cap | caption }.
- */
 export default function Lightbox({ photos, index, setIndex }) {
-  const open = index !== null && index !== undefined
-  const len = photos.length
+  if (!photos[index]) return null
+  return createPortal(
+    <PhotoViewer photos={photos} index={index} setIndex={setIndex} />,
+    document.body,
+  )
+}
+
+const control = 'grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/25'
+
+function PhotoViewer({ photos, index, setIndex }) {
+  const dialog = useRef(null)
+  const origin = useRef(null)
+  const photo = photos[index]
+  const caption = photo.cap || photo.caption
+  const count = photos.length
 
   useEffect(() => {
-    if (!open) return
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    const onKey = (e) => {
-      if (e.key === 'Escape')     setIndex(null)
-      if (e.key === 'ArrowLeft')  setIndex((i) => (i - 1 + len) % len)
-      if (e.key === 'ArrowRight') setIndex((i) => (i + 1) % len)
+    const el = dialog.current
+    const trigger = document.activeElement
+    if (el.showModal) el.showModal()
+    else {
+      el.setAttribute('open', '')
+      el.querySelector('button').focus()
     }
-    window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = prevOverflow
-      window.removeEventListener('keydown', onKey)
+      el.close?.()
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true })
     }
-  }, [open, len, setIndex])
+  }, [])
 
-  if (!open) return null
-  const photo = photos[index]
-  const src = photo.img || photo.src
-  const cap = photo.cap || photo.caption
+  function move(delta) {
+    setIndex(i => (i + delta + count) % count)
+  }
+
+  function handleKey(event) {
+    if (event.key === 'Escape') setIndex(null)
+    else if (event.key === 'ArrowLeft') move(-1)
+    else if (event.key === 'ArrowRight') move(1)
+    else return
+    event.preventDefault()
+  }
+
+  function startSwipe(event) {
+    origin.current = event.touches.length === 1 ? event.touches[0] : null
+  }
+  function finishSwipe(event) {
+    if (!origin.current || !event.changedTouches.length) return
+    const dx = event.changedTouches[0].clientX - origin.current.clientX
+    const dy = event.changedTouches[0].clientY - origin.current.clientY
+    origin.current = null
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1)
+  }
 
   return (
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 p-4"
-      onClick={() => setIndex(null)}
-      role="dialog"
-      aria-modal="true"
-    >
-      <button
-        onClick={() => setIndex(null)}
-        aria-label="Close"
-        className="absolute top-4 right-4 w-11 h-11 bg-white/10 hover:bg-white/25 rounded-full flex items-center justify-center text-white transition-colors z-10"
-      >
-        <X className="w-6 h-6" />
-      </button>
-
-      {len > 1 && (
-        <span className="absolute top-5 left-1/2 -translate-x-1/2 font-body text-xs text-white/50">
-          {index + 1} / {len}
-        </span>
-      )}
-
-      {len > 1 && (
-        <button
-          onClick={(e) => { e.stopPropagation(); setIndex((i) => (i - 1 + len) % len) }}
-          aria-label="Previous"
-          className="absolute left-3 sm:left-5 w-11 h-11 bg-white/10 hover:bg-white/25 rounded-full flex items-center justify-center text-white transition-colors z-10"
-        >
-          <ChevronLeft className="w-6 h-6" />
-        </button>
-      )}
-
-      <figure className="max-w-5xl w-full mx-14 sm:mx-20 flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
-        <Photo
-          key={index}
-          src={src}
-          alt={cap || ''}
-          className="max-h-[80vh] w-full object-contain rounded-2xl shadow-2xl"
-          loading="eager"
-          decoding="async"
-        />
-        {cap && <figcaption className="mt-4 font-heading font-bold text-white text-base text-center">{cap}</figcaption>}
-      </figure>
-
-      {len > 1 && (
-        <button
-          onClick={(e) => { e.stopPropagation(); setIndex((i) => (i + 1) % len) }}
-          aria-label="Next"
-          className="absolute right-3 sm:right-5 w-11 h-11 bg-white/10 hover:bg-white/25 rounded-full flex items-center justify-center text-white transition-colors z-10"
-        >
-          <ChevronRight className="w-6 h-6" />
-        </button>
-      )}
-    </div>
+    <dialog ref={dialog} aria-label="Photo viewer" aria-modal="true" className="school-viewer"
+      onKeyDown={handleKey} onCancel={() => setIndex(null)}
+      onClick={event => { if (event.target === event.currentTarget) setIndex(null) }}>
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-sm font-semibold text-white/90" role="status">
+          {photo.campus && <span>{photo.campus} · </span>}
+          {index + 1} of {count}
+        </p>
+        <Tooltip text="Close photo (Esc)">
+          <button type="button" className={control} onClick={() => setIndex(null)} aria-label="Close photo"><X /></button>
+        </Tooltip>
+      </div>
+      <div className="flex min-h-0 items-center justify-center"
+        onClick={event => { if (event.target === event.currentTarget) setIndex(null) }}
+        onTouchStart={startSwipe} onTouchEnd={finishSwipe} onTouchCancel={() => { origin.current = null }}>
+        <Photo key={photo.img || photo.src} src={photo.img || photo.src} alt={photo.alt || caption || ''}
+          sizes="100vw" loading="eager" decoding="async" className="max-h-full w-auto max-w-full rounded-xl object-contain" />
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        {count > 1 && (
+          <Tooltip text="Previous photo (←)">
+            <button type="button" className={control} onClick={() => move(-1)} aria-label="Previous photo"><ChevronLeft /></button>
+          </Tooltip>
+        )}
+        <p className="mx-auto text-center font-heading text-base font-bold text-white sm:text-xl" aria-live="polite">{caption}</p>
+        {count > 1 && (
+          <Tooltip text="Next photo (→)">
+            <button type="button" className={control} onClick={() => move(1)} aria-label="Next photo"><ChevronRight /></button>
+          </Tooltip>
+        )}
+      </div>
+    </dialog>
   )
 }

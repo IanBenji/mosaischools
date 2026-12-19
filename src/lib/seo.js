@@ -1,5 +1,4 @@
 import { details } from './details'
-import { ACADEMIC_YEAR_2027, DATASETS } from './schoolData'
 /* Search and sharing metadata for every public page.
  *
  * One source of truth, used in two places:
@@ -109,16 +108,16 @@ const NOT_FOUND = {
   noindex: true,
 }
 const STAFF = {
-  title: 'Content check | MOSAI Schools staff',
-  description: 'Staff tool.',
+  title: 'School office | MOSAI Schools',
+  description: 'Sign in to manage MOSAI Schools updates.',
   noindex: true,
 }
 
 export const PUBLIC_PATHS = Object.keys(PAGES)
 
-export function pageMeta(path) {
+export function pageMeta(path, article) {
   if (path === '/admin' || path.startsWith('/admin/')) return { ...STAFF, path }
-  const page = Object.hasOwn(PAGES, path) && PAGES[path]
+  const page = article || (Object.hasOwn(PAGES, path) && PAGES[path])
   if (!page) return { ...NOT_FOUND, path }
   return { ...page, path, canonical: SITE_URL + (path === '/' ? '/' : path) }
 }
@@ -192,8 +191,7 @@ function organization() {
 
 /* The JSON-LD graph for a page: the school and its campuses on the home,
  * about and contact pages; a breadcrumb trail on every inner page. */
-export function structuredData(path) {
-  const meta = pageMeta(path)
+export function structuredData(path, meta = pageMeta(path)) {
   if (meta.noindex) return null
   const graph = [
     {
@@ -215,23 +213,13 @@ export function structuredData(path) {
     author: { '@type': meta.author === SITE_NAME ? 'Organization' : 'Person', name: meta.author },
     publisher: organization(), articleSection: meta.category,
   })
-  if (path === '/calendar' && !DATASETS.events.url) {
-    for (const term of ACADEMIC_YEAR_2027.terms) {
-      graph.push({
-        '@type': 'Event', name: 'Term ' + term.term + ' 2027 opens (provisional)',
-        startDate: term.from, url: meta.canonical,
-        location: Object.keys(CAMPUSES).map(campusSchool),
-        organizer: organization(),
-      })
-    }
-  }
   if (path !== '/') {
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
         ...(article ? [{ '@type': 'ListItem', position: 2, name: 'School news', item: SITE_URL + '/news' }] : []),
-        { '@type': 'ListItem', position: article ? 3 : 2, name: PAGES[path].crumb, item: meta.canonical },
+        { '@type': 'ListItem', position: article ? 3 : 2, name: meta.crumb, item: meta.canonical },
       ],
     })
   }
@@ -250,8 +238,8 @@ function imageUrl(meta) {
   return meta.photo ? new URL(meta.photo.img, SITE_URL).href : OG_IMAGE
 }
 
-export function headHtml(path) {
-  const m = pageMeta(path)
+export function headHtml(path, article) {
+  const m = pageMeta(path, article)
   const tags = [
     `<title>${esc(m.title)}</title>`,
     `<meta data-seo name="description" content="${esc(m.description)}" />`,
@@ -275,7 +263,7 @@ export function headHtml(path) {
       `<meta data-seo name="twitter:description" content="${esc(m.description)}" />`,
       `<meta data-seo name="twitter:image" content="${esc(imageUrl(m))}" />`,
     )
-    const ld = structuredData(path)
+    const ld = structuredData(path, m)
     // "<" is escaped so no value can close the script element early.
     if (ld) tags.push(`<script data-seo type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`)
   }

@@ -1,206 +1,137 @@
+import Tooltip from '../components/Tooltip'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  FolderOpen, FileText, Download, ExternalLink, Phone,
-  CalendarDays, Megaphone, ArrowRight, HardDriveDownload,
-} from 'lucide-react'
+import { ArrowRight, Download, ExternalLink, FileText, FolderOpen, Link2, Search, X } from 'lucide-react'
 import { useCampus } from '../context/CampusContext'
-import useSheetData from '../hooks/useSheetData'
-import { groupDocuments, colourFor, formatDateShort } from '../lib/schoolData'
+import useContent from '../hooks/useContent'
+import { groupDocuments, formatDateShort } from '../lib/schoolData'
 import { trackEvent } from '../lib/analytics'
 import PageHeader from '../components/PageHeader'
+import { NAL } from '../assets/nalugala-campus'
+import { BUN } from '../assets/bunono'
 import { LoadingRows, EmptyState, StaleNotice } from '../components/DataState'
-import DownloadsBunono from './DownloadsBunono'
 
-import headerImg from '../assets/IMG_8647.webp'
+function DocumentRow({ doc, category }) {
+  const { campus } = useCampus()
+  const viewable = ['LINK', 'PAGE'].includes(doc.fileType)
+  const internal = doc.fileType === 'PAGE' && doc.url.startsWith('/')
+  const Wrapper = internal ? Link : 'a'
+  const linkProps = internal
+    ? { to: doc.url }
+    : { href: doc.url, target: '_blank', rel: 'noreferrer', download: viewable ? undefined : '' }
+  const Icon = viewable ? Link2 : FileText
+  const Action = internal ? ArrowRight : viewable ? ExternalLink : Download
+  return (
+    <li>
+      <Tooltip text={viewable ? "Open this resource" : "Download " + [doc.fileType, doc.size].filter(Boolean).join(" · ")}>
+        <Wrapper
+          {...linkProps}
+          onClick={() => trackEvent('document_open', { title: doc.title, campus })}
+          className="group flex items-start gap-3 px-4 py-5 transition-colors hover:bg-gray-50 sm:items-center sm:gap-5 sm:p-6"
+        >
+          <span className={`hidden h-14 w-14 shrink-0 place-items-center rounded-2xl sm:grid ${campus === 'bunono' ? 'bg-mosai-red-light text-mosai-red' : 'bg-mosai-blue-light text-mosai-blue'}`}>
+            <Icon aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1 break-words">
+            <span className="block font-heading text-lg font-extrabold leading-tight text-gray-900 group-hover:underline">{doc.title}</span>
+            {doc.summary && <span className="mt-1 block text-sm leading-relaxed text-gray-600">{doc.summary}</span>}
+            <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+              <span className="font-bold text-mosai-red">{category}</span>
+              <span>{doc.fileType}{doc.size && ' · ' + doc.size}</span>
+              {doc.updated && <span>Updated {formatDateShort(doc.updated)}</span>}
+            </span>
+          </span>
+          <span className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full p-3 font-heading text-sm font-bold sm:px-5 ${campus === 'bunono' ? 'bg-cream text-mosai-red' : 'bg-mist text-mosai-blue'}`}>
+            <span className="sr-only md:not-sr-only">{viewable ? 'Open' : 'Download'}</span>
+            <Action size={18} aria-hidden="true" />
+          </span>
+        </Wrapper>
+      </Tooltip>
+    </li>
+  )
+}
 
-const CREAM = 'rgb(var(--rgb-cream))'   // #FFF8EE, follows the theme
+function DocumentList({ groups }) {
+  const { campus } = useCampus()
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('')
+  const terms = query.trim().toLowerCase().split(/\s+/)
+  const all = groups.flatMap(group => group.docs.map(doc => ({ doc, category: group.category })))
+  const results = all.filter(row => {
+    if (category && row.category !== category) return false
+    const { title, summary, fileType } = row.doc
+    const content = [row.category, title, summary, fileType].join(' ').toLowerCase()
+    return terms.every(term => content.includes(term))
+  })
 
-// File formats that open in the browser rather than saving to the device.
-const VIEWABLE = ['LINK', 'PAGE']
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="font-heading text-3xl font-extrabold tracking-tight text-gray-900">Document library</h2>
+        <div className="flex w-full items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 shadow-sm focus-within:ring-2 focus-within:ring-mosai-blue sm:w-80">
+          <Search size={19} className="shrink-0 text-gray-500" aria-hidden="true" />
+          <input type="search" aria-label="Search documents" placeholder="Search forms, fees and more"
+            value={query} onChange={e => setQuery(e.target.value)}
+            className="h-12 min-w-0 flex-1 bg-transparent text-sm text-gray-900 placeholder:text-gray-500 focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
+          {query && <button type="button" className="-mr-2 grid h-11 w-9 place-items-center text-gray-600" aria-label="Clear search" onClick={() => setQuery('')}><X size={17} /></button>}
+        </div>
+      </div>
+      <div className="mb-5 mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+        {[{ category: '', docs: all }, ...groups].map(group => (
+          <button type="button" key={group.category} aria-pressed={category === group.category} onClick={() => setCategory(group.category)}
+            className={`min-h-11 rounded-full px-4 font-heading text-sm font-extrabold transition-colors ${category === group.category
+              ? (campus === 'bunono' ? 'bg-mosai-red text-white' : 'bg-mosai-blue-dark text-white')
+              : 'border border-gray-200 bg-white text-gray-700 hover:border-gray-400'}`}>
+            {group.category || 'All'} <span className="ml-1 text-xs opacity-80">{group.docs.length}</span>
+          </button>
+        ))}
+      </div>
+      <p className="sr-only" role="status">{results.length} documents found</p>
+      {results.length ? (
+        <ul className="divide-y divide-gray-100 overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
+          {results.map(row => <DocumentRow key={row.doc.id} {...row} />)}
+        </ul>
+      ) : (
+        <div className="rounded-3xl bg-white p-8 text-center text-gray-700">
+          <p>No documents match this search.</p>
+          <button type="button" className="mt-2 p-2 font-bold text-mosai-red underline" onClick={() => { setQuery(''); setCategory('') }}>Show all documents</button>
+        </div>
+      )}
+    </>
+  )
+}
 
 export default function Downloads() {
   const { campus, campusInfo } = useCampus()
-  const documents = useSheetData('documents')
-
-  if (campus === 'bunono') return <DownloadsBunono documents={documents} />
-
+  const documents = useContent('documents')
   const groups = groupDocuments(documents.rows, campus)
-  const total  = groups.reduce((n, g) => n + g.docs.length, 0)
-  const tel    = campusInfo.phone.replace(/\s+/g, '')
-
+  const bunono = campus === 'bunono'
+  const photo = bunono ? BUN.verandas : NAL.classVeranda
   return (
-    <main className="bg-mist">
-
+    <main className={bunono ? 'bg-cream' : 'bg-mist'}>
       <PageHeader
-        crumb="Downloads"
-        title="Forms &"
-        accentWord="Documents"
-        kicker="Everything in one place"
-        subtitle="The fee structure, class requirements, uniform lists and school forms that families ask us for most often. Save them to your phone and bring them when you visit."
-        image={headerImg}
-        nextBg="#F3F6FA"
+        crumb="Downloads" title="Forms &" accentWord="Downloads"
+        subtitle={`Find the fee structure, uniforms, class requirements and application forms for ${campusInfo.name} Campus. Save a copy to read offline.`}
+        image={photo.img} imageAlt={photo.alt} position="center 48%"
       >
-        <div className="flex flex-wrap gap-3">
-          <Link
-            to="/calendar"
-            className="inline-flex items-center gap-2 rounded-full bg-mosai-red px-6 py-3 font-heading text-sm font-bold text-white shadow-lg transition-colors duration-200 hover:bg-mosai-red-dark"
-          >
-            <CalendarDays className="h-4 w-4" /> Term Dates
-          </Link>
-          <Link
-            to="/news"
-            className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 font-heading text-sm font-bold text-white backdrop-blur-sm transition-colors duration-200 hover:bg-white/10"
-          >
-            <Megaphone className="h-4 w-4" /> School News
-          </Link>
-        </div>
+        <a className="page-action" href="#documents"><FolderOpen /> Browse documents</a>
+        <Link className="page-action page-action--outline" to="/admissions#apply">Apply online <ArrowRight /></Link>
       </PageHeader>
-
-      <section className="bg-mist-deep py-16 sm:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-
-          {documents.loading ? (
-            <LoadingRows count={4} />
-          ) : total === 0 ? (
-            <EmptyState icon={FolderOpen} title="Documents are being prepared">
-              <p>
-                The school is putting its forms and information sheets online. Nothing is available to
-                download here just yet.
-              </p>
-              <p className="mt-3">
-                In the meantime, the current fee structure and class requirements are set out on the{' '}
-                <Link to="/admissions" className="font-semibold text-mosai-blue hover:underline">Admissions page</Link>,
-                and what each class covers is on the{' '}
-                <Link to="/programs" className="font-semibold text-mosai-blue hover:underline">Programs page</Link>.
-              </p>
-              <p className="mt-3">
-                For anything else, call the office on{' '}
-                <a href={`tel:${tel}`} className="font-semibold text-mosai-blue hover:underline">{campusInfo.phone}</a>{' '}
-                and we will send it to you.
-              </p>
-            </EmptyState>
-          ) : (
-            <div className="space-y-12">
-              {groups.map(({ category, docs }, gi) => {
-                const colour = colourFor(category, gi)
-                return (
-                  <div key={category}>
-                    <h2 className="mb-5 flex items-center gap-3 font-heading text-2xl font-extrabold text-mosai-blue-dark">
-                      <span
-                        className="flex h-9 w-9 items-center justify-center rounded-xl"
-                        style={{ backgroundColor: `${colour}22` }}
-                      >
-                        <FolderOpen className="h-5 w-5" style={{ color: colour }} />
-                      </span>
-                      {category}
-                      <span className="h-px flex-1 bg-gray-200" />
-                      <span className="font-body text-xs font-semibold text-gray-400">
-                        {docs.length} {docs.length === 1 ? 'item' : 'items'}
-                      </span>
-                    </h2>
-
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      {docs.map((doc) => {
-                        const opensInBrowser = VIEWABLE.includes(doc.fileType)
-                        const isInternal = doc.fileType === 'PAGE' && doc.url?.startsWith('/')
-                        const Wrapper = isInternal ? Link : 'a'
-                        const linkProps = isInternal
-                          ? { to: doc.url }
-                          : { href: doc.url, target: '_blank', rel: 'noreferrer', download: opensInBrowser ? undefined : '' }
-
-                        return (
-                          <Wrapper
-                            key={doc.id}
-                            {...linkProps}
-                            onClick={() => trackEvent('document_open', { title: doc.title, campus })}
-                            className="group flex gap-4 rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
-                          >
-                            <span
-                              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-heading text-[10px] font-extrabold text-white"
-                              style={{ backgroundColor: colour }}
-                            >
-                              {doc.fileType.slice(0, 4)}
-                            </span>
-
-                            <span className="min-w-0 flex-1">
-                              <span className="block font-heading text-base font-extrabold text-mosai-blue-dark">
-                                {doc.title}
-                              </span>
-                              {doc.summary && (
-                                <span className="mt-1 block font-body text-sm leading-relaxed text-gray-500">
-                                  {doc.summary}
-                                </span>
-                              )}
-                              <span className="mt-3 flex flex-wrap items-center gap-3 font-body text-xs text-gray-400">
-                                <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: colour }}>
-                                  {opensInBrowser
-                                    ? <><ExternalLink className="h-3.5 w-3.5" /> Open</>
-                                    : <><Download className="h-3.5 w-3.5" /> Download</>}
-                                </span>
-                                {doc.size && <span>{doc.size}</span>}
-                                {doc.updated && <span>Updated {formatDateShort(doc.updated)}</span>}
-                              </span>
-                            </span>
-                          </Wrapper>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-
-          {documents.error && <StaleNotice />}
-        </div>
-      </section>
-
-      {/* Guidance band */}
-      <section className="py-16" style={{ backgroundColor: CREAM }}>
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-            {[
-              {
-                icon: HardDriveDownload,
-                title: 'Save it once',
-                text: 'Downloading a file keeps it on your phone, so you can open it later at the shop or at home without using data again.',
-              },
-              {
-                icon: FileText,
-                title: 'Bring it with you',
-                text: 'If a form needs filling in, print it or write the details on paper and bring it to the office. We can also give you a copy at the gate.',
-              },
-              {
-                icon: Phone,
-                title: 'Cannot open a file?',
-                text: `Ring the office on ${campusInfo.phone} and we will read it to you or send it on WhatsApp instead. Nobody needs to miss out because of a phone.`,
-              },
-            ].map((card) => {
-              const Icon = card.icon
-              return (
-                <div key={card.title} className="rounded-3xl bg-white p-7 shadow-sm">
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-mosai-blue-light">
-                    <Icon className="h-5 w-5 text-mosai-blue" />
-                  </div>
-                  <h3 className="mb-2 font-heading text-base font-extrabold text-mosai-blue-dark">{card.title}</h3>
-                  <p className="font-body text-sm leading-relaxed text-gray-500">{card.text}</p>
-                </div>
-              )
-            })}
+      <section data-school-section="" id="documents" aria-label="Document library" className="mx-auto max-w-6xl px-5 py-10 sm:px-6 md:py-14 lg:px-8">
+        {documents.loading ? <LoadingRows count={4} bunono={bunono} /> : groups.length
+          ? <DocumentList groups={groups} key={campus} />
+          : <EmptyState icon={FolderOpen} title="Documents are being prepared" bunono={bunono}>
+              <p>Find fees and requirements on the <Link className="underline" to="/admissions">admissions page</Link> or explore <Link className="underline" to="/programs">our classes</Link>.</p>
+            </EmptyState>}
+        {documents.error && <StaleNotice bunono={bunono} />}
+        <aside className="mt-9 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-6 sm:p-8">
+          <div className="max-w-xl text-gray-700">
+            <h2 className="font-heading text-xl font-extrabold text-gray-900">Need a printed copy?</h2>
+            <p className="mt-2 text-sm leading-relaxed">Bring completed forms to the school office. If you can’t print at home, collect a copy at the gate or call <a href={'tel:' + campusInfo.phone} className="font-bold underline">{campusInfo.phone}</a> for help.</p>
           </div>
-
-          <div className="mt-10 text-center">
-            <Link
-              to="/contact"
-              className="group inline-flex items-center gap-2 rounded-full bg-mosai-blue-dark px-6 py-3 font-heading text-sm font-bold text-white transition-colors hover:bg-mosai-blue"
-            >
-              Ask us for a document
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-            </Link>
-          </div>
-        </div>
+          <Link to="/contact" className="inline-flex items-center gap-2 py-3 font-bold text-mosai-red hover:underline">Ask for a document <ArrowRight size={17} /></Link>
+        </aside>
       </section>
-
     </main>
   )
 }

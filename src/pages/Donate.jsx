@@ -5,6 +5,7 @@ import {
   ShieldCheck, ReceiptText, Target, Eye, Heart, Phone, MessageCircle, Mail, Send,
   CheckCircle, AlertCircle, ArrowRight, ChevronDown, Info,
 } from 'lucide-react'
+import { focusFirstInvalid } from '../lib/focusFirstInvalid'
 import { sendForm } from '../lib/sendForm'
 import SimpleCaptcha from '../components/SimpleCaptcha'
 import { checkRateLimit, sanitize } from '../lib/formSecurity'
@@ -15,15 +16,12 @@ import {
   DONATE_FAQ, MIN_CUSTOM_GIFT, formatUGX,
 } from '../lib/giving'
 import PageHeader from '../components/PageHeader'
-import Doodles from '../components/Doodles'
 import DonateBunono from './DonateBunono'
 import { NAL } from '../assets/nalugala-campus'
-import { BUN, bunonoPhotos } from '../assets/bunono'
+import { BUN } from '../assets/bunono'
 
 import headerImg  from '../assets/IMG_8592.webp'   // performance / march
-import nalGrad    from '../assets/TON_8807.webp'   // graduation
-import nalStage   from '../assets/TON_8735.webp'   // on stage
-import bunHeader  from '../assets/bunono/bunono-13.webp'   // pool play
+import bunHeader from '../assets/bunono/bunono-06.webp'
 // Official logos (Wikimedia Commons): MTN 2022, Airtel Africa, Visa (2021).
 import logoMtn    from '../assets/payments/mtn.svg'
 import logoAirtel from '../assets/payments/airtel.svg'
@@ -31,13 +29,7 @@ import logoVisa   from '../assets/payments/visa.svg'
 
 const METHOD_LOGOS = { mtn: logoMtn, airtel: logoAirtel, bank: logoVisa }
 
-/* DONATE — structured like a modern one-page donation flow:
- *   header → photo strip → one card with numbered steps
- *   (gift type → amount → cause → your details → payment method → send)
- *   → reassurance strip → FAQ → contact.
- * MOSAI takes NO payment on this website: "Send my pledge" emails the office,
- * which replies with the school's official payment details and a receipt.
- * Both campuses share this page and form; `variant` only switches the skin. */
+// Both campuses use the same pledge form. The school office handles payments.
 
 const SKINS = {
   nalugala: {
@@ -76,7 +68,7 @@ const SKINS = {
     iconBg:    'bg-crayon-sun/25',
     rule:      'border-crayon-sun/40',
     contact:   'rounded-[2rem] bg-mosai-red text-white',
-    contactMuted: 'text-white/85',
+    contactMuted: 'text-white',
   },
 }
 
@@ -149,7 +141,11 @@ export function DonationForm({ theme = 'nalugala' }) {
     e.preventDefault()
     if (form.website) return             // honeypot
     const v = validate()
-    if (Object.keys(v).length) { setErrs(v); return }
+    if (Object.keys(v).length) {
+      setErrs(v)
+      focusFirstInvalid(e.currentTarget)
+      return
+    }
     if (!checkRateLimit()) {
       setErrs({ captcha: 'Too many submissions. Please wait an hour before trying again.' })
       return
@@ -207,7 +203,7 @@ export function DonationForm({ theme = 'nalugala' }) {
   )
 
   const err = (name) => errs[name] && (
-    <p className="mt-1.5 flex items-center gap-1 font-body text-xs text-red-500" role="alert">
+    <p id={'don-error-' + name} className="mt-1.5 flex items-center gap-1 font-body text-xs text-red-700" role="alert">
       <AlertCircle className="h-3 w-3" />{errs[name]}
     </p>
   )
@@ -219,6 +215,7 @@ export function DonationForm({ theme = 'nalugala' }) {
       </label>
       <input
         id={`don-${name}`} type={type} name={name} value={form[name]} onChange={change} placeholder={placeholder}
+        required={required} aria-invalid={!!errs[name]} aria-describedby={errs[name] ? 'don-error-' + name : undefined}
         className={`${field} ${errs[name] ? bad : ok}`} {...extra}
       />
       {err(name)}
@@ -261,7 +258,7 @@ export function DonationForm({ theme = 'nalugala' }) {
               >
                 <span>
                   <span className="block text-base font-extrabold">{formatUGX(p.ugx)}</span>
-                  <span className={`block font-body text-xs font-normal ${on ? 'text-white/80' : s.muted}`}>{p.what}</span>
+                  <span className={`block font-body text-xs font-normal ${on ? 'text-white' : s.muted}`}>{p.what}</span>
                 </span>
                 {p.featured && (
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${on ? 'bg-white/20 text-white' : 'bg-mosai-red text-white'}`}>
@@ -277,6 +274,7 @@ export function DonationForm({ theme = 'nalugala' }) {
           <div className="relative">
             <span className={`pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 font-heading text-sm font-bold ${s.muted}`}>UGX</span>
             <input
+              aria-invalid={!!errs.custom} aria-describedby={errs.custom ? 'don-error-custom' : undefined}
               id="don-custom" name="custom" inputMode="numeric" placeholder="e.g. 100,000"
               value={form.custom ? Number(form.custom).toLocaleString('en-US') : ''}
               onChange={(e) => set('custom', e.target.value.replace(/[^\d]/g, '').slice(0, 10))}
@@ -364,7 +362,10 @@ export function DonationForm({ theme = 'nalugala' }) {
           ) : 'Choose an amount to see your pledge.'}
         </p>
 
-        <SimpleCaptcha onChange={setCaptchaOk} error={errs.captcha} seed={captchaSeed} />
+        <SimpleCaptcha onChange={ok => {
+          setCaptchaOk(ok)
+          if (ok && errs.captcha) setErrs(prev => ({ ...prev, captcha: '' }))
+        }} error={errs.captcha} seed={captchaSeed} />
 
         <button
           type="submit"
@@ -389,25 +390,6 @@ export function DonationForm({ theme = 'nalugala' }) {
 }
 
 // ── Page (shared by both campuses) ───────────────────────────────────────
-const STRIPS = {
-  nalugala: [
-    { img: nalGrad,               alt: 'MOSAI nursery graduates celebrating on graduation day' },
-    { img: NAL.gardenLesson.img,  alt: NAL.gardenLesson.alt },
-    { img: NAL.classMotto.img,    alt: NAL.classMotto.alt },
-    { img: headerImg,             alt: 'MOSAI learners performing a dance routine' },
-    { img: NAL.playground.img,    alt: NAL.playground.alt },
-    { img: nalStage,              alt: 'MOSAI learners on stage at a school celebration' },
-  ],
-  bunono: [
-    { img: BUN.exercise.img, alt: BUN.exercise.alt },
-    { img: BUN.houses.img,   alt: BUN.houses.alt },
-    { img: BUN.front.img,    alt: BUN.front.alt },
-    { img: bunonoPhotos[32], alt: 'MOSAI learners splashing in the Bunono Campus pool' },
-    { img: BUN.climbing.img, alt: BUN.climbing.alt },
-    { img: BUN.group.img,    alt: BUN.group.alt },
-  ],
-}
-
 export function DonatePage({ variant = 'nalugala' }) {
   const { campusInfo } = useCampus()
   const s = SKINS[variant] || SKINS.nalugala
@@ -418,52 +400,43 @@ export function DonatePage({ variant = 'nalugala' }) {
   return (
     <main className={s.main}>
       <PageHeader
-        crumb="Donate"
-        kicker={bunono ? 'Support Bunono' : 'Support Our Learners'}
-        title="Donate to"
-        accentWord="MOSAI Schools"
-        subtitle="Your gift helps a child go to school: books, meals, uniforms and scholarship places for children who would otherwise go without."
+        crumb="Donate" title="Support our" accentWord="learners"
+        kicker={campusInfo.name + ' Campus'}
+        subtitle="A gift can help provide books, school meals, uniforms or a scholarship place. Choose what you would like to support."
         image={bunono ? bunHeader : headerImg}
-        nextBg={bunono ? '#FFF8EE' : '#F3F6FA'}
+        imageAlt={bunono ? 'Pupils at morning assembly in Bunono' : 'MOSAI learners performing a dance routine'}
+        position="center 42%"
       >
-        <a
-          href="#give"
-          className="inline-flex items-center gap-2 rounded-full bg-mosai-red px-6 py-3 font-heading text-sm font-bold text-white shadow-lg transition-colors duration-200 hover:bg-mosai-red-dark"
-        >
-          <Heart className="h-4 w-4" /> Donate now
-        </a>
+        <a href="#give" className="page-action"><Heart /> Donate now</a>
+        <a href="#questions" className="page-action page-action--outline">How it works</a>
       </PageHeader>
 
-      {/* ── Photo strip ────────────────────────────────────────────────── */}
-      <section className="pt-12" aria-label="Life at MOSAI Schools">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-6 sm:overflow-visible sm:px-0">
-            {STRIPS[variant].map((p, i) => (
-              <Photo
-                key={i} src={p.img} alt={p.alt} loading="lazy" decoding="async"
-                className={`h-28 w-40 shrink-0 snap-start rounded-2xl object-cover shadow-sm sm:h-32 sm:w-full ${bunono ? (i % 2 ? 'rotate-1' : '-rotate-1') : ''}`}
-              />
-            ))}
-          </div>
-          <p className={`mx-auto mt-8 max-w-2xl text-center font-body text-base leading-relaxed sm:text-lg ${s.body}`}>
-            {DONATE.intro[1]}
-          </p>
-        </div>
-      </section>
-
-      {/* ── The donation card ──────────────────────────────────────────── */}
-      <section id="give" className="relative scroll-mt-24 py-12 sm:py-16">
-        {bunono && <Doodles names={['star', 'balloon']} count={2} />}
-        <div className="relative z-[3] mx-auto max-w-3xl px-4 sm:px-6">
-          <div className={`p-6 sm:p-10 ${s.card}`}>
+      <section id="give" className="mx-auto grid max-w-7xl items-start gap-8 px-5 py-12 sm:px-6 lg:grid-cols-[1.5fr_1fr] lg:gap-12 lg:px-8 lg:py-16">
+          <div className={`min-w-0 p-5 sm:p-9 ${s.card}`}>
             <h2 className={`mb-1 font-heading text-3xl font-extrabold ${s.ink}`}>Make a donation</h2>
             <p className={`mb-8 flex items-start gap-2 font-body text-sm ${s.muted}`}>
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              Five quick steps. Nothing is charged on this website: the school office confirms your pledge and sends official payment details.
+              Send a pledge to the school office. The office will confirm the details with you. No payments are taken on this website.
             </p>
             <DonationForm theme={variant} />
           </div>
-        </div>
+          <aside className="min-w-0 space-y-6">
+            <Photo src={bunono ? BUN.verandas.img : NAL.gardenSacks.img}
+              alt={bunono ? BUN.verandas.alt : NAL.gardenSacks.alt} className="aspect-[1.75] w-full rounded-3xl object-cover" />
+            <h2 className={`font-heading text-2xl font-extrabold ${s.ink}`}>Where your gift goes</h2>
+            <div className="divide-y divide-gray-200">
+              {DONATE.areas.map(area => (
+                <div className="flex gap-3 py-4 first:pt-0" key={area.title}>
+                  <span className="mt-1.5 h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: area.color }} />
+                  <div>
+                    <h3 className={`font-heading font-extrabold ${s.ink}`}>{area.title}</h3>
+                    <p className={`mt-1 text-sm leading-relaxed ${s.body}`}>{area.text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <Link to="/scholarships" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-mosai-red hover:underline">Explore scholarships <ArrowRight size={17} /></Link>
+          </aside>
       </section>
 
       {/* ── Reassurance strip ──────────────────────────────────────────── */}
@@ -487,7 +460,7 @@ export function DonatePage({ variant = 'nalugala' }) {
       </section>
 
       {/* ── FAQ ────────────────────────────────────────────────────────── */}
-      <section className="py-16 sm:py-20">
+      <section id="questions" className="py-16 sm:py-20">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <h2 className={`mb-8 text-center font-heading text-3xl font-extrabold sm:text-4xl ${s.ink}`}>
             Frequently asked questions

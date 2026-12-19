@@ -1,48 +1,40 @@
 import { Megaphone } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useCampus } from '../context/CampusContext'
-import useSheetData from '../hooks/useSheetData'
+import useContent from '../hooks/useContent'
 import { tickerLines } from '../lib/schoolData'
-
-/* The scrolling headline strip.
- *
- * Lines now come from the school's announcements sheet (the short `ticker`
- * column, or the headline if that is blank), followed by the standing facts in
- * EVERGREEN_TICKER. Before this, adding "Term II begins 25 May" meant editing
- * this file and redeploying. See src/lib/schoolData.js.
- */
-
-// Cheerful crayon colours for the bullet between items
-const DOTS = ['#FFC93C', '#FF8A6B', '#5FBB6E', '#6EC6F2', '#9B7EDE']
 
 export default function NewsTicker() {
   const { campus } = useCampus()
-  const { rows } = useSheetData('announcements')
+  const { rows } = useContent('announcements')
 
-  const items = tickerLines(rows, campus)
+  const homepage = useContent('homepage')
+  const items = tickerLines(rows, campus, homepage.rows)
   if (!items.length) return null
 
   // Duplicated so the CSS marquee loops without a visible gap.
   const repeated = [...items, ...items]
 
   return (
-    <div className="bg-mosai-blue-dark overflow-hidden py-3 flex items-center">
+    <div data-school-section="" className="mx-auto flex max-w-7xl items-center gap-4 overflow-hidden px-4 py-4 sm:px-6 lg:px-8">
       {/* Label */}
-      <div className="shrink-0 bg-mosai-red pl-4 pr-5 py-1.5 flex items-center gap-2 z-10 shadow-md rounded-r-full">
-        <Megaphone className="w-4 h-4 text-white" />
-        <span className="font-heading font-extrabold text-white text-sm uppercase tracking-widest whitespace-nowrap">
+      <Link to="/news" className="flex shrink-0 items-center gap-2 border-r border-gray-300 py-1.5 pr-4 text-mosai-red hover:underline">
+        <Megaphone className="h-5 w-5" />
+        <span className="whitespace-nowrap text-xs font-bold uppercase tracking-widest">
           Latest News
         </span>
-      </div>
+      </Link>
 
       {/* Scrolling track */}
       <div className="overflow-hidden flex-1 relative">
-        <div className="flex whitespace-nowrap ticker-track">
+        <div className="flex w-max whitespace-nowrap ticker-track">
           {repeated.map((item, i) => (
             <span
               key={i}
-              className="font-body text-sm text-blue-100 inline-flex items-center gap-2 px-6"
+              aria-hidden={i >= items.length}
+              className="inline-flex items-center gap-4 px-4 text-sm text-mosai-blue-dark"
             >
-              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: DOTS[i % DOTS.length] }} />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-mosai-red" />
               {item}
             </span>
           ))}

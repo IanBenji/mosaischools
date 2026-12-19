@@ -105,7 +105,7 @@ export default function Programs() {
                   decoding="async"
                 />
                 {/* Age pill over photo */}
-                <span className="absolute top-3 right-3 font-heading text-xs font-bold px-3 py-1.5 rounded-full text-white shadow-sm" style={{ backgroundColor: prog.color }}>
+                <span className="absolute top-3 right-3 font-heading text-xs font-bold px-3 py-1.5 rounded-full text-[#101c32] shadow-sm" style={{ backgroundColor: prog.color }}>
                   {prog.ages}
                 </span>
               </div>
@@ -130,8 +130,7 @@ export default function Programs() {
 
                 <Link
                   to={prog.name.includes("Toddler") ? "/daycare" : prog.name.includes("Primary") ? "/primary-school" : "/nursery-school"}
-                  className="inline-flex items-center gap-1.5 text-sm font-bold font-heading group-hover:gap-2.5 transition-all"
-                  style={{ color: prog.color }}
+                  className="inline-flex items-center gap-1.5 text-sm font-bold font-heading group-hover:gap-2.5 transition-all text-mosai-blue"
                 >
                   Explore {prog.name} <ArrowRight className="w-4 h-4" />
                 </Link>

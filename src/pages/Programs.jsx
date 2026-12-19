@@ -2,7 +2,7 @@ import Photo from '../components/Photo'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCampus } from '../context/CampusContext'
-import PageHeader from '../components/PageHeader'
+import ProgramsIntro from '../components/ProgramsIntro'
 import ProgramsBunono from './ProgramsBunono'
 import PrimaryJourney from '../components/PrimaryJourney'
 import { feeRange, FEES } from '../lib/fees'
@@ -15,7 +15,6 @@ import {
   BookOpenCheck, Cpu, Mic, Star, Award, Plane,
 } from 'lucide-react'
 
-import imgHeader  from '../assets/IMG_8647.webp'
 import imgBaby    from '../assets/IMG_8738.webp'   // little ones dancing
 import imgMid     from '../assets/IMG_8754.webp'   // nursery cultural dance
 import imgTop     from '../assets/TON_8855.webp'   // Top Class graduation (sashes read Top Class)
@@ -237,78 +236,39 @@ function ProgramsNalugala() {
   const p = campusInfo.profile
 
   return (
-    <main className="bg-mist">
-
-      {/* â”€â”€ 1. Page Header (campus-specific design) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <PageHeader
-        crumb="Programs"
-        title="Our"
-        accentWord="Programs"
-        subtitle={`Age appropriate learning at our ${campusInfo.name} Campus, from ${p.classes}, nurturing every learner's unique potential at every stage.`}
-        image={imgHeader}
-        nextBg="#153764"
-      />
-
-      {/* â”€â”€ Sticky nav â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <nav className="bg-mosai-blue-dark sticky top-16 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex gap-1 overflow-x-auto py-3">
-            {['Toddler Class', 'Baby Class', 'Middle Class', 'Top Class', 'Primary', 'Activities', 'Games'].map((label, i) => (
-              <a
-                key={i}
-                href={`#${label.toLowerCase().replace(' ', '-')}`}
-                className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-heading font-semibold text-white/70 hover:text-white hover:bg-white/10 transition-all duration-150 whitespace-nowrap"
-              >
-                {label}
-              </a>
-            ))}
-          </div>
-        </div>
-      </nav>
-
-      {/* â”€â”€ 2. Curriculum Overview â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <section className="py-16 bg-mosai-blue-light">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
-            <span className="font-body text-xs font-bold text-mosai-red uppercase tracking-widest">How We Teach</span>
-            <h2 className="font-heading font-extrabold text-3xl text-mosai-blue-dark mt-2">Our Blended Curriculum</h2>
-            <p className="font-body text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
-              We build on Uganda's national curriculum and enrich it with inquiry based and thematic approaches, so learning is curious and connected while staying rooted in Ugandan values and culture.
+    <main className="programs-page bg-mist">
+      <ProgramsIntro />
+      <section className="bg-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-12 sm:px-6 md:grid-cols-2 md:gap-14 lg:px-8 lg:py-16">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[.16em] text-mosai-red">How we teach</p>
+            <h2 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-mosai-blue-dark sm:text-4xl">Our blended curriculum</h2>
+            <p className="mt-4 leading-7 text-gray-700">
+              Uganda’s national curriculum is our starting point. Children learn to ask questions, investigate ideas and connect what they study to life at home and in the community.
             </p>
+            <p className="mt-6 flex items-center gap-2 font-heading font-extrabold text-mosai-blue-dark">
+              <Globe size={18} /> Languages of instruction
+            </p>
+            <p className="mt-1 text-sm leading-6 text-gray-600">{languages.join(' · ')}</p>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 max-w-4xl mx-auto">
-            {curricula.map((c, i) => {
-              const Icon = c.icon
-              return (
-                <div key={i} className="bg-white rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow duration-200 text-center">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mx-auto mb-3 ${i % 2 === 0 ? 'bg-mosai-blue-light' : 'bg-mosai-red-light'}`}>
-                    <Icon className={`w-5 h-5 ${i % 2 === 0 ? 'text-mosai-blue' : 'text-mosai-red'}`} />
-                  </div>
-                  <p className="font-heading font-bold text-sm text-mosai-blue-dark mb-1">{c.name}</p>
-                  <p className="font-body text-xs text-gray-500 leading-relaxed">{c.desc}</p>
+          <ul className="divide-y divide-gray-100">
+            {curricula.map(({ icon: Icon, name, desc }, i) => (
+              <li key={name} className="flex items-start gap-4 py-5 first:pt-0 last:pb-0">
+                <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${i === 1 ? 'bg-mosai-red-light text-mosai-red' : 'bg-mosai-blue-light text-mosai-blue'}`}>
+                  <Icon size={22} aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 className="font-heading text-lg font-extrabold text-mosai-blue-dark">{name}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-gray-600">{desc}</p>
                 </div>
-              )
-            })}
-          </div>
-
-          {/* Languages */}
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <div className="flex items-center gap-2 text-mosai-blue-dark">
-              <Globe className="w-4 h-4 text-mosai-blue" />
-              <span className="font-body text-sm font-semibold">Languages of Instruction:</span>
-            </div>
-            {languages.map((lang) => (
-              <span key={lang} className="font-heading font-bold text-sm px-4 py-1.5 bg-mosai-blue text-white rounded-full">
-                {lang}
-              </span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
       {/* â”€â”€ 3. Nursery Programs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <div className="py-4 bg-mist text-center">
+      <div className="px-5 pt-12 text-center">
         <span className="font-body text-xs font-bold text-mosai-red uppercase tracking-widest">Nursery Section</span>
         <h2 className="font-heading font-extrabold text-4xl text-mosai-blue-dark mt-1">Toddler Class to Top Class</h2>
       </div>
@@ -322,7 +282,7 @@ function ProgramsNalugala() {
           <section
             key={i}
             id={prog.id || prog.name.toLowerCase().replace(' ', '-')}
-            className={`py-20 ${isEven ? 'bg-mist' : 'bg-mist-deep'}`}
+            className={`py-12 sm:py-16 ${isEven ? 'bg-mist' : 'bg-mist-deep'}`}
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className={`grid grid-cols-1 lg:grid-cols-2 gap-14 items-start ${!isEven ? 'lg:[direction:rtl]' : ''}`}>
@@ -585,6 +545,7 @@ function ProgramsNalugala() {
                 <button
                   key={i}
                   onClick={() => setActiveTab(i)}
+                  aria-pressed={isActive}
                   className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-heading font-bold transition-all duration-200 ${
                     isActive
                       ? 'bg-mosai-blue-dark text-white shadow-md'

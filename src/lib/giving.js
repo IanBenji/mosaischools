@@ -1,15 +1,8 @@
-// Scholarships + giving — the single source of truth for the /scholarships and
-// /donate pages. Both campus designs (Nalugala calm / Bunono storybook) render
-// the SAME words from here, so copy is edited in one place only.
-//
+// General programme information. Current awards and criteria come from the office.
 // Icons are referenced by name and resolved in the pages, keeping this file free
 // of JSX so it can be imported anywhere.
 
 export const SCHOLARSHIPS = {
-  // The school's own wording — quoted verbatim on both pages.
-  statement:
-    'MOSAI Schools provides a limited number of scholarships to vulnerable and disadvantaged, yet able and gifted children. Scholarships are awarded based on assessment criteria established and approved by the school management.',
-
   purpose: [
     'Talent is spread evenly across every village; opportunity is not. Some of the brightest children in Katabi are held back by circumstances entirely outside their control: the loss of a parent, a household income that cannot stretch to school fees, or a disability that made earlier schooling difficult.',
     'Our scholarship programme exists to remove that barrier for a small number of those children each year. It is not a discount scheme and it is not first come first served: it is a deliberate investment in able, gifted learners who would otherwise never sit in a classroom like ours.',
@@ -22,40 +15,6 @@ export const SCHOLARSHIPS = {
     { icon: 'HeartHandshake', title: 'Support the most vulnerable', text: 'Prioritise orphans, children of single guardians, and families facing genuine hardship.' },
     { icon: 'Sparkles',       title: 'Grow the whole child',        text: 'Academics, character, faith and confidence, the same holistic education every MOSAI learner receives.' },
     { icon: 'Users',          title: 'Strengthen the community',    text: 'Every child educated here returns skill, self reliance and hope to Katabi and Wakiso District.' },
-  ],
-
-  // Eligibility — what management looks for.
-  eligibility: [
-    {
-      icon: 'BookOpen',
-      title: 'Demonstrated ability or gift',
-      text: 'Evidence of academic promise, or a clear gift in areas such as mathematics, science, music, sport or leadership.',
-    },
-    {
-      icon: 'Home',
-      title: 'Genuine financial need',
-      text: 'The family is unable to meet school fees in full. Orphaned children, children of single parents or guardians, and households with very low or irregular income are given priority.',
-    },
-    {
-      icon: 'ShieldCheck',
-      title: 'Vulnerable circumstances',
-      text: 'Children living with a disability, children in the care of elderly guardians, and children at real risk of dropping out are especially encouraged to apply.',
-    },
-    {
-      icon: 'Smile',
-      title: 'Good conduct and attitude',
-      text: 'A willingness to learn, respect for others, and conduct in keeping with our values of God fearing, Love, Humility and Excellence.',
-    },
-    {
-      icon: 'CalendarCheck',
-      title: 'Correct age and class',
-      text: 'The child must be of the right age for an available class, from Toddler Class (day care) through the primary classes offered at the chosen campus.',
-    },
-    {
-      icon: 'Handshake',
-      title: 'Family partnership',
-      text: 'A parent or guardian must commit to supporting attendance, homework, school meetings and the child’s general welfare at home.',
-    },
   ],
 
   // How applications are assessed and selected.

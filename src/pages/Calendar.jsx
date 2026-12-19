@@ -1,34 +1,30 @@
-import { useState } from 'react'
+import Tooltip from '../components/Tooltip'
 import { Link } from 'react-router-dom'
 import {
   CalendarDays, CalendarPlus, Download, Share2, MapPin, Clock,
-  ArrowRight, Phone, History, Megaphone,
+  ArrowRight, Phone, Megaphone,
 } from 'lucide-react'
 import { useCampus } from '../context/CampusContext'
-import useSheetData from '../hooks/useSheetData'
+import useContent from '../hooks/useContent'
 import {
-  upcomingEvents, pastEvents, groupEventsByMonth, eventWhen, colourFor,
+  upcomingEvents, groupEventsByMonth, eventWhen, colourFor,
 } from '../lib/schoolData'
 import { downloadIcs, slugify, whatsappShare } from '../lib/calendar'
 import { trackEvent } from '../lib/analytics'
 import PageHeader from '../components/PageHeader'
 import TermDatesTable from '../components/TermDatesTable'
 import { LoadingRows, EmptyState, StaleNotice } from '../components/DataState'
-import CalendarBunono from './CalendarBunono'
-
-import headerImg from '../assets/TON_8742.webp'
-
-const CREAM = 'rgb(var(--rgb-cream))'   // #FFF8EE, follows the theme
+import { NAL } from '../assets/nalugala-campus'
+import { BUN } from '../assets/bunono'
 
 export default function Calendar() {
   const { campus, campusInfo } = useCampus()
-  const events = useSheetData('events')
-  const [showPast, setShowPast] = useState(false)
+  const events = useContent('events')
 
-  if (campus === 'bunono') return <CalendarBunono events={events} />
+  const bunono = campus === 'bunono'
+  const photo = bunono ? BUN.houses : NAL.compound
 
   const upcoming = upcomingEvents(events.rows, campus)
-  const past     = pastEvents(events.rows, campus)
   const months   = groupEventsByMonth(upcoming)
   const tel      = campusInfo.phone.replace(/\s+/g, '')
 
@@ -43,68 +39,44 @@ export default function Calendar() {
   }
 
   return (
-    <main className="bg-mist">
-
+    <main className={bunono ? 'bg-cream' : 'bg-mist'}>
       <PageHeader
-        crumb="Calendar"
-        title="Term Dates &"
-        accentWord="Events"
-        kicker="School calendar"
-        subtitle={`The official 2027 term dates and holidays for our ${campusInfo.name} Campus, ready to put in your diary.`}
-        image={headerImg}
-        nextBg="#F3F6FA"
+        crumb="Calendar" title="Term Dates &" accentWord="Events"
+        subtitle={`Plan the school year at ${campusInfo.name} Campus. Check opening dates, holidays and upcoming events.`}
+        image={photo.img} imageAlt={photo.alt} position="center 48%"
       >
-        <div className="flex flex-wrap gap-3">
-          {upcoming.length > 0 && (
-            <button
-              type="button"
-              onClick={addAll}
-              className="inline-flex items-center gap-2 rounded-full bg-mosai-red px-6 py-3 font-heading text-sm font-bold text-white shadow-lg transition-colors duration-200 hover:bg-mosai-red-dark"
-            >
-              <CalendarPlus className="h-4 w-4" /> Add all dates to my calendar
+        {upcoming.length > 0 && (
+          <Tooltip text="Download upcoming dates as an .ics file for your calendar app.">
+            <button data-school-section="" type="button" className="page-action" onClick={addAll}>
+              <CalendarPlus /> Add all dates
             </button>
-          )}
-          <Link
-            to="/news"
-            className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 font-heading text-sm font-bold text-white backdrop-blur-sm transition-colors duration-200 hover:bg-white/10"
-          >
-            <Megaphone className="h-4 w-4" /> School News
-          </Link>
-        </div>
+          </Tooltip>
+        )}
+        <a href="#events" className="page-action page-action--outline">Upcoming events <ArrowRight /></a>
       </PageHeader>
+      <TermDatesTable variant={campus} terms={events.terms} />
 
-      <section className="bg-mist py-16 sm:py-20">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <TermDatesTable />
-        </div>
-      </section>
-
-      <section className="bg-mist-deep py-16 sm:py-20">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-8 font-heading text-3xl font-extrabold text-mosai-blue-dark sm:text-4xl">Coming up</h2>
+      <section data-school-section="" id="events" className={`py-12 sm:py-16 ${bunono ? 'bg-[#fff0df]' : 'bg-mist-deep'}`}>
+        <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-mosai-blue-dark sm:text-4xl">Coming up</h2>
+            <Link className="inline-flex items-center gap-2 font-bold text-mosai-red-dark hover:underline" to="/news"><Megaphone size={18} /> School news</Link>
+          </div>
 
           {events.loading ? (
-            <LoadingRows count={4} />
+            <LoadingRows count={4} bunono={bunono} />
           ) : upcoming.length === 0 ? (
-            <EmptyState icon={CalendarDays} title="Term dates are not published yet">
-              <p>
-                The school publishes each term’s dates once they are confirmed against the Ministry of
-                Education and Sports calendar. Nothing is listed here at the moment.
-              </p>
-              <p className="mt-3">
-                Please call the office on{' '}
-                <a href={`tel:${tel}`} className="font-semibold text-mosai-blue hover:underline">{campusInfo.phone}</a>{' '}
-                and we will tell you the dates for this term.
-              </p>
+            <EmptyState icon={CalendarDays} title="No upcoming events" bunono={bunono}>
+              <p>Call the office on <a href={`tel:${tel}`} className="font-semibold text-mosai-blue hover:underline">{campusInfo.phone}</a> to check a date or ask about an activity.</p>
             </EmptyState>
           ) : (
-            <div className="space-y-12">
+            <div className="space-y-8">
               {months.map(({ label, events: monthEvents }) => (
                 <div key={label}>
-                  <h2 className="mb-5 flex items-center gap-3 font-heading text-2xl font-extrabold text-mosai-blue-dark">
+                  <h3 className="mb-4 flex items-center gap-3 font-heading text-xl font-extrabold text-gray-900">
                     {label}
                     <span className="h-px flex-1 bg-gray-200" />
-                  </h2>
+                  </h3>
 
                   <div className="space-y-4">
                     {monthEvents.map((e, i) => {
@@ -112,15 +84,15 @@ export default function Calendar() {
                       return (
                         <article
                           key={e.id}
-                          className="flex flex-col gap-5 rounded-3xl bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-lg sm:flex-row"
+                          className="flex gap-3 rounded-3xl bg-white p-4 shadow-sm sm:gap-6 sm:p-6"
                         >
                           {/* Date block */}
                           <div
-                            className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl text-white shadow-sm"
+                            className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl text-[#101c32] sm:h-16 sm:w-16 sm:rounded-2xl"
                             style={{ backgroundColor: colour }}
                           >
                             <span className="font-heading text-xl leading-none font-extrabold">{e.start.getDate()}</span>
-                            <span className="font-body text-[10px] tracking-wide uppercase">
+                            <span className="font-body text-xs font-semibold tracking-wide uppercase">
                               {e.start.toLocaleDateString('en-GB', { month: 'short' })}
                             </span>
                           </div>
@@ -128,20 +100,20 @@ export default function Calendar() {
                           <div className="min-w-0 flex-1">
                             <div className="mb-1.5 flex flex-wrap items-center gap-2">
                               <span
-                                className="rounded-full px-2.5 py-1 font-heading text-[11px] font-bold text-white"
+                                className="rounded-full px-2.5 py-1 font-heading text-xs font-bold text-[#101c32]"
                                 style={{ backgroundColor: colour }}
                               >
                                 {e.type}
                               </span>
-                              <span className="font-body text-xs text-gray-400">{eventWhen(e)}</span>
+                              <span className="font-body text-xs text-gray-600">{eventWhen(e)}</span>
                             </div>
 
-                            <h3 className="font-heading text-lg font-extrabold text-mosai-blue-dark">{e.title}</h3>
+                            <h4 className="font-heading text-lg font-extrabold text-gray-900">{e.title}</h4>
                             {e.details && (
                               <p className="mt-1 font-body text-sm leading-relaxed text-gray-600">{e.details}</p>
                             )}
 
-                            <div className="mt-2 flex flex-wrap items-center gap-4 font-body text-xs text-gray-400">
+                            <div className="mt-2 flex flex-wrap items-center gap-4 font-body text-xs text-gray-600">
                               {e.location && (
                                 <span className="inline-flex items-center gap-1.5">
                                   <MapPin className="h-3.5 w-3.5" /> {e.location}
@@ -154,22 +126,26 @@ export default function Calendar() {
                               )}
                             </div>
 
-                            <div className="mt-4 flex flex-wrap items-center gap-4">
-                              <button
-                                type="button"
-                                onClick={() => addOne(e)}
-                                className="inline-flex items-center gap-1.5 font-heading text-sm font-bold text-mosai-blue transition-colors hover:text-mosai-blue-dark"
-                              >
-                                <CalendarPlus className="h-4 w-4" /> Add to my calendar
-                              </button>
-                              <a
-                                href={whatsappShare(`${e.title}\n${eventWhen(e)}${e.location ? `\n${e.location}` : ''}\n\nMOSAI Schools`)}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 font-body text-sm font-semibold text-gray-400 transition-colors hover:text-[#25D366]"
-                              >
-                                <Share2 className="h-4 w-4" /> Share
-                              </a>
+                            <div className="mt-2 flex flex-wrap items-center gap-x-5">
+                              <Tooltip text="Save this event as a calendar file (.ics).">
+                                <button
+                                  type="button"
+                                  onClick={() => addOne(e)}
+                                  className="inline-flex min-h-11 items-center gap-1.5 font-heading text-sm font-bold text-mosai-blue transition-colors hover:text-mosai-blue-dark"
+                                >
+                                  <CalendarPlus className="h-4 w-4" /> Add to my calendar
+                                </button>
+                              </Tooltip>
+                              <Tooltip text="Open WhatsApp to share this date.">
+                                <a
+                                  href={whatsappShare(`${e.title}\n${eventWhen(e)}${e.location ? `\n${e.location}` : ''}\n\nMOSAI Schools`)}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-mosai-blue"
+                                >
+                                  <Share2 className="h-4 w-4" /> Share on WhatsApp
+                                </a>
+                              </Tooltip>
                             </div>
                           </div>
                         </article>
@@ -181,57 +157,30 @@ export default function Calendar() {
             </div>
           )}
 
-          {events.error && <StaleNotice />}
+          {events.error && <StaleNotice bunono={bunono} />}
 
-          {/* Past events, tucked away */}
-          {past.length > 0 && (
-            <div className="mt-14">
-              <button
-                type="button"
-                onClick={() => setShowPast(p => !p)}
-                className="inline-flex items-center gap-2 font-heading text-sm font-bold text-gray-500 transition-colors hover:text-mosai-blue"
-              >
-                <History className="h-4 w-4" />
-                {showPast ? 'Hide' : 'Show'} earlier dates ({past.length})
-              </button>
-
-              {showPast && (
-                <ul className="mt-5 space-y-2">
-                  {past.map((e) => (
-                    <li
-                      key={e.id}
-                      className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl bg-white/70 px-5 py-3"
-                    >
-                      <span className="font-heading text-sm font-bold text-gray-500">{e.title}</span>
-                      <span className="font-body text-xs text-gray-400">{eventWhen(e)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
         </div>
       </section>
 
       {/* How to use it */}
-      <section className="py-16" style={{ backgroundColor: CREAM }}>
+      <section className="py-12">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
             {[
               {
                 icon: Download,
                 title: 'Put it in your phone',
-                text: '“Add to my calendar” downloads a file your phone already knows how to open, and it lands in the calendar app you use, with a reminder you can set yourself.',
+                text: 'Download the dates, then open the .ics file in your calendar app. You can set a reminder there.',
               },
               {
                 icon: Share2,
                 title: 'Send it to other parents',
-                text: 'The Share button opens WhatsApp with the date ready to forward to your class group. It is how this information actually travels.',
+                text: 'Choose Share next to an event to open WhatsApp with the details ready to send.',
               },
               {
                 icon: Phone,
                 title: 'Check anything with us',
-                text: `The 2027 calendar is provisional and dates occasionally shift. If something matters, ring the office on ${campusInfo.phone} and we will confirm it.`,
+                text: `Dates may change. Call the school office on ${campusInfo.phone} to confirm your plans.`,
               },
             ].map((card) => {
               const Icon = card.icon

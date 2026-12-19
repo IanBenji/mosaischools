@@ -35,12 +35,9 @@ The Vite variables below are public at build time. Use Cloudflare runtime secret
 
 ## Publishing
 
-Existing announcements, calendar and downloads still use the spreadsheet workflow. Keep short notices there. Use /news/article-slug links for full stories. A sheet edit alone does not create or deploy an article.
+Use [the school office](school-office.md) to publish updates. Short notices appear under **News & Announcements**. For a full story, choose **School Articles**, add a photo, summary, byline and sections, then check the preview and save a draft. Review permissions and dates before publishing.
 
-1. Go to /admin and open **School articles and search previews**. Load an existing article or import a JSON draft from docs/drafts. Check dates, image permissions, spelling, byline, headline, category and the search preview. Use two or more useful sections where appropriate. Use existing internal paths for related links.
-2. Choose a stable lowercase hyphenated slug. Set the actual publication date. Export the JSON. Saving is local to the device. The checker has no server write capability. Use a restricted staff device and consider Cloudflare Access on /admin. Robots directives do not provide access control.
-3. Have the authorised maintainer review the file and place it under src/content/articles using the exported filename. Only publication-ready stories belong there. The build publishes every valid file there, including future-dated files. Keep drafts in docs/drafts. Article photos are mapped in src/lib/articles.js.
-4. Rebuild and run the checks. The article registry updates the news lists, related links, route, canonical, Article schema, preview and XML sitemap in the same release. Retain previous slugs or implement a permanent redirect for changed URLs. Retire outdated content without redirecting unrelated pages to the homepage.
+The first title determines the article address. Editing the title later preserves the link. Published articles appear on News and in the Worker sitemap. Check the direct link and sharing preview after publication. Archived stories leave the sitemap and return a 404. Files in docs/drafts are reference material only.
 
 ## Local profile and citation checklist
 

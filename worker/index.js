@@ -1,9 +1,11 @@
+import { managedPage } from './content.js'
 import { metrics } from './metrics.js'
+import { officeRoute } from './office.js'
+export { SchoolOffice } from './office.js'
 /*
  * MOSAI Schools Worker.
  *
- * Serves the built site from ./dist (see wrangler.jsonc) and handles one API
- * route of its own:
+ * Serves the built site, school office, public updates, analytics and contact form.
  *
  *   POST /api/contact  { from_name, from_email, phone, subject, message, website }
  *
@@ -120,6 +122,7 @@ async function handleContact(request, env) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+    if (url.pathname.startsWith('/api/admin/') || url.pathname.startsWith('/api/files/') || url.pathname === '/api/updates') return officeRoute(request, env)
     if (url.pathname === '/api/metrics') return metrics(request, env, ctx)
     if (url.pathname === '/api/contact') {
       if (request.method !== 'POST') return json(405, { ok: false, error: 'method' })
@@ -134,6 +137,17 @@ export default {
       canonical.pathname = url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '').replace(/\/+$/, '') || '/'
       if (canonical.href !== url.href) return Response.redirect(canonical.href, 301)
     }
-    return env.ASSETS.fetch(request)
+    const page = await managedPage(request, env)
+    if (page) return page
+    const response = await env.ASSETS.fetch(request)
+    if (!/^\/admin(?:\.html|\/.*)?$/i.test(url.pathname)) return response
+    const secure = new Response(response.body, response)
+    secure.headers.set('Cache-Control', 'private, no-store')
+    secure.headers.set('X-Frame-Options', 'DENY')
+    secure.headers.set('X-Content-Type-Options', 'nosniff')
+    secure.headers.set('Referrer-Policy', 'no-referrer')
+    secure.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    secure.headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+    return secure
   },
 }

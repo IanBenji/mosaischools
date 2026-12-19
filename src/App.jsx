@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
-import { AuthProvider }    from './context/AuthContext'
 import { CampusProvider }  from './context/CampusContext'
 // import { ThemeProvider }   from './context/ThemeContext'   // dark theme switched off for now
 import Navbar              from './components/Navbar'
@@ -19,9 +18,7 @@ import DetailPage from './pages/DetailPage'
 import { details } from './lib/details'
 import NotFound     from './pages/NotFound'
 
-/* Staff content checker at /admin. Unlisted, disallowed in robots.txt, and
- * split into its own chunk (along with the Excel parser it pulls in) so that
- * parents on a metered connection never download any of it. */
+/* The office checks a server session before loading staff tools. */
 const Admin = lazy(() => import('./pages/Admin'))
 
 /* ───────────────────────────────────────────────────────────────────────────
@@ -66,7 +63,7 @@ const Admin = lazy(() => import('./pages/Admin'))
  * ─────────────────────────────────────────────────────────────────────────── */
 
 /* Decoration meant for visiting families: the custom cursor, the campus switch
- * curtain, and the popup asking which campus their child attends. None of it
+ * animation, and the popup asking which campus their child attends. None of it
  * belongs on the staff tool at /admin, where it had been appearing over the top
  * of the page and asking office staff to choose a campus. */
 function VisitorChrome() {
@@ -86,11 +83,7 @@ function VisitorChrome() {
 export function AppShell({ children }) {
   return (
     // <ThemeProvider>  (dark theme switched off for now)
-    <AuthProvider>
-      <CampusProvider>
-        {children}
-      </CampusProvider>
-    </AuthProvider>
+    <CampusProvider>{children}</CampusProvider>
     // </ThemeProvider>
   )
 }
@@ -155,7 +148,7 @@ export function AppRoutes({ pages }) {
             </Route>
           ──────────────────────────────────────────────────────────────────── */}
 
-          {/* Staff content checker. Deliberately outside the public layout: no
+          {/* School office. Deliberately outside the public layout: no
               navbar, no footer, no Donate button, no WhatsApp bubble. */}
           <Route path="/admin" element={
             <Suspense fallback={
@@ -187,6 +180,7 @@ export function AppRoutes({ pages }) {
                 <Route path="/contact"      element={<Contact />}      />
                 <Route path="/privacy"      element={<Privacy />}      />
                 <Route path="/terms"        element={<Terms />}        />
+                <Route path="/news/:slug" element={<DetailPage />} />
                 {Object.keys(details).map(path => <Route key={path} path={path} element={<DetailPage path={path} />} />)}
                 <Route path="*"             element={<NotFound />}     />
               </Routes>

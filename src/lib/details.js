@@ -1,7 +1,8 @@
 import { NAL } from '../assets/nalugala-campus'
 import { BUN } from '../assets/bunono'
 import { FEES, feeRange } from './fees'
-import { articles } from './articles'
+import { articlePage } from './articles'
+import seed from '../content/officeSeed.json'
 
 const day = feeRange(FEES.primary.day)
 const board = feeRange(FEES.primary.boarding)
@@ -85,7 +86,7 @@ export const guides = {
       ['Primary boarding per term', 'The boarding band is UGX ' + board + ' for P.1 to P.5. This includes accommodation, meals and supervision. Use the boarding figure when preparing your budget rather than adding the two bands together.'],
       ['Compare the full cost', 'The fee sheet lists teaching, languages, computer lessons, swimming, sports and clubs. Check separate charges, uniforms, termly supplies and any transport cost with the office before deciding what is affordable for your family.'],
     ],
-    faq: [['How do I pay?', 'Use the School Pay System following the instructions from the school office. Verify the learner details before confirming.'], ['Which document should I use?', 'Download the 2027 fee sheet below for the schedule that applies to both campuses.']],
+    faq: [['How do I pay?', 'Use the School Pay System following the instructions from the school office. Verify the learner details before confirming.'], ['Which document should I use?', 'Use the current fee sheet for both campuses or contact the office for a copy.']],
     links: [feePdf,requirements,'/boarding-school','/school-transport'],
   },
   '/school-transport': {
@@ -112,4 +113,9 @@ export const guides = {
   },
 }
 
-export const details = { ...guides, ...articles }
+export const details = { ...guides }
+if (import.meta.env.SSR) {
+  for (const { fields } of seed.filter(row => row.kind === 'articles')) {
+    details['/news/' + fields.slug] = articlePage(fields)
+  }
+}

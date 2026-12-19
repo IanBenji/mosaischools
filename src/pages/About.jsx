@@ -3,19 +3,17 @@ import { Link } from 'react-router-dom'
 import {
   Heart, Star, Shield, Lightbulb,
   MapPin, Globe, ArrowRight,
-  BookOpen, FlaskConical, GraduationCap,
-  CalendarDays, Users, UserCog, School,
+  BookOpen, FlaskConical, Users,
   Waves, Bus, Utensils,
 } from 'lucide-react'
 import { useCampus } from '../context/CampusContext'
 import { MOSAI_ETHOS } from '../lib/campus'
-import PageHeader from '../components/PageHeader'
+import CampusProfile from '../components/CampusProfile'
 import AboutLifeNalugala from '../sections/AboutLifeNalugala'
 import AboutBunono from './AboutBunono'
 import { NAL } from '../assets/nalugala-campus'
 import { BUN, bunonoPhotos } from '../assets/bunono'
 
-import imgHeader   from '../assets/TON_8855.webp'
 import imgStory1   from '../assets/IMG_8682.webp'
 import imgStory2   from '../assets/TON_8713.webp'
 import imgStory3   from '../assets/IMG_8563.webp'
@@ -123,101 +121,9 @@ export default function About() {
   const isBunono = campus === 'bunono'
   const p = campusInfo.profile
 
-  const quickFacts = isBunono
-    ? [
-        { value: '2026',         label: 'Opened February'    },
-        { value: '100 Learners', label: 'And growing'        },
-        { value: 'Toddler to P.5', label: 'Growing to P.7'   },
-        { value: 'Day & Board',  label: 'Boys and Girls'     },
-      ]
-    : [
-        { value: '2025',         label: 'Year Founded'       },
-        { value: '2 Campuses',   label: 'Katabi, Wakiso'     },
-        { value: '4 Languages',  label: 'of Instruction'     },
-        { value: p.classesShort.replace(' Class', ''), label: 'Growing Each Year' },
-      ]
-
   return (
     <main className="bg-mist">
-
-      {/* 1 — Hero (campus-specific design) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <PageHeader
-        crumb="About"
-        title="About"
-        accentWord="MOSAI Schools"
-        subtitle="A private nursery (day) and primary (day and boarding) school dedicated to unlocking the greatness in every child, in Katabi, Wakiso District, Uganda."
-        image={imgHeader}
-        nextBg="#153764"
-      />
-
-      {/* 2 — Quick facts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <div className="bg-mosai-blue-dark">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 sm:grid-cols-4">
-            {quickFacts.map((item, i) => (
-              <div
-                key={item.value}
-                className={`py-8 px-6 text-center ${i < 3 ? 'border-r border-white/10' : ''} ${i >= 2 ? 'border-t border-white/10 sm:border-t-0' : ''}`}
-              >
-                <p className="font-heading font-extrabold text-2xl text-white">{item.value}</p>
-                <p className="font-body text-xs text-blue-300 mt-1">{item.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* 2b — Campus profile (campus-aware) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <section className="py-20 bg-mist-deep">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div key={campus} className="fade-in-up">
-            <div className="text-center mb-12">
-              <span className={`inline-flex items-center gap-1.5 font-body text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full ${
-                isBunono ? 'bg-mosai-red-light text-mosai-red' : 'bg-mosai-blue-light text-mosai-blue'
-              }`}>
-                <MapPin className="w-3.5 h-3.5" /> {p.status}
-              </span>
-              <h2 className="font-heading font-extrabold text-4xl text-mosai-blue-dark mt-4">
-                {campusInfo.name} Campus
-              </h2>
-              <p className="font-body text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
-                {isBunono
-                  ? 'A private nursery and primary school in Bunono Village, Katabi, with day school for every class and boarding for Primary learners, providing quality, affordable and holistic education in a safe, caring and learner friendly environment.'
-                  : 'Our flagship campus on Garuga Road, the birthplace of MOSAI Schools and home to our boarding facilities, swimming pool and modern digital classrooms.'}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {[
-                { icon: CalendarDays, label: 'Opened',            value: p.opened },
-                { icon: School,       label: 'Classes Offered',   value: p.classes },
-                { icon: MapPin,       label: 'Location',          value: p.address, sub: p.area },
-                { icon: UserCog,      label: 'Director',          value: p.director },
-                p.headteacher && { icon: Users, label: 'Headteacher', value: p.headteacher },
-                p.enrolment   && { icon: GraduationCap, label: 'Current Enrolment', value: p.enrolment },
-              ].filter(Boolean).map((item, i) => {
-                const Icon = item.icon
-                return (
-                  <div key={i} className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
-                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4 ${isBunono ? 'bg-mosai-red-light' : 'bg-mosai-blue-light'}`}>
-                      <Icon className={`w-5 h-5 ${isBunono ? 'text-mosai-red' : 'text-mosai-blue'}`} />
-                    </div>
-                    <p className="font-body text-[11px] font-bold uppercase tracking-widest text-gray-400">{item.label}</p>
-                    <p className="font-heading font-bold text-mosai-blue-dark mt-1 leading-snug">{item.value}</p>
-                    {item.sub && <p className="font-body text-sm text-gray-400 mt-0.5">{item.sub}</p>}
-                  </div>
-                )
-              })}
-            </div>
-
-            <div className={`mt-5 rounded-2xl p-6 text-center ${isBunono ? 'bg-mosai-red-light/50' : 'bg-mosai-blue-light/50'}`}>
-              <p className="font-body text-sm text-gray-600">
-                <span className="font-bold text-mosai-blue-dark">Growing with your child.</span> {p.growth}.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <CampusProfile />
 
       {/* 2c — Headteacher's welcome (campus-aware, shown when present) â”€â”€ */}
       {p.welcome && (
@@ -391,7 +297,7 @@ export default function About() {
               <div className="absolute -top-10 -right-10 w-44 h-44 bg-white/5 rounded-full" />
               <div className="absolute -bottom-10 -left-10 w-36 h-36 bg-white/5 rounded-full" />
               <div className="relative z-10">
-                <p className="font-body text-xs text-red-200 uppercase tracking-widest font-semibold mb-5">Our Mission</p>
+                <p className="font-body text-xs text-white uppercase tracking-widest font-semibold mb-5">Our Mission</p>
                 <p className="font-heading font-bold text-2xl leading-relaxed">
                   {MOSAI_ETHOS.mission}
                 </p>
@@ -570,7 +476,7 @@ export default function About() {
                   )}
                   <div className="absolute bottom-0 left-0 right-0 p-4">
                     <p className="font-heading font-bold text-white text-sm leading-tight">{fac.label}</p>
-                    <p className={`font-body text-xs mt-0.5 ${fac.photo || !(i % 2) ? 'text-blue-200' : 'text-red-100'}`}>{fac.sub}</p>
+                    <p className={`font-body text-xs mt-0.5 ${fac.photo || !(i % 2) ? 'text-blue-200' : 'text-white'}`}>{fac.sub}</p>
                   </div>
                 </div>
               )

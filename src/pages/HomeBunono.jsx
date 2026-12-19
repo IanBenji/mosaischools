@@ -1,11 +1,14 @@
+import NewsTicker from '../components/NewsTicker'
+import Announcements from '../sections/Announcements'
 import Photo from '../components/Photo'
-import useSlideWindow from '../hooks/useSlideWindow'
+import Hero from '../sections/Hero'
+import CampusWelcome from '../sections/CampusWelcome'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Sparkles, ArrowRight, Baby, BookOpen, Star, GraduationCap,
   Heart, Shield, Award, Phone, MessageCircle, MapPin, Sun,
-  Users, Home as HomeIcon, ZoomIn, Wallet, Moon, CreditCard,
+  ZoomIn, Moon, CreditCard,
 } from 'lucide-react'
 import { useCampus }   from '../context/CampusContext'
 import { MOSAI_ETHOS } from '../lib/campus'
@@ -14,18 +17,15 @@ import Doodles     from '../components/Doodles'
 import WaveDivider from '../components/WaveDivider'
 import Lightbox    from '../components/Lightbox'
 
-import useSlideshow from '../hooks/useSlideshow'
-
 import imgC   from '../assets/bunono/bunono-06.webp'  // morning assembly
 import imgD    from '../assets/bunono/bunono-47.webp'  // campus playground
 import { BUN, bunonoPhotos } from '../assets/bunono'
-import mosaiLogo from '../assets/mosailogo-removebg-preview.png'
 
 /* ══════════════════════════════════════════════════════════════════════
  * BUNONO HOME — a wholly separate "storybook garden" design.
  * Warm cream canvas, coral accents, blob-framed photos, scalloped section
  * edges, crayon underlines, tilted scrapbook layouts and dense doodles.
- * Deliberately shares NO layout with the Nalugala (flagship) home.
+ * Both campuses use the same masthead and photo carousel.
  * ════════════════════════════════════════════════════════════════════ */
 
 const CREAM = 'rgb(var(--rgb-cream))'   // #FFF8EE, follows the theme
@@ -41,9 +41,6 @@ const CLASSES = [
   { icon: Star,          name: 'Top Class',    age: 'Ages 5 to 6', color: '#5FBB6E', note: 'Getting ready for Primary 1' },
   { icon: GraduationCap, name: 'Primary 1 to 5',  age: 'And growing', color: '#6EC6F2', note: 'A new class added every year' },
 ]
-
-// Crayon dots for the hero slideshow
-const DOT_COLORS = ['#FFC93C', '#5FBB6E', '#6EC6F2', '#FF8A6B', '#9B7EDE']
 
 const VALUE_ICONS = { 'God fearing': Shield, 'Love': Heart, 'Humility': Sparkles, 'Excellence': Award }
 const VALUE_COLORS = ['#FF8A6B', '#5FBB6E', '#FFC93C', '#6EC6F2']
@@ -73,147 +70,13 @@ export default function HomeBunono() {
   const wa  = campusInfo.whatsapp.replace(/[^\d]/g, '')
   const tel = campusInfo.phone.replace(/\s+/g, '')
   const [shotIdx, setShotIdx] = useState(null)
-  const slides = campusInfo.hero.slides
-  const [slideIdx, goSlide] = useSlideshow(slides.length, 6000)
-  const visibleSlide = useSlideWindow(slideIdx, slides.length)
 
   return (
     <main className="bg-cream overflow-hidden">
+      <Hero />
+      <NewsTicker />
 
-      {/* ═══ 1 · HERO — full-width storybook slideshow ═══ */}
-      <section className="relative min-h-[100svh] flex flex-col overflow-hidden bg-mosai-red-dark">
-        {/* Slides: cross-fade, the visible one drifts slowly */}
-        {slides.map((s, i) => visibleSlide(i) && (
-          <Photo
-            key={i}
-            src={s.img} sizes="100vw"
-            alt={i === slideIdx ? s.alt : ''}
-            aria-hidden={i !== slideIdx}
-            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1400ms] ease-in-out ${i === slideIdx ? 'opacity-100 slide-kenburns' : 'opacity-0'}`}
-            style={{ objectPosition: s.pos }}
-            loading="eager"
-            fetchPriority={i === slideIdx ? 'high' : 'low'}
-            decoding="async"
-          />
-        ))}
-
-        {/* Warm red wash rising from the bottom left, photo stays bright top right */}
-        <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_100%,rgba(122,20,20,0.95)_0%,rgba(183,28,28,0.78)_40%,rgba(225,75,75,0.30)_70%,rgba(225,75,75,0.05)_100%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(122,20,20,0.72)_0%,rgba(122,20,20,0.45)_42%,rgba(122,20,20,0)_68%)] max-lg:bg-[linear-gradient(180deg,rgba(122,20,20,0.35)_0%,rgba(122,20,20,0.55)_100%)]" />
-        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#7A1414]/70 to-transparent" />
-
-        {/* Doodles only where there is room; on phones they land on the text */}
-        <div className="hidden md:block"><Doodles names={campusInfo.theme.doodles} count={3} /></div>
-
-        <div className="relative z-[3] flex-1 flex items-end w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-36 sm:pb-44">
-          <div className="w-full grid grid-cols-1 lg:grid-cols-[1fr,auto] gap-10 items-end">
-            {/* words */}
-            <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 -rotate-2 bg-cream text-mosai-red-dark font-heading font-extrabold text-xs uppercase tracking-wide px-4 py-2 rounded-full shadow-lg mb-6">
-                <Sparkles className="w-4 h-4 text-crayon-sun" /> New Campus · Opened 10 Feb 2026
-              </span>
-
-              <h1 className="font-heading font-extrabold text-5xl sm:text-6xl xl:text-7xl text-white leading-[1.02] mb-5 drop-shadow-sm">
-                <span className="mb-3 block font-body text-sm font-bold uppercase tracking-[0.18em] text-white/85 sm:text-base">
-                  Nursery &amp; Primary School in Bunono, Katabi
-                </span>
-                A New Home to{' '}
-                <span className="crayon-underline text-white" style={{ '--crayon-color': '#5FBB6E' }}>Shine.</span>
-              </h1>
-
-              <p className="font-body text-white/95 text-lg leading-relaxed mb-8 max-w-xl">
-                {campusInfo.hero.tagline}
-              </p>
-
-              <div className="flex flex-wrap gap-4 mb-8">
-                <Link
-                  to="/admissions"
-                  className="inline-flex items-center gap-2 bg-cream text-mosai-red-dark font-heading font-extrabold text-base px-8 py-4 rounded-full shadow-xl hover:-translate-y-0.5 hover:shadow-2xl transition-all duration-200"
-                >
-                  <Sun className="w-5 h-5 text-crayon-sun" /> Enroll Your Child
-                </Link>
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center gap-2 border-2 border-white/80 text-white font-heading font-extrabold text-base px-8 py-4 rounded-full hover:bg-white/15 transition-all duration-200"
-                >
-                  Come Visit Us <ArrowRight className="w-5 h-5" />
-                </Link>
-              </div>
-
-              {/* fun stat bubbles */}
-              <div className="flex flex-wrap gap-3">
-                {[
-                  { icon: Users,         label: '100 Learners',   color: '#FFC93C' },
-                  { icon: GraduationCap, label: 'Toddler to P.5', color: '#5FBB6E' },
-                  { icon: HomeIcon,      label: 'Day & Primary Boarding', color: '#6EC6F2' },
-                  { icon: Wallet,        label: `Fees from UGX ${feeRange(FEES.nursery.day).split(' to ')[0]}`, color: '#9B7EDE', href: '#fees' },
-                  { icon: Phone,         label: campusInfo.phone, color: '#FF8A6B', href: `tel:${tel}` },
-                ].map((s) => {
-                  const Icon = s.icon
-                  const cls = 'inline-flex items-center gap-2 bg-white/15 border border-white/25 rounded-full pl-1.5 pr-4 py-1.5 font-heading font-bold text-sm text-white'
-                  const inner = (
-                    <>
-                      <span className="w-7 h-7 rounded-full flex items-center justify-center" style={{ backgroundColor: s.color }}>
-                        <Icon className="w-4 h-4 text-white" />
-                      </span>
-                      {s.label}
-                    </>
-                  )
-                  return s.href
-                    ? <a key={s.label} href={s.href} className={`${cls} hover:bg-white/25 transition-colors`}>{inner}</a>
-                    : <span key={s.label} className={cls}>{inner}</span>
-                })}
-              </div>
-            </div>
-
-            {/* caption sticker + crayon dots */}
-            <div className="flex lg:flex-col items-center lg:items-end justify-between gap-4">
-              <p key={slideIdx} className="animate-fade-in-up rotate-2 bg-cream text-[#43261A] font-heading font-extrabold text-sm sm:text-base px-4 py-2 rounded-xl shadow-lg">
-                {slides[slideIdx].cap}
-              </p>
-              <div className="flex items-center gap-2.5" role="group" aria-label="Choose a photo">
-                {slides.map((s, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => goSlide(i)}
-                    aria-label={`Show photo ${i + 1}: ${s.cap}`}
-                    aria-current={i === slideIdx}
-                    className={`rounded-full border-2 border-white transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${i === slideIdx ? 'w-5 h-5' : 'w-3.5 h-3.5 opacity-70 hover:opacity-100'}`}
-                    style={{ backgroundColor: DOT_COLORS[i % DOT_COLORS.length] }}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <WaveDivider variant="scallop" color={CREAM} className="absolute bottom-0 left-0 right-0 z-[2]" />
-      </section>
-
-      {/* ═══ 2 · WELCOME — headteacher, warm speech-bubble card ═══ */}
-      {p.welcome && (
-        <section className="relative bg-cream py-16 sm:py-20">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6">
-            <div className="grid grid-cols-1 md:grid-cols-[auto,1fr] gap-8 items-center">
-              <div className="mx-auto text-center">
-                <div className="w-28 h-28 rounded-full bg-white flex items-center justify-center shadow-lg ring-8 ring-mosai-red mx-auto">
-                  <Photo src={mosaiLogo} alt="MOSAI Schools crest" className="w-24 h-24 object-contain" loading="lazy" decoding="async" />
-                </div>
-                <p className={`font-heading font-extrabold mt-4 ${INK}`}>Headteacher</p>
-                <p className="font-body text-sm text-mosai-red font-semibold">MOSAI Schools, Bunono Campus</p>
-              </div>
-
-              {/* speech bubble */}
-              <div className="relative bg-white rounded-[2rem] p-8 shadow-md border-2 border-dashed border-crayon-coral">
-                <span className="absolute -left-3 top-10 hidden md:block w-6 h-6 bg-white border-l-2 border-b-2 border-dashed border-crayon-coral rotate-45" />
-                <p className="font-body text-lg font-bold text-mosai-red mb-2">Welcome to the MOSAI family! 👋</p>
-                <p className={`font-body leading-relaxed ${INK2}`}>{p.welcome}</p>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+      <CampusWelcome />
 
       {/* ═══ 3 · OUR CLASSES — crayon bubble cards ═══ */}
       <section className="relative bg-mist py-20">
@@ -244,7 +107,7 @@ export default function HomeBunono() {
                     <Icon className="w-8 h-8 text-white" />
                   </div>
                   <h3 className={`font-heading font-extrabold text-xl ${INK}`}>{c.name}</h3>
-                  <p className="font-heading font-bold text-sm mt-0.5" style={{ color: c.color }}>{c.age}</p>
+                  <p className="font-heading font-bold text-sm mt-0.5 text-[#7A5C4A]">{c.age}</p>
                   <p className={`font-body text-sm mt-2 ${INK2}`}>{c.note}</p>
                 </div>
               )
@@ -287,8 +150,8 @@ export default function HomeBunono() {
               </div>
               <ul className="divide-y divide-dashed divide-gray-200">
                 {FEE_ROWS.map((r) => (
-                  <li key={r.name} className="grid grid-cols-2 sm:grid-cols-[1fr,10rem,10rem] gap-x-4 gap-y-3 px-5 sm:px-7 py-5 items-center">
-                    <div className="col-span-2 sm:col-span-1 flex items-center gap-3">
+                  <li key={r.name} className="grid min-[380px]:grid-cols-2 sm:grid-cols-[1fr,10rem,10rem] gap-x-4 gap-y-3 px-5 sm:px-7 py-5 items-center">
+                    <div className="min-[380px]:col-span-2 sm:col-span-1 flex items-center gap-3">
                       <span className="w-2.5 h-10 rounded-full shrink-0" style={{ backgroundColor: r.color }} />
                       <div>
                         <p className={`font-heading font-extrabold leading-tight ${INK}`}>{r.name}</p>
@@ -297,12 +160,12 @@ export default function HomeBunono() {
                     </div>
                     <div>
                       <p className="sm:hidden font-body text-[11px] font-bold uppercase tracking-widest text-gray-400">Day (UGX)</p>
-                      <p className={`font-heading font-extrabold text-sm sm:text-base whitespace-nowrap ${INK}`}>{feeRange(r.day)}</p>
+                      <p className={`font-heading font-extrabold text-sm sm:text-base ${INK}`}>{feeRange(r.day)}</p>
                     </div>
                     <div>
                       <p className="sm:hidden font-body text-[11px] font-bold uppercase tracking-widest text-gray-400">Boarding (UGX)</p>
                       {r.board
-                        ? <p className={`font-heading font-extrabold text-sm sm:text-base whitespace-nowrap ${INK}`}>{feeRange(r.board)}</p>
+                        ? <p className={`font-heading font-extrabold text-sm sm:text-base ${INK}`}>{feeRange(r.board)}</p>
                         : <p className="font-body text-sm text-gray-400">Day school only</p>}
                     </div>
                   </li>
@@ -396,6 +259,8 @@ export default function HomeBunono() {
         </div>
       </section>
 
+      <Announcements />
+
       {/* ═══ 6 · VISIT — coral scallop CTA with real contacts ═══ */}
       <section className="relative pt-24 pb-20" style={{ background: 'linear-gradient(180deg, #E14B4B 0%, #B71C1C 100%)' }}>
         <WaveDivider variant="scallop" color={CREAM} flip className="absolute top-0 left-0 right-0" />
@@ -415,7 +280,7 @@ export default function HomeBunono() {
             <a href={`tel:${tel}`} className="inline-flex items-center gap-2 bg-cream text-mosai-red-dark font-heading font-extrabold px-7 py-3.5 rounded-full shadow-lg hover:-translate-y-0.5 transition-all">
               <Phone className="w-5 h-5" /> {campusInfo.phone}
             </a>
-            <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-crayon-grass text-white font-heading font-extrabold px-7 py-3.5 rounded-full shadow-lg hover:-translate-y-0.5 transition-all">
+            <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-[#217347] text-white font-heading font-extrabold px-7 py-3.5 rounded-full shadow-lg hover:-translate-y-0.5 transition-all">
               <MessageCircle className="w-5 h-5" /> Chat on WhatsApp
             </a>
             <Link to="/admissions" className="inline-flex items-center gap-2 border-2 border-white/80 text-white font-heading font-extrabold px-7 py-3.5 rounded-full hover:bg-white/15 transition-all">

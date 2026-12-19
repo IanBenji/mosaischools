@@ -4,6 +4,19 @@ import { dimensions } from './scripts/images.mjs'
 
 export default defineConfig(async () => ({
   plugins: [react()],
+  server: {
+    fs: { deny: ['.env', '.env.*', '**/.dev.vars*', '**/.wrangler/**', '*.{crt,pem}', '**/.git/**'] },
+    proxy: {
+      '/api/admin/': {
+        target: 'http://127.0.0.1:8788',
+        configure(proxy) {
+          proxy.on('proxyReq', (out, req) => out.setHeader('X-Mosai-Dev-Host', req.headers.host))
+        },
+      },
+      '/api/files/': 'http://127.0.0.1:8788',
+      '/api/updates': 'http://127.0.0.1:8788',
+    },
+  },
   build: {
     rolldownOptions: {
       output: {
