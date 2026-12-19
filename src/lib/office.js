@@ -1,7 +1,5 @@
 const messages = {
-  username: 'Enter your assigned username.',
-  invite: 'This setup code is invalid, expired or already used. Ask the site owner for a new code.',
-  passkey: 'The passkey could not be verified for that username. Please try again.',
+  login: 'Sign-in failed. Check your username and access key, then enter a fresh six-digit code.',
   session: 'Your session has ended. Sign in again to continue.',
   slow_down: 'Too many attempts. Wait a few minutes and try again.',
   invalid: 'Check the dates and fields. Links must use HTTPS or start with a single slash.',

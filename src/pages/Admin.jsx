@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { startAuthentication, startRegistration } from '@simplewebauthn/browser'
-import { ArrowLeft, ArrowRight, Fingerprint, KeyRound, UserRound, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, KeyRound, Smartphone, UserRound, ShieldCheck } from 'lucide-react'
 import { office } from '../lib/office'
 import Photo from '../components/Photo'
 import crest from '../assets/mosailogo-removebg-preview.png'
@@ -10,35 +9,26 @@ import './office.css'
 const Workspace = lazy(() => import('./OfficeWorkspace'))
 
 function SignIn({ onSuccess, message }) {
-  const [setup, setSetup] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [username, setUsername] = useState('')
 
   async function submit(event) {
     event.preventDefault()
     if (busy) return
-    if (!window.isSecureContext || !window.PublicKeyCredential) {
-      setError('Use an up-to-date browser on the secure school website to sign in with a passkey.')
-      return
-    }
-    const form = new FormData(event.currentTarget)
+    const form = event.currentTarget
+    const fields = new FormData(form)
     setBusy(true)
     setError('')
     try {
-      const { options } = await office('begin', {
-        username, ...(setup && { invite: form.get('invite').trim() }),
+      await office('login', {
+        username: fields.get('username').trim(),
+        accessKey: fields.get('accessKey').trim(),
+        code: fields.get('code').trim(),
       })
-      const response = setup
-        ? await startRegistration({ optionsJSON: options })
-        : await startAuthentication({ optionsJSON: options })
-      await office('finish', { response })
-      // Confirm that the browser accepted the secure cookie before showing any tools.
       onSuccess(await office('session'))
     } catch (err) {
-      setError(err.reason ? err.message : err.name === 'NotAllowedError'
-        ? 'Sign-in was cancelled or no matching passkey was available. Please try again.'
-        : 'Sign-in could not finish. Check that this browser supports passkeys and accepts cookies.')
+      form.elements.code.value = ''
+      setError(err.reason ? err.message : 'Sign-in could not finish. Check your connection and try again.')
     } finally { setBusy(false) }
   }
 
@@ -57,35 +47,32 @@ function SignIn({ onSuccess, message }) {
             <Photo src={crest} alt="" loading="eager" />
             <div>MOSAI Schools<small>School office</small></div>
           </div>
-          <h1>{setup ? 'Set up your passkey' : 'Staff sign in'}</h1>
-          <p className="office-muted">{setup
-            ? 'Enter the username and private setup code supplied by the site owner. Your device will help you create a passkey.'
-            : 'Enter your username, then confirm with your fingerprint, face, device PIN or security key.'}</p>
-          <form onSubmit={submit}>
+          <h1>Staff sign in</h1>
+          <p className="office-muted">Use your school credentials and the current code from your authenticator app.</p>
+          <form onSubmit={submit} method="post">
             <label htmlFor="office-user">Username</label>
             <div className="office-input">
               <UserRound size={19} />
-              <input autoComplete="username" name="username" id="office-user" required minLength={3} maxLength={40}
-                autoCapitalize="none" spellCheck="false" placeholder="Your username"
-                value={username} onChange={e => setUsername(e.target.value)} />
+              <input id="office-user" name="username" autoComplete="username" required minLength={3} maxLength={40}
+                autoCapitalize="none" spellCheck="false" placeholder="Your username" />
             </div>
-            {setup && <>
-              <label htmlFor="office-invite">One-time setup code</label>
-              <div className="office-input">
-                <KeyRound size={19} />
-                <input type="password" name="invite" id="office-invite" autoComplete="off" required
-                  placeholder="Paste your private code" maxLength={64} />
-              </div>
-            </>}
+            <label htmlFor="office-key">Access key</label>
+            <div className="office-input">
+              <KeyRound size={19} />
+              <input id="office-key" name="accessKey" type="password" autoComplete="current-password"
+                required maxLength={64} placeholder="Your private key" />
+            </div>
+            <label htmlFor="office-code">Authenticator code</label>
+            <div className="office-input">
+              <Smartphone size={19} />
+              <input id="office-code" name="code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}"
+                required maxLength={6} placeholder="6 digits" />
+            </div>
             {(error || message) && <p role="alert" className="office-error">{error || message}</p>}
             <button disabled={busy} className="office-btn office-btn--main">
-              <Fingerprint size={21} /> {busy ? 'Waiting for device…' : setup ? 'Create passkey' : 'Sign in with passkey'}
-              <ArrowRight className="ml-auto" size={18} />
+              {busy ? 'Signing in…' : 'Sign in'} <ArrowRight className="ml-auto" size={18} />
             </button>
           </form>
-          <button type="button" disabled={busy} onClick={() => { setError(''); setSetup(!setup) }} className="office-text">
-            {setup ? 'Back to sign in' : 'First time here? Set up a passkey'}
-          </button>
           <p className="office-lock"><ShieldCheck size={17} /> Authorized school staff only</p>
         </div>
       </div>

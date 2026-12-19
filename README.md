@@ -13,14 +13,14 @@ Use Node 22.15 or newer. Run `npm ci` and follow the [local office setup](docs/s
 - src/App.jsx, src/loadPages.js and src/entry-server.jsx share the browser and static route definitions.
 - src/lib/campus.js and src/lib/fees.js hold campus information and tuition bands. Check the current PDFs in public/documents when updating these.
 - src/lib/seo.js and src/lib/details.js control metadata, schema and public guides. New standalone pages also need a route. Published stories get permanent links under /news/.
-- src/pages/Admin.jsx handles passkey sign-in for the school office. Direct updates are available to authorized staff through the [school office](docs/school-office.md).
+- src/pages/Admin.jsx handles two-factor sign-in for the school office. Direct updates are available to authorized staff through the [school office](docs/school-office.md).
 - scripts/prerender.mjs builds HTML and sitemap.xml. scripts/images.mjs creates the responsive WebP variants with Sharp.
 - worker/index.js handles canonical redirects and mail via the MAIL binding. worker/metrics.js limits GA4 payloads. Set runtime secrets in Cloudflare.
 - The legacy GitHub Pages targets are for earlier static previews only. They omit the production Worker, prerendering and API functionality.
 
 ## School content
 
-Use [the school office](docs/school-office.md) at `/admin` to manage notices, term dates, events, documents, scholarships, stories and scrolling headlines. Sign in with an approved username and passkey. Publishing updates the public pages directly. Dates use Uganda time.
+Use [the school office](docs/school-office.md) at `/admin` to manage notices, term dates, events, documents, scholarships, stories and scrolling headlines. Staff accounts are provisioned offline. Sign in with your username, access key and authenticator code. Publishing updates the public pages directly. Dates use Uganda time.
 
 The Worker stores records and files in a SQLite Durable Object. It imports `src/content/officeSeed.json` once for a new database. Future builds preserve staff edits. For a first deployment, configure the **ADMIN_ACCESS** secret and the Worker binding in the [setup instructions](docs/school-office.md). The old workbook is disconnected.
 

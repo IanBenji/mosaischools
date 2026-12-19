@@ -1,11 +1,11 @@
 # MOSAI school office
 
-Open `/admin` on the school website. Each staff member needs an approved username and a passkey. Email and the old demo portal have no role in sign-in. Everyone on the access list can edit all office updates for both campuses.
+Open `/admin` on the school website. Each staff member needs a staff username, a randomly generated access key and a six-digit authenticator code. Only the offline provisioning tool manages accounts. Everyone on the access list can edit all office updates for both campuses.
 
 ## Using the dashboard
 
-1. For the first sign-in, choose **Set up a passkey**. Paste the one-time code from the site owner and enter your assigned username. Approve the prompt on a personal device or compatible security key. Keep the code private. It can register one passkey within 24 hours.
-2. On later visits, enter your username and choose **Sign in with passkey**. Select the passkey matching that username and use your device's own verification prompt. Never enter your device PIN in the web page.
+1. Open your private authenticator file on your computer. Scan the QR code with a time-based authenticator app on your phone, or enter the setup key manually. Do this once. Save your access key in a password manager.
+2. Enter your assigned username with the original capitalization, your access key and the current six-digit code. Choose **Sign in**. A code works once. If you just signed out, wait for the next code. After testing, remove the private handoff files and keep the two factors separate.
 3. Select a category from the left, or use the menu above the list on a phone. Use the plus button to create an item or the pencil to edit. Search by title and filter by status or campus.
 4. Choose a campus and preview the text. **Save draft** keeps it private. **Publish** makes it visible immediately. A future start date changes the action to **Schedule**. **Unpublish to draft** takes it offline. Saving changes to a published item replaces the live version. Keep private learner information out of the office, including drafts.
 5. Sign out on shared devices. A session ends after 30 minutes without a successful authenticated request or after eight hours total. Save drafts before taking a break. Typing in the editor alone does not extend a session.
@@ -30,40 +30,38 @@ The office supports 200 records including drafts and archives. The initial migra
 
 ## Developer setup
 
-Use a recent Node 22 or newer with npm. The Worker and the public site must share an origin. Keep the production and local lists separate. Never put a setup code, access list or private key in a Vite variable, source file, screenshot, URL, ticket or chat.
+Use Node 22.15 or newer on a trusted machine. The Worker and public site must share an origin. Keep production and local access lists separate. Exclude keys, authenticator files and access lists from source control, browser bundles, logs, screenshots and messages.
 
 ### Local testing
 
-From the project folder, run the following commands. Choose a separate test username for each person.
-
 ```sh
-npm run admin:access -- invite developer --local
+npm run admin:access -- create staffExample --local
 npm run dev:admin
 ```
 
-The first command prints a code once and writes the local access list to the ignored `.dev.vars`. Keep it on this machine. The second command builds the site and starts the local Cloudflare Worker. Visit [the local office](http://localhost:8788/admin) using the literal hostname `localhost`. Use the same hostname on future visits. A localhost passkey cannot sign in to the live domain. Restart the Worker after local access changes. Vite can also proxy office requests to this local Worker while it runs.
+The provisioning tool writes the local list to the ignored `.dev.vars` file and prints a private folder path under `~/.mosai-office`. The folder contains `access-key.txt` and `authenticator.html`. Open the latter in a browser locally. Each file is sensitive. Keep them private and distribute the two credentials through separate verified channels.
 
-Use `npm run admin:access -- revoke developer --local` to revoke the test account. Issuing a new invitation for the same username replaces the previous grant.
+The second command starts the local Cloudflare Worker. Visit [the local office](http://localhost:8788/admin). Restart the Worker after local access changes. Vite can proxy requests to this Worker while it runs.
 
 ### Production on Cloudflare
 
-Use a trusted administrator workstation with restricted access. The first installation requires the following steps.
-
-1. Run `npm run admin:access -- invite yourname --first` once, replacing `yourname` with the first staff username. Use 3–40 lowercase letters, numbers, periods, underscores or hyphens. Start with a letter. The script generates a random one-use code and records its digest in `~/.mosai-office/access.json`. Share the code privately with the intended user after verifying their identity.
-2. Keep a protected backup of that file. It is the complete authorization list. Set the Cloudflare Worker secret **ADMIN_ACCESS** to its JSON contents. The secret contains invitation digests, never raw codes. The Worker refuses office access when the list is missing or empty. Use a separate access list for any staging environment.
-3. Deploy the built site with the project's Cloudflare Worker and the `office-v1` Durable Object migration in `wrangler.jsonc`. Static hosting alone cannot serve this API. The production origin is fixed to `https://www.mosaischools.com`. The login page must use HTTPS.
-4. Register the first passkey at the production URL, sign out and sign in again. Confirm a saved draft stays private. Use only clearly approved school content for publishing.
+1. Run `npm run admin:access -- create yourName --first` once for a new installation. Choose 3–40 ASCII letters, digits, periods, underscores or hyphens starting with a letter. Usernames are case-sensitive. Use a different key and authenticator secret for each account and environment.
+2. Keep a protected backup of `~/.mosai-office/access.json`. This is the complete production access list. Set the Cloudflare Worker secret **ADMIN_ACCESS** to its JSON contents. It contains the digest of each generated 256-bit access key and the corresponding private authenticator seed. Anyone who can read the list can generate authenticator codes. Limit administrative access, protect the workstation and use multi-factor authentication on Cloudflare.
+3. Deploy the built site with the Worker and the `office-v1` Durable Object migration in `wrangler.jsonc`. Use HTTPS on `https://www.mosaischools.com`. Static hosting alone cannot serve the API. A missing or empty access list disables office access.
+4. Verify sign-in, sign-out and draft privacy. If upgrading an earlier passkey preview, rotate each existing username before using it. Legacy invitations cannot sign in.
 
 ### Adding, removing and recovering accounts
 
-- To add someone, run `npm run admin:access -- invite newname` on the workstation holding the current access list. Update the **entire** Worker secret from the updated file.
-- For a lost device or exposed invitation, verify the owner's identity outside the site and reissue an invitation for the same username. Apply the new secret promptly. The replacement grant invalidates previous sessions and credentials on subsequent requests. The user must set up a new passkey. Delete obsolete passkeys from the device's passkey manager.
-- To remove access immediately, run `npm run admin:access -- revoke username` and replace the Worker secret. Keep any other users in that same list. Never restore a superseded grant from backup.
-- The invitation expiry limits initial enrollment. An already registered passkey keeps working until its grant changes or is removed. A developer controlling the access list should remain available for recovery. Protect the Cloudflare account and the workstation with multi-factor authentication.
+Use the workstation holding the current access list. For local changes append `--local`. For production changes, replace the entire Worker secret after each change.
+
+- Add a staff member with `npm run admin:access -- create newName`.
+- For a lost device or exposed credential, verify the owner's identity outside the site. Run `npm run admin:access -- rotate yourName`. This issues a fresh key and authenticator seed. Replace the old authenticator entry on the device.
+- Remove access with `npm run admin:access -- revoke yourName`. Rotation and revocation invalidate previous sessions on subsequent requests once the updated list is active.
+- Keep the private files out of the project and remove them after successful transfer. Never restore a superseded access list.
 - Review sharing permissions on the retired workbook separately. Its contents are no longer fetched by the site.
 
 ## Verification
 
-Run `npm run lint`, `npm run build`, `npm run check:seo`, `node scripts/check-worker.mjs` and `node scripts/check-office.mjs`. The office script uses an in-memory database. It checks authorization, request origin, invitation handling, session expiry, revocation, rate limits, publication and draft privacy. Exercise passkey registration and sign-in separately in a supported browser.
+Run `npm run lint`, `npm run build`, `npm run check:seo`, `node scripts/check-worker.mjs` and `node scripts/check-office.mjs`. The office script uses an in-memory database and synthetic credentials to exercise account restrictions, one-time codes, replay prevention, request origin, session expiry, revocation, rate limits, publication and draft privacy.
 
-The implementation uses [SimpleWebAuthn](https://simplewebauthn.dev/docs/packages/server) and [Cloudflare Durable Objects](https://developers.cloudflare.com/durable-objects/get-started/). Review the [OWASP session guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) and [request forgery prevention guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) when changing cookie or origin handling.
+The Worker uses [otplib](https://otplib.yeojz.dev/api/%40otplib/totp/classes/TOTP.html) and [Cloudflare Durable Objects](https://developers.cloudflare.com/durable-objects/get-started/). Review the [OWASP session guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) when changing cookie handling.

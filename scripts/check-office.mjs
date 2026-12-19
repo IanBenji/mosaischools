@@ -1,6 +1,7 @@
 // Offline regression checks for the Worker. Only temporary SQLite data and
 // synthetic credentials are used here. No deployed service is contacted.
 import { schoolDay, publicationState } from '../src/lib/publication.js'
+import { generate, generateSecret } from 'otplib'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { registerHooks } from 'node:module'
@@ -24,8 +25,9 @@ const ctx = { storage: { transactionSync: fn => fn(), sql: { exec(query, ...para
 const hash = s => createHash('sha256').update(s).digest('base64')
 const token = () => randomBytes(32).toString('base64url')
 const site = 'https://www.mosaischools.com'
-const invitation = token()
-const access = { fixture: { hash: hash(invitation), expires: Date.now() + 60000 } }
+const accessKey = token()
+const totp = generateSecret()
+const access = { FixtureStaff: { hash: hash(accessKey), totp } }
 const env = { MAIL: {}, ASSETS: { fetch: async () => new Response('login shell') } }
 const office = new SchoolOffice(ctx, env)
 env.OFFICE = { getByName: () => office }
@@ -48,22 +50,25 @@ assert.equal((await call('save', {})).status, 401)
 assert.equal((await call('remove', {})).status, 401)
 assert.equal((await call('save', {}, { Origin: 'https://other.invalid' })).status, 403)
 assert.equal((await call('save', {}, { 'X-Mosai-Office': '' })).status, 403)
-assert.equal((await call('begin', { username: 'other', invite: invitation })).status, 403)
-const setup = await call('begin', { username: 'fixture', invite: invitation })
-assert.equal(setup.status, 200)
-assert.equal((await setup.json()).options.authenticatorSelection.userVerification, 'required')
-const nonce = setup.headers.get('Set-Cookie').split(';')[0]
-assert.equal((await call('finish', {}, { Cookie: nonce })).status, 401)
-assert.equal(office.one('SELECT count(*) n FROM pending').n, 0)
+assert.equal((await call('begin', { username: 'FixtureStaff', invite: token() })).status, 404)
+assert.equal((await call('finish', {})).status, 404)
+assert.equal((await call('create', {})).status, 404)
+const credentials = { username: 'FixtureStaff', accessKey, code: await generate({ secret: totp }) }
+for (const change of [{ username: 'fixturestaff' }, { accessKey: token() }, { code: 'invalid' }]) {
+  assert.equal((await call('login', { ...credentials, ...change })).status, 401)
+}
 assert.equal(office.one('SELECT count(*) n FROM logins').n, 0)
-
-// Stand in for the result of successful device verification.
-const session = token()
-const headers = { Cookie: '__Host-mosai-office=' + session }
-const key = hash(site + session)
-const addSession = (expiry = Date.now() + 60000) =>
-  office.sql.exec('INSERT INTO logins VALUES (?,?,?,?,?)', key, 'fixture', hash(invitation), expiry, Date.now() + 3600000)
-addSession()
+assert.equal((await call('login', credentials, { Origin: 'https://other.invalid' })).status, 403)
+const login = await call('login', credentials)
+assert.equal(login.status, 200)
+assert.match(login.headers.get('Set-Cookie'), /Secure; HttpOnly; SameSite=Strict/)
+assert.equal((await call('login', credentials)).status, 401)
+const headers = { Cookie: login.headers.get('Set-Cookie').split(';')[0] }
+const dashboard = await (await call('session', undefined, headers)).json()
+assert.equal(dashboard.username, credentials.username)
+assert(!JSON.stringify(dashboard).includes(totp))
+assert(!JSON.stringify(dashboard).includes(accessKey))
+const sessionHash = hash(site + headers.Cookie.split('=')[1])
 const draft = { kind: 'announcements', fields: { title: 'Test notice', body: 'Synthetic fixture', campus: 'both', privateField: 'omit' }, published: false }
 const feed = async () => (await (await call('/api/updates')).json()).items
 const original = await feed()
@@ -83,8 +88,8 @@ assert.equal((await feed()).length, original.length + 1)
 assert.equal((await call('save', publication, headers)).status, 409)
 assert.equal((await call('remove', published.items.find(i => i.id === record.id), headers)).status, 200)
 assert.deepEqual(await feed(), original)
-assert.equal(office.dashboard('fixture', 0).history[0].action, 'Deleted')
-assert.equal(office.dashboard('fixture', 0).history[0].username, 'fixture')
+assert.equal(office.dashboard('FixtureStaff', 0).history[0].action, 'Deleted')
+assert.equal(office.dashboard('FixtureStaff', 0).history[0].username, 'FixtureStaff')
 
 const event = { kind: 'events', published: true, fields: { ...draft.fields, start: '2026-12-17', end: '2026-12-19', publishOn: '2026-12-16' } }
 assert.equal(publicationState(event, '2026-12-15'), 'Scheduled')
@@ -125,15 +130,16 @@ const seedFile = office.items().find(i => i.id === 'documents-d0')
 assert.equal((await call('remove', seedFile, headers)).status, 200)
 assert(!new SchoolOffice(ctx, env).items().some(i => i.id === seedFile.id))
 
-env.ADMIN_ACCESS = JSON.stringify({ fixture: { ...access.fixture, hash: hash(token()) } })
+env.ADMIN_ACCESS = JSON.stringify({ FixtureStaff: { ...access.FixtureStaff, hash: hash(token()) } })
 assert.equal((await call('session', undefined, headers)).status, 401)
 assert.equal((await call('save', draft, headers)).status, 401)
 env.ADMIN_ACCESS = JSON.stringify(access)
 assert.equal((await call('logout', {}, headers)).status, 200)
 assert.equal((await call('session', undefined, headers)).status, 401)
-addSession(Date.now() - 1)
+office.sql.exec('INSERT INTO logins VALUES (?,?,?,?,?)', sessionHash, credentials.username,
+  hash(accessKey), Date.now() - 1, Date.now() + 3600000)
 assert.equal((await call('session', undefined, headers)).status, 401)
-for (let n = 0; n < 15; n++) await call('begin', { username: 'fixture' })
-assert.equal((await call('begin', { username: 'fixture' })).status, 429)
+for (let n = 0; n < 15; n++) await call('login', credentials)
+assert.equal((await call('login', credentials)).status, 429)
 db.close()
 console.log('Office access, browser checks, expiry, rate limiting, drafts, publishing and revocation passed.')

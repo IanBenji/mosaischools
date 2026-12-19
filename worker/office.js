@@ -1,7 +1,5 @@
-import {
-  generateRegistrationOptions, generateAuthenticationOptions,
-  verifyRegistrationResponse, verifyAuthenticationResponse,
-} from '@simplewebauthn/server'
+import { NobleCryptoPlugin, verify } from 'otplib'
+import { usernamePattern } from './accounts.js'
 import { validateUpdate } from './updates.js'
 import { schoolDay, publicationState } from '../src/lib/publication.js'
 import seeds from '../src/content/officeSeed.json' with { type: 'json' }
@@ -11,7 +9,7 @@ const minute = 60_000
 const idle = 30 * minute
 const lifetime = 8 * 60 * minute
 const sessionName = '__Host-mosai-office'
-const challengeName = '__Host-mosai-check'
+const verifier = new NobleCryptoPlugin()
 const token = () => crypto.randomUUID() + crypto.randomUUID()
 const encode = value => new TextEncoder().encode(value)
 async function digest(value) {
@@ -23,7 +21,7 @@ function accounts(env) {
   try {
     const grants = JSON.parse(env.ADMIN_ACCESS)
     return Object.fromEntries(Object.entries(grants).filter(([name, grant]) =>
-      /^[a-z][a-z0-9._-]{2,39}$/.test(name) && /^[a-zA-Z0-9+/]{43}=$/.test(grant?.hash) && Number.isSafeInteger(grant.expires)))
+      usernamePattern.test(name) && /^[a-zA-Z0-9+/]{43}=$/.test(grant?.hash) && typeof grant.totp === 'string' && /^[A-Z2-7]{32}$/.test(grant.totp)))
   } catch { return {} }
 }
 
@@ -67,13 +65,16 @@ async function body(request) {
 }
 
 // Only this Worker can call the object. Reads of the public feed have no
-// access to draft rows, challenges, passkeys or session material.
+// access to draft rows, credentials or sessions.
 export async function officeRoute(request, env) {
   const url = new URL(request.url)
   const feed = url.pathname === '/api/updates' || url.pathname.startsWith('/api/files/')
   const read = feed || url.pathname === '/api/admin/session' || url.pathname.startsWith('/api/admin/preview/')
   if (request.method !== (read ? 'GET' : 'POST')) return fail(405, 'method')
   if (!feed) {
+    if (!read && !['/api/admin/login', '/api/admin/logout', '/api/admin/save', '/api/admin/remove'].includes(url.pathname)) {
+      return fail(404, 'missing')
+    }
     const local = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
     if (!local && url.origin !== 'https://www.mosaischools.com') return fail(403, 'origin')
     // Wrangler rewrites the dev server port. Only accept a loopback host
@@ -105,8 +106,7 @@ export class SchoolOffice {
     this.storage = ctx.storage
     this.sql = ctx.storage.sql
     this.sql.exec(`
-      CREATE TABLE IF NOT EXISTS pending (hash TEXT PRIMARY KEY, username TEXT, invite TEXT, challenge TEXT, expires INTEGER);
-      CREATE TABLE IF NOT EXISTS credentials (username TEXT PRIMARY KEY, grantHash TEXT UNIQUE, id TEXT UNIQUE, publicKey BLOB, counter INTEGER);
+      CREATE TABLE IF NOT EXISTS used_codes (grantHash TEXT PRIMARY KEY, step INTEGER);
       CREATE TABLE IF NOT EXISTS logins (hash TEXT PRIMARY KEY, username TEXT, grantHash TEXT, expires INTEGER, deadline INTEGER);
       CREATE TABLE IF NOT EXISTS limits (bucket TEXT PRIMARY KEY, until INTEGER, hits INTEGER);
       CREATE TABLE IF NOT EXISTS updates (id TEXT PRIMARY KEY, kind TEXT, fields TEXT, published INTEGER, changed INTEGER, revision INTEGER);
@@ -161,59 +161,46 @@ export class SchoolOffice {
     const grants = accounts(this.env)
     const url = new URL(request.url)
     const now = Date.now()
-    this.sql.exec('DELETE FROM pending WHERE expires<=?', now)
     this.sql.exec('DELETE FROM logins WHERE expires<=? OR deadline<=?', now, now)
     this.sql.exec('DELETE FROM limits WHERE until<=?', now)
     const ip = request.headers.get('CF-Connecting-IP') || 'local'
-    if (path === '/api/admin/begin') {
-      if (this.limited('begin:' + ip, now, 5 * minute, 15)) return fail(429, 'slow_down')
-      const username = typeof data.username === 'string' ? data.username.trim().toLowerCase() : ''
-      if (!/^[a-z][a-z0-9._-]{2,39}$/.test(username)) return fail(400, 'username')
-      const grant = Object.hasOwn(grants, username) && grants[username]
-      let invite = null
-      if (data.invite !== undefined) {
-        if (typeof data.invite !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(data.invite)) return fail(403, 'invite')
-        invite = await digest(data.invite)
-        if (invite !== grant?.hash || grant.expires <= now ||
-            this.one('SELECT id FROM credentials WHERE grantHash=?', invite)) return fail(403, 'invite')
-      }
-      // Discoverable credentials allow identical sign-in prompts for known
-      // and unknown usernames. The credential must then match this account.
-      const options = invite
-        ? await generateRegistrationOptions({
-            rpName: 'MOSAI Schools', rpID: url.hostname, userName: username, attestationType: 'none',
-            authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
-            supportedAlgorithmIDs: [-7, -257], timeout: 120000,
-          })
-        : await generateAuthenticationOptions({ rpID: url.hostname, userVerification: 'required', timeout: 120000 })
-      const nonce = token()
-      const hash = await digest(url.origin + nonce)
-      this.sql.exec('INSERT INTO pending VALUES (?,?,?,?,?)', hash, username, invite, options.challenge, now + 3 * minute)
-      return officeResponse(200, { options }, [cookie(challengeName, nonce, 180)])
-    }
-
     const session = await digest(url.origin + readCookie(request, sessionName))
-    if (path === '/api/admin/finish') {
-      if (this.limited('finish:' + ip, now, 5 * minute, 15)) return fail(429, 'slow_down')
-      const hash = await digest(url.origin + readCookie(request, challengeName))
-      const pending = this.one('DELETE FROM pending WHERE hash=? AND expires>? RETURNING *', hash, Date.now())
-      if (!pending || !Object.hasOwn(grants, pending.username)) return fail(401, 'passkey')
-      const { username } = pending
-      const grant = grants[username]
+    if (path === '/api/admin/login') {
+      if (this.limited('login:' + ip, now, 5 * minute, 15)) return fail(429, 'slow_down')
+      const { username, accessKey, code } = data
+      if (typeof username !== 'string' || !usernamePattern.test(username) ||
+          typeof accessKey !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(accessKey) ||
+          typeof code !== 'string' || !/^[0-9]{6}$/.test(code)) return fail(401, 'login')
+      const grant = Object.hasOwn(grants, username) ? grants[username] : null
+      const hash = await digest(accessKey)
+      // Keep credential checks and error messages uniform for unlisted usernames.
+      const keyMatches = verifier.constantTimeEqual(encode(hash), encode(grant?.hash ?? '0'.repeat(44)))
+      const result = await verify({
+        secret: grant?.totp ?? 'A'.repeat(32), token: code, epochTolerance: [5, 0],
+      })
+      if (!grant || !keyMatches) return fail(401, 'login')
+      if (this.limited('code:' + grant.hash, now, 5 * minute, 10)) return fail(429, 'slow_down')
+      if (!result.valid) return fail(401, 'login')
+
       const fresh = token()
       const key = await digest(url.origin + fresh)
-      const verified = await this.checkPasskey(url, pending, grant, data.response)
-      if (!verified) return fail(401, 'passkey')
-      this.sql.exec('DELETE FROM logins WHERE hash=?', session)
-      this.sql.exec('INSERT INTO logins VALUES (?,?,?,?,?)', key, username, grant.hash, now + idle, now + lifetime)
-      return officeResponse(200, this.dashboard(username, now + idle),
-        [cookie(challengeName, '', 0), cookie(sessionName, fresh, lifetime / 1000)])
+      // Claim a time step once, even for simultaneous submissions.
+      const accepted = this.storage.transactionSync(() => {
+        const claimed = this.one(`INSERT INTO used_codes VALUES (?, ?)
+          ON CONFLICT(grantHash) DO UPDATE SET step=excluded.step WHERE step<excluded.step
+          RETURNING step`, grant.hash, result.timeStep)
+        if (!claimed) return false
+        this.sql.exec('DELETE FROM logins WHERE hash=?', session)
+        this.sql.exec('INSERT INTO logins VALUES (?,?,?,?,?)', key, username, grant.hash, now + idle, now + lifetime)
+        return true
+      })
+      if (!accepted) return fail(401, 'login')
+      return officeResponse(200, { signedIn: true }, [cookie(sessionName, fresh, lifetime / 1000)])
     }
 
     if (path === '/api/admin/logout') {
       this.sql.exec('DELETE FROM logins WHERE hash=?', session)
-      this.sql.exec('DELETE FROM pending WHERE hash=?', await digest(url.origin + readCookie(request, challengeName)))
-      return officeResponse(200, { signedOut: true }, [cookie(sessionName, '', 0), cookie(challengeName, '', 0)])
+      return officeResponse(200, { signedOut: true }, [cookie(sessionName, '', 0)])
     }
     const active = this.one('SELECT * FROM logins WHERE hash=? AND expires>? AND deadline>?', session, now, now)
     if (!active || active.grantHash !== grants[active.username]?.hash) return fail(401, 'session')
@@ -267,40 +254,5 @@ export class SchoolOffice {
       })
     } else if (path !== '/api/admin/session') return fail(404, 'missing')
     return officeResponse(200, this.dashboard(active.username, expires))
-  }
-
-  async checkPasskey(url, pending, grant, response) {
-    const { username, invite, challenge } = pending
-    const expected = {
-      response, expectedChallenge: challenge, expectedOrigin: url.origin,
-      expectedRPID: url.hostname, requireUserVerification: true,
-    }
-    try {
-      if (invite) {
-        if (invite !== grant.hash || grant.expires <= Date.now()) return false
-        const result = await verifyRegistrationResponse(expected)
-        if (!result.verified || !result.registrationInfo.userVerified) return false
-        const { id, publicKey, counter } = result.registrationInfo.credential
-        // Exactly one enrollment wins even when two browsers finish together.
-        const inserted = this.one(`INSERT INTO credentials VALUES (?,?,?,?,?)
-          ON CONFLICT(username) DO UPDATE SET grantHash=excluded.grantHash, id=excluded.id,
-          publicKey=excluded.publicKey, counter=excluded.counter WHERE grantHash<>excluded.grantHash
-          RETURNING id`, username, invite, id, publicKey.slice().buffer, counter)
-        if (!inserted) return false
-        this.sql.exec('DELETE FROM logins WHERE username=?', username)
-        return true
-      }
-
-      const row = this.one('SELECT * FROM credentials WHERE username=? AND grantHash=?', username, grant.hash)
-      if (!row || response?.id !== row.id) return false
-      const result = await verifyAuthenticationResponse({
-        ...expected, credential: { id: row.id, publicKey: new Uint8Array(row.publicKey), counter: row.counter },
-      })
-      if (!result.verified || !result.authenticationInfo.userVerified) return false
-      return !!this.one('UPDATE credentials SET counter=? WHERE id=? AND counter=? RETURNING id',
-        result.authenticationInfo.newCounter, row.id, row.counter)
-    } catch {
-      return false
-    }
   }
 }
