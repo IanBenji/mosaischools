@@ -59,3 +59,43 @@ for (const p of paths) {
 for (const p of paths) assert(incoming.has(p),p+' has no internal links')
 for (const url of assets) assert(fs.statSync(path.join(dist,url)).size>0,url)
 console.log('Checked',paths.length,'pages and',assets.size,'assets.')
+
+// Exercise the same renderer the Worker calls after a school office edit.
+// Use just the published snapshot, including an empty list after archiving.
+const { render, storyHead } = await import('../dist-ssr/entry-server.js')
+const robots = read('robots.txt')
+assert.match(robots, /^Disallow: \/api\/$/m)
+assert.match(robots, /^Allow: \/api\/files\/$/m)
+const story = {
+  title: 'School & community', slug: 'school-community', date: '2026-12-19',
+  description: 'A parent update', category: 'School', author: 'MOSAI Schools',
+  sections: [['School visit', 'Meet the team']], links: ['/contact'], cover: '/api/files/cover.webp',
+}
+const record = (kind, fields) => ({ kind, id: kind + '-test', fields })
+const snapshot = [
+  record('articles', story),
+  record('documents', { title: 'New list', url: '/api/files/new-list.pdf', filetype: 'PDF', category: 'Forms' }),
+  record('announcements', { title: 'Updated notice', body: 'Office update' }),
+  record('homepage', { title: 'New ticker' }),
+  record('scholarships', { title: 'New scholarship', body: 'Details', eligibility: [{ title: 'Eligibility', icon: 'GraduationCap', text: 'Apply today' }] }),
+  record('events', { title: 'New event', start: '2099-12-10', type: 'Event' }),
+]
+for (const [path, text] of [
+  ['/', 'New ticker'], ['/news', 'Updated notice'], ['/news', 'href="/news/school-community"'],
+  ['/downloads', 'href="/api/files/new-list.pdf"'], ['/calendar', 'New event'],
+  ['/scholarships', 'New scholarship'], ['/news/school-community', 'Meet the team'],
+]) {
+  assert(render(path, snapshot).includes(text), path + ' missing published content')
+  assert(!render(path, []).includes(text), path + ' stale content')
+}
+assert(!render('/downloads', []).includes('.pdf"'))
+story.campus = 'bunono'
+assert(render('/campuses/bunono', snapshot).includes('/news/school-community'))
+assert(!render('/campuses/nalugala', snapshot).includes('/news/school-community'))
+const head = storyHead('/news/school-community', story)
+assert(head.includes('name="twitter:image" content="' + root + story.cover + '"'))
+assert(head.includes('rel="canonical" href="' + root + '/news/school-community"'))
+const graph = JSON.parse(head.match(/type="application\/ld\+json">([\s\S]+?)<\/script>/)[1])['@graph']
+assert(graph.some(n => n['@type'] === 'BreadcrumbList'))
+assert.equal(graph.find(n => n['@type'] === 'Article').author['@type'], 'Organization')
+console.log('Updated content, empty snapshots, campus filtering and article metadata passed.')

@@ -57,16 +57,16 @@ export function storeFile(sql, id, file) {
   }
 }
 
-export function serveFile(office, path, staffPreview = false) {
+export function serveFile(office, path, { staffPreview = false, head = false } = {}) {
   const file = office.one('SELECT item FROM office_files WHERE url=? LIMIT 1', path)
   const row = file && office.one('SELECT * FROM updates WHERE id=?', file.item)
   if (!row) return new Response(null, { status: 404 })
   const fields = JSON.parse(row.fields)
   if (!staffPreview && publicationState({ ...row, fields }) !== 'Published') return new Response(null, { status: 404 })
   const extension = path.split('.').pop()
-  const parts = office.sql.exec('SELECT bytes FROM office_files WHERE item=? ORDER BY position', row.id).toArray()
+  const parts = head ? [] : office.sql.exec('SELECT bytes FROM office_files WHERE item=? ORDER BY position', row.id).toArray()
   const name = (slugFor(fields.title) || 'mosai') + '.' + extension
-  return new Response(new Blob(parts.map(x => x.bytes)), { headers: {
+  return new Response(head ? null : new Blob(parts.map(x => x.bytes)), { headers: {
     'Content-Type': types[extension],
     'Content-Disposition': (row.kind === 'documents' ? 'attachment' : 'inline') + '; filename="' + name + '"',
     'X-Content-Type-Options': 'nosniff',

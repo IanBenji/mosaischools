@@ -77,7 +77,8 @@ export async function officeRoute(request, env) {
   const url = new URL(request.url)
   const feed = url.pathname === '/api/updates' || url.pathname.startsWith('/api/files/')
   const read = feed || url.pathname === '/api/admin/session' || url.pathname.startsWith('/api/admin/preview/')
-  if (request.method !== (read ? 'GET' : 'POST')) return fail(405, 'method')
+  const fileHead = request.method === 'HEAD' && url.pathname.startsWith('/api/files/')
+  if (!fileHead && request.method !== (read ? 'GET' : 'POST')) return fail(405, 'method')
   if (!feed) {
     if (!read && !['/api/admin/login', '/api/admin/logout', '/api/admin/save', '/api/admin/remove'].includes(url.pathname)) {
       return fail(404, 'missing')
@@ -154,7 +155,7 @@ export class SchoolOffice {
 
   async fetch(request) {
     const path = new URL(request.url).pathname
-    if (path.startsWith('/api/files/')) return serveFile(this, path)
+    if (path.startsWith('/api/files/')) return serveFile(this, path, { head: request.method === 'HEAD' })
     if (path === '/api/updates') {
       const day = schoolDay()
       const items = this.items().filter(row => publicationState(row, day) === 'Published')
@@ -198,7 +199,7 @@ export class SchoolOffice {
     const active = this.one('SELECT * FROM logins WHERE hash=? AND expires>? AND deadline>?', session, now, now)
     if (!active || active.grantHash !== grants[active.username]?.hash) return fail(401, 'session')
     if (path.startsWith('/api/admin/preview/')) {
-      return serveFile(this, path.replace('/api/admin/preview/', '/api/files/'), true)
+      return serveFile(this, path.replace('/api/admin/preview/', '/api/files/'), { staffPreview: true })
     }
     const expires = Math.min(active.deadline, now + idle)
     this.sql.exec('UPDATE logins SET expires=? WHERE hash=?', expires, session)

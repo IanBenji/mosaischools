@@ -3,7 +3,7 @@
 ## Release checklist
 
 - [ ] Review the 2027 campus, fee, application and boarding copy against the signed office schedule. Review both news pieces, publication dates and bylines. Confirm rights and parent permissions for existing photos, including social previews. Replace or withdraw an image if permission has changed.
-- [ ] Use a supported recent Node release with npm ci. Run npm run build, npm run lint, npm run check:seo and node scripts/check-worker.mjs. The last command needs Node 22.15 or later. Keep the generated HTML and its assets together. The build uses Sharp and the source dimensions. Nunito and Open Sans Latin variable files from Fontsource have their licences in public/fonts.
+- [ ] Use a supported recent Node release with npm ci. Run npm run build, npm run lint, npm run check:seo and node scripts/check-worker.mjs. The last command needs Node 22.15 or later. Keep both build directories until Wrangler finishes bundling. Only dist is public. The Worker uses dist-ssr to render updates and new articles with the same layout and metadata. The build uses Sharp and the source dimensions. Nunito and Open Sans Latin variable files from Fontsource have their licences in public/fonts.
 - [ ] Review a private local build with npx wrangler dev --local. Check desktop, mobile, keyboard navigation, low bandwidth, reduced motion and both campus themes. For staging use a restricted host. Never upload a learner list into a public Google Sheet or a public directory.
 - [ ] Use the existing Cloudflare Workers build with npm run build and wrangler.jsonc. The repository's legacy Pages script is unsuitable for production. The Worker now runs before assets for canonicalisation. Review request allowance and cost, DNS, both custom domains, HTTPS and any existing redirect rules. Avoid an opposing www-to-apex rule. Redirect public alternate preview hostnames at the edge or disable them. Preserve /api/* POST semantics. [Cloudflare routing](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/)
 - [ ] Verify Cloudflare Email Routing for website@mosaischools.com, the MAIL binding and the verified MAIL_TO recipient. Set MAIL_FALLBACK only for a second authorised recipient. Confirm access controls, retention, spam and rate limits for /api/contact with the school before accepting application data. Limit logs and never log request bodies. Browser arithmetic and rate limits are basic friction, not server-side abuse protection.
@@ -34,6 +34,8 @@ The Vite variables below are public at build time. Use Cloudflare runtime secret
 6. Compare 28-day trends for relevant organic queries, indexed canonical pages, campus impressions, clicks and confirmed application handoffs. Use Search Console and field Core Web Vitals when available. Check the term calendar when comparing demand. Account for seasonal changes and avoid attributing rankings to a single release.
 
 ## Publishing
+
+After an edit, check the public page with JavaScript disabled. Check the article link, canonical URL, cover and sitemap after publishing a story. Published uploads are crawlable under /api/files/. Drafts and archived files return 404 to the public.
 
 Use [the school office](school-office.md) to publish updates. Short notices appear under **News & Announcements**. For a full story, choose **School Articles**, add a photo, summary, byline and sections, then check the preview and save a draft. Review permissions and dates before publishing.
 

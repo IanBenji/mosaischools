@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useState, useSyncExternalStore } from 'react'
 import { AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react'
 
 /* A lightweight, self-contained "are you human?" check — a small sum the visitor
@@ -9,7 +9,14 @@ import { AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react'
  */
 const rnd = () => 1 + Math.floor(Math.random() * 8)
 
-export default function SimpleCaptcha({ onChange, error, seed = 0 }) {
+// Generate the random question only in the browser so it survives hydration.
+const subscribe = () => () => {}
+export default function SimpleCaptcha(props) {
+  const interactive = useSyncExternalStore(subscribe, () => true, () => false)
+  return interactive ? <Question {...props} /> : <div className="h-20" aria-hidden="true" />
+}
+
+function Question({ onChange, error, seed = 0 }) {
   const id = useId()
   const [a, b] = useMemo(() => {
     void seed          // regenerate the sum whenever the parent bumps `seed`

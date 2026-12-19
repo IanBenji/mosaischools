@@ -16,8 +16,8 @@ import { variants } from './images.mjs'
  * no file gets 404.html (wrangler.jsonc: not_found_handling "404-page").
  *
  * Run by `npm run build`; needs the server bundle from
- * `vite build --ssr src/entry-server.jsx --outDir dist-ssr`, which it deletes
- * when done. Fails the build if a page renders badly, rather than publish it. */
+ * `vite build --ssr src/entry-server.jsx --outDir dist-ssr`. The Worker uses this
+ * same private bundle for pages affected by school office edits. */
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -85,8 +85,6 @@ const sitemap = [
   '',
 ].join('\n')
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap)
-
-fs.rmSync(ssrDir, { recursive: true, force: true })
 
 console.log(`prerender: wrote ${PUBLIC_PATHS.length} pages, 404.html and admin.html`)
 console.log(report.map((l) => '  ' + l).join('\n'))

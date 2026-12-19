@@ -368,6 +368,16 @@ main :is(input, textarea, select) { scroll-margin-block: calc(var(--site-nav-hei
   }
 }
 
+/* Defer offscreen cards on mobile Chromium. Keep the natural scroll height on iOS. */
+@supports not (-webkit-touch-callout: none) {
+  @media screen and (pointer: coarse) {
+    .long-page:not(:has(:target)) > section:nth-of-type(n+3):not([id]):not(:has(.fixed)) {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 850px;
+    }
+  }
+}
+
 /* Tied to an open dialog so changing routes cannot leave the page locked. */
 html:has(.school-viewer[open]) { overflow: hidden; }
 .school-viewer[open] {

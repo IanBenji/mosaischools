@@ -180,7 +180,7 @@ export default function DetailPage() {
           </div>
         </div>
       </div>
-      {article && <ArticleCards except={path} />}
+      {(article || campusPage) && <ArticleCards except={path} />}
     </main>
   )
 }

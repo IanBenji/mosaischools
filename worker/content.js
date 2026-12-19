@@ -4,6 +4,8 @@ import { officeRoute } from './office.js'
 
 const routes = {
   '/': ['announcements', 'homepage'],
+  '/campuses/nalugala': ['articles'],
+  '/campuses/bunono': ['articles'],
   '/news': ['announcements', 'events', 'terms', 'articles'],
   '/calendar': ['events', 'terms'],
   '/downloads': ['documents'],
@@ -14,12 +16,10 @@ const routes = {
   '/scholarships': ['scholarships'],
 }
 const site = 'https://www.mosaischools.com'
-const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const serialize = data => JSON.stringify(data).replaceAll('<', '\\u003c')
 const notFound = () => new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } })
 
-// The build contains only the initial school records. Remove an outdated
-// section before first paint and give React the current published snapshot.
+// Only re-render pages whose published records have changed since the build.
 function differs(kinds, items, built, today) {
   if (!built) return true
   // Opening/closing milestones can pass while the term remains published.
@@ -30,28 +30,8 @@ function differs(kinds, items, built, today) {
   return JSON.stringify(initial) !== JSON.stringify(items.filter(row => kinds.includes(row.kind)))
 }
 
-function storyPage(rewriter, article) {
-  const title = escape(article.seoTitle || article.title + ' | MOSAI Schools')
-  const description = escape(article.description)
-  const url = site + '/news/' + article.slug
-  const image = site + (article.cover || '/og-image.jpg')
-  const schema = { '@context': 'https://schema.org', '@type': 'Article', headline: article.title,
-    description: article.description, datePublished: article.date, image, mainEntityOfPage: url,
-    author: { '@type': 'Person', name: article.author } }
-  const tags = [
-    '<title>' + title + '</title>',
-    '<link data-seo rel="canonical" href="' + url + '">',
-    '<meta data-seo name="description" content="' + description + '">',
-    ...Object.entries({ type: 'article', url, title, description, image }).map(([key, value]) =>
-      '<meta data-seo property="og:' + key + '" content="' + value + '">'),
-    '<script data-seo type="application/ld+json">' + serialize(schema) + '</script>',
-  ].join('')
-  const html = '<main><article><h1>' + escape(article.title) + '</h1><p>' + description + '</p>' +
-    article.sections.map(([h, p]) => '<h2>' + escape(h) + '</h2><p>' + escape(p) + '</p>').join('') + '</article></main>'
-  return rewriter.on('title, [data-seo]', { element: el => el.remove() })
-    .on('head', { element(el) { el.append(tags, { html: true }) } })
-    .on('#root', { element(el) { el.setInnerContent(html, { html: true }) } })
-}
+// The build produces a private Vite SSR bundle outside the public asset directory.
+const renderer = () => import('../dist-ssr/entry-server.js')
 
 export async function managedPage(request, env) {
   if (!['GET','HEAD'].includes(request.method)) return
@@ -87,12 +67,21 @@ export async function managedPage(request, env) {
   const html = new Response(asset.body, asset)
   html.headers.set('Cache-Control', 'no-store')
   html.headers.delete('ETag')
-  let stale = false
-  const rewriter = new globalThis.HTMLRewriter().on('#root', { element(el) {
+  const rewriter = new globalThis.HTMLRewriter()
+  if (dynamicStory) {
+    const { storyHead } = await renderer()
+    const tags = storyHead(path, article)
+    rewriter.on('title, [data-seo]', { element: el => el.remove() })
+      .on('head', { element(el) { el.append(tags, { html: true }) } })
+  }
+  rewriter.on('#root', { async element(el) {
     el.before('<script type="application/json" id="school-data">' + serialize(items) + '</script>', { html: true })
-    if (!dynamicStory) stale = differs(story ? ['articles', 'documents'] : routes[path], items, el.getAttribute('data-school-day'), day)
+    const kinds = story ? ['articles', 'documents'] : routes[path]
+    if (dynamicStory || differs(kinds, items, el.getAttribute('data-school-day'), day)) {
+      const { render } = await renderer()
+      el.setInnerContent(render(path, items), { html: true })
+      el.setAttribute('data-school-day', day)
+    }
   } })
-  if (dynamicStory) storyPage(rewriter, article)
-  else rewriter.on('[data-school-section]', { element(el) { if (stale) el.remove() } })
   return rewriter.transform(html)
 }

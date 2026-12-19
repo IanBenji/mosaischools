@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Allow: /api/files/
 
 Sitemap: https://www.mosaischools.com/sitemap.xml
