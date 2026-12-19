@@ -1,11 +1,29 @@
-// Offline staff provisioning. Never serve the private handoff files as assets.
-import { createHash, randomBytes } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+// Offline provisioning only. Never accept passwords in command arguments.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { generateSecret, generateURI } from 'otplib'
-import QRCode from 'qrcode'
-import { usernamePattern } from '../worker/accounts.js'
+import { createInterface } from 'node:readline/promises'
+import { Writable } from 'node:stream'
+import { createGrant, usernamePattern } from '../worker/accounts.js'
+
+async function readPassword() {
+  if (!process.stdin.isTTY) throw new Error('Use an interactive terminal for staff passwords.')
+  // Give readline a silent output so neither the prompt history nor the
+  // terminal transcript contains the password.
+  const output = new Writable({ write(_chunk, _encoding, done) { done() } })
+  const reader = createInterface({ input: process.stdin, output, terminal: true, historySize: 0 })
+  try {
+    process.stdout.write('Password (hidden): ')
+    const password = await reader.question('')
+    process.stdout.write('\nConfirm password (hidden): ')
+    const confirmation = await reader.question('')
+    if (password !== confirmation) throw new Error('Passwords differ. No changes made.')
+    return password
+  } finally {
+    reader.close()
+    process.stdout.write('\n')
+  }
+}
 
 const [action, username, scope] = process.argv.slice(2)
 const local = scope === '--local'
@@ -33,46 +51,16 @@ const exists = Object.hasOwn(grants, username)
 if (action === 'create' && exists) throw new Error('Username already exists. Use rotate to replace credentials.')
 if (action !== 'create' && !exists) throw new Error('Username not found')
 
-let handoff
-if (action === 'revoke') {
-  delete grants[username]
-} else {
-  const accessKey = randomBytes(32).toString('base64url')
-  const totp = generateSecret({ length: 20 })
-  const issuer = local ? 'MOSAI Schools Local' : 'MOSAI Schools'
-  const uri = generateURI({ issuer, label: username, secret: totp })
-  const image = await QRCode.toDataURL(uri, { width: 320, margin: 4 })
-  mkdirSync(directory, { recursive: true, mode: 0o700 })
-  handoff = mkdtempSync(join(directory, local ? 'local-' : 'staff-'))
-  writeFileSync(join(handoff, 'access-key.txt'), accessKey + '\n', { mode: 0o600 })
-  writeFileSync(join(handoff, 'authenticator.html'), `<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
-<title>${issuer} · Private authenticator details</title>
-<style>
-body{margin:0;background:#f3f6fa;color:#112f53;font:16px/1.55 system-ui,sans-serif}
-main{max-width:30rem;margin:2rem auto;padding:1.6rem;background:white;border-radius:.75rem}
-strong{color:#a52132}h1{font-size:1.65rem;line-height:1.2}
-img{display:block;width:min(100%,320px);margin:auto}code{overflow-wrap:anywhere}
-</style></head><body><main>
-<strong>${issuer} · Private</strong>
-<h1>Authenticator for ${username}</h1>
-<p>In your authenticator app, add an account and scan this QR code once. Enter the six-digit code the app displays each time you sign in.</p>
-<img alt="Private authenticator QR code" src="${image}">
-<details><summary>Enter the setup key manually</summary>
-<p>Choose a time-based code. Use ${username} as the account name.</p><code>${totp}</code></details>
-<p>Keep this file private. After verifying sign-in, remove this copy and store your access key separately.</p>
-</main></body></html>`, { mode: 0o600 })
-  grants[username] = { hash: createHash('sha256').update(accessKey).digest('base64'), totp }
-}
+if (action === 'revoke') delete grants[username]
+else grants[username] = await createGrant(await readPassword())
+
 const config = JSON.stringify(grants)
 if (local) {
   const line = "ADMIN_ACCESS='" + config + "'"
   writeFileSync(file, binding.test(previous) ? previous.replace(binding, line) : previous + '\n' + line + '\n', { mode: 0o600 })
   console.log('Local access list updated. Restart the local Worker.')
 } else {
+  mkdirSync(directory, { recursive: true, mode: 0o700 })
   writeFileSync(file, config, { mode: 0o600 })
   console.log('Set the Worker secret ADMIN_ACCESS to the contents of ' + file + ' to apply this access list.')
 }
-if (handoff) console.log('Private files for ' + username + ' in ' + handoff)

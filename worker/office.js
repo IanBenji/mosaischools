@@ -1,5 +1,4 @@
-import { NobleCryptoPlugin, verify } from 'otplib'
-import { usernamePattern } from './accounts.js'
+import { isGrant, usernamePattern, verifyPassword } from './accounts.js'
 import { validateUpdate } from './updates.js'
 import { schoolDay, publicationState } from '../src/lib/publication.js'
 import seeds from '../src/content/officeSeed.json' with { type: 'json' }
@@ -8,8 +7,7 @@ import { readUpload, serveFile, storeFile } from './files.js'
 const minute = 60_000
 const idle = 30 * minute
 const lifetime = 8 * 60 * minute
-const sessionName = '__Host-mosai-office'
-const verifier = new NobleCryptoPlugin()
+const isLoopback = url => ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
 const token = () => crypto.randomUUID() + crypto.randomUUID()
 const encode = value => new TextEncoder().encode(value)
 async function digest(value) {
@@ -21,12 +19,21 @@ function accounts(env) {
   try {
     const grants = JSON.parse(env.ADMIN_ACCESS)
     return Object.fromEntries(Object.entries(grants).filter(([name, grant]) =>
-      usernamePattern.test(name) && /^[a-zA-Z0-9+/]{43}=$/.test(grant?.hash) && typeof grant.totp === 'string' && /^[A-Z2-7]{32}$/.test(grant.totp)))
+      usernamePattern.test(name) && isGrant(grant)))
   } catch { return {} }
 }
 
-const cookie = (name, value, seconds) =>
-  name + '=' + value + '; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=' + seconds
+// WebKit rejects Secure cookies on the local HTTP preview. Every non-loopback
+// origin requires HTTPS and retains the __Host- prefix.
+function sessionCookie(url) {
+  const local = url.protocol === 'http:' && isLoopback(url)
+  const name = local ? 'mosai-office-local' : '__Host-mosai-office'
+  return {
+    name,
+    set: (value, seconds) => name + '=' + value + '; Path=/; ' +
+      (local ? '' : 'Secure; ') + 'HttpOnly; SameSite=Strict; Max-Age=' + seconds,
+  }
+}
 
 function readCookie(request, name) {
   const prefix = name + '='
@@ -75,7 +82,7 @@ export async function officeRoute(request, env) {
     if (!read && !['/api/admin/login', '/api/admin/logout', '/api/admin/save', '/api/admin/remove'].includes(url.pathname)) {
       return fail(404, 'missing')
     }
-    const local = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
+    const local = isLoopback(url)
     if (!local && url.origin !== 'https://www.mosaischools.com') return fail(403, 'origin')
     // Wrangler rewrites the dev server port. Only accept a loopback host
     // supplied by the local Vite proxy, never a forwarded production host.
@@ -106,7 +113,6 @@ export class SchoolOffice {
     this.storage = ctx.storage
     this.sql = ctx.storage.sql
     this.sql.exec(`
-      CREATE TABLE IF NOT EXISTS used_codes (grantHash TEXT PRIMARY KEY, step INTEGER);
       CREATE TABLE IF NOT EXISTS logins (hash TEXT PRIMARY KEY, username TEXT, grantHash TEXT, expires INTEGER, deadline INTEGER);
       CREATE TABLE IF NOT EXISTS limits (bucket TEXT PRIMARY KEY, until INTEGER, hits INTEGER);
       CREATE TABLE IF NOT EXISTS updates (id TEXT PRIMARY KEY, kind TEXT, fields TEXT, published INTEGER, changed INTEGER, revision INTEGER);
@@ -164,43 +170,30 @@ export class SchoolOffice {
     this.sql.exec('DELETE FROM logins WHERE expires<=? OR deadline<=?', now, now)
     this.sql.exec('DELETE FROM limits WHERE until<=?', now)
     const ip = request.headers.get('CF-Connecting-IP') || 'local'
-    const session = await digest(url.origin + readCookie(request, sessionName))
+    const cookie = sessionCookie(url)
+    const session = await digest(url.origin + readCookie(request, cookie.name))
     if (path === '/api/admin/login') {
       if (this.limited('login:' + ip, now, 5 * minute, 15)) return fail(429, 'slow_down')
-      const { username, accessKey, code } = data
+      const { username, password } = data
       if (typeof username !== 'string' || !usernamePattern.test(username) ||
-          typeof accessKey !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(accessKey) ||
-          typeof code !== 'string' || !/^[0-9]{6}$/.test(code)) return fail(401, 'login')
+          typeof password !== 'string' || !password || password.length > 256) return fail(401, 'login')
       const grant = Object.hasOwn(grants, username) ? grants[username] : null
-      const hash = await digest(accessKey)
-      // Keep credential checks and error messages uniform for unlisted usernames.
-      const keyMatches = verifier.constantTimeEqual(encode(hash), encode(grant?.hash ?? '0'.repeat(44)))
-      const result = await verify({
-        secret: grant?.totp ?? 'A'.repeat(32), token: code, epochTolerance: [5, 0],
-      })
-      if (!grant || !keyMatches) return fail(401, 'login')
-      if (this.limited('code:' + grant.hash, now, 5 * minute, 10)) return fail(429, 'slow_down')
-      if (!result.valid) return fail(401, 'login')
+      if (this.limited('staff:' + username, now, 5 * minute, 12)) return fail(429, 'slow_down')
+      if (!await verifyPassword(password, grant)) return fail(401, 'login')
 
       const fresh = token()
       const key = await digest(url.origin + fresh)
-      // Claim a time step once, even for simultaneous submissions.
-      const accepted = this.storage.transactionSync(() => {
-        const claimed = this.one(`INSERT INTO used_codes VALUES (?, ?)
-          ON CONFLICT(grantHash) DO UPDATE SET step=excluded.step WHERE step<excluded.step
-          RETURNING step`, grant.hash, result.timeStep)
-        if (!claimed) return false
+      this.storage.transactionSync(() => {
+        this.sql.exec('DELETE FROM limits WHERE bucket=?', 'staff:' + username)
         this.sql.exec('DELETE FROM logins WHERE hash=?', session)
         this.sql.exec('INSERT INTO logins VALUES (?,?,?,?,?)', key, username, grant.hash, now + idle, now + lifetime)
-        return true
       })
-      if (!accepted) return fail(401, 'login')
-      return officeResponse(200, { signedIn: true }, [cookie(sessionName, fresh, lifetime / 1000)])
+      return officeResponse(200, { signedIn: true }, [cookie.set(fresh, lifetime / 1000)])
     }
 
     if (path === '/api/admin/logout') {
       this.sql.exec('DELETE FROM logins WHERE hash=?', session)
-      return officeResponse(200, { signedOut: true }, [cookie(sessionName, '', 0)])
+      return officeResponse(200, { signedOut: true }, [cookie.set('', 0)])
     }
     const active = this.one('SELECT * FROM logins WHERE hash=? AND expires>? AND deadline>?', session, now, now)
     if (!active || active.grantHash !== grants[active.username]?.hash) return fail(401, 'session')

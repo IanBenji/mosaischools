@@ -5,6 +5,7 @@
   "name": "mosaischools",
   "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
   "durable_objects": {
     "bindings": [{ "name": "OFFICE", "class_name": "SchoolOffice" }]
   },

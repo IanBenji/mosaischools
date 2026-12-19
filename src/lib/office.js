@@ -1,5 +1,5 @@
 const messages = {
-  login: 'Sign-in failed. Check your username and access key, then enter a fresh six-digit code.',
+  login: 'Sign-in failed. Check your username and PIN code.',
   session: 'Your session has ended. Sign in again to continue.',
   slow_down: 'Too many attempts. Wait a few minutes and try again.',
   invalid: 'Check the dates and fields. Links must use HTTPS or start with a single slash.',

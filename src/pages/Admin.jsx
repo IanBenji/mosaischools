@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, KeyRound, Smartphone, UserRound, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, UserRound, ShieldCheck } from 'lucide-react'
 import { office } from '../lib/office'
 import Photo from '../components/Photo'
 import crest from '../assets/mosailogo-removebg-preview.png'
@@ -7,6 +7,31 @@ import campusPhoto from '../assets/TON_8855.webp'
 import './office.css'
 
 const Workspace = lazy(() => import('./OfficeWorkspace'))
+
+// A single native password field handles typing, paste and password managers.
+// The four display cells never control the value sent to the server.
+function PinInput() {
+  const [preview, setPreview] = useState([])
+  function update(event) {
+    const field = event.currentTarget
+    const first = Array.from(field.value).slice(0, 4)
+    setPreview(field === document.activeElement ? first : first.map(() => '•'))
+  }
+  return <>
+    <label htmlFor="office-pin">PIN code</label>
+    <div className="office-pin">
+      <input id="office-pin" type="password" name="password" autoComplete="current-password"
+        inputMode="text" autoCapitalize="none" autoCorrect="off" spellCheck="false"
+        required maxLength={256} onInput={update} onFocus={update}
+        onBlur={() => setPreview(chars => chars.map(() => '•'))} />
+      {[0, 1, 2, 3].map(index => (
+        <span aria-hidden="true" key={index} className={index === Math.min(preview.length, 3) ? 'current' : ''}>
+          {preview[index]}
+        </span>
+      ))}
+    </div>
+  </>
+}
 
 function SignIn({ onSuccess, message }) {
   const [busy, setBusy] = useState(false)
@@ -22,12 +47,14 @@ function SignIn({ onSuccess, message }) {
     try {
       await office('login', {
         username: fields.get('username').trim(),
-        accessKey: fields.get('accessKey').trim(),
-        code: fields.get('code').trim(),
+        password: fields.get('password'),
       })
       onSuccess(await office('session'))
     } catch (err) {
-      form.elements.code.value = ''
+      const pin = form.elements.password
+      pin.value = ''
+      pin.dispatchEvent(new Event('input', { bubbles: true }))
+      pin.focus()
       setError(err.reason ? err.message : 'Sign-in could not finish. Check your connection and try again.')
     } finally { setBusy(false) }
   }
@@ -48,7 +75,7 @@ function SignIn({ onSuccess, message }) {
             <div>MOSAI Schools<small>School office</small></div>
           </div>
           <h1>Staff sign in</h1>
-          <p className="office-muted">Use your school credentials and the current code from your authenticator app.</p>
+          <p className="office-muted">Enter your staff details to access the school office.</p>
           <form onSubmit={submit} method="post">
             <label htmlFor="office-user">Username</label>
             <div className="office-input">
@@ -56,18 +83,7 @@ function SignIn({ onSuccess, message }) {
               <input id="office-user" name="username" autoComplete="username" required minLength={3} maxLength={40}
                 autoCapitalize="none" spellCheck="false" placeholder="Your username" />
             </div>
-            <label htmlFor="office-key">Access key</label>
-            <div className="office-input">
-              <KeyRound size={19} />
-              <input id="office-key" name="accessKey" type="password" autoComplete="current-password"
-                required maxLength={64} placeholder="Your private key" />
-            </div>
-            <label htmlFor="office-code">Authenticator code</label>
-            <div className="office-input">
-              <Smartphone size={19} />
-              <input id="office-code" name="code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}"
-                required maxLength={6} placeholder="6 digits" />
-            </div>
+            <PinInput />
             {(error || message) && <p role="alert" className="office-error">{error || message}</p>}
             <button disabled={busy} className="office-btn office-btn--main">
               {busy ? 'Signing in…' : 'Sign in'} <ArrowRight className="ml-auto" size={18} />
