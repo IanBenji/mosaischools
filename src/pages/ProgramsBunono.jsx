@@ -23,10 +23,10 @@ const INK  = 'text-[#43261A]'
 const INK2 = 'text-[#7A5C4A]'
 
 const ACTIVITY_GROUPS = [
-  { icon: Dumbbell,     title: 'Sports & Play',  color: '#6EC6F2', items: ['Swimming', 'Soccer', 'Netball', 'Athletics', 'Skating', 'Basketball'] },
-  { icon: Palette,      title: 'Creative Arts',  color: '#FF8A6B', items: ['Painting', 'Drawing', 'Music', 'Dance', 'Craft'] },
-  { icon: FlaskConical, title: 'Bright Minds',   color: '#5FBB6E', items: ['Science', 'Computers', 'Debates', 'Spelling Bees', 'Reading'] },
-  { icon: Utensils,     title: 'Life Skills',    color: '#FFC93C', items: ['Baking', 'Cooking', 'Urban Farming'] },
+  { icon: Dumbbell,     title: 'Sports & Play',  items: ['Swimming', 'Soccer', 'Netball', 'Athletics', 'Skating', 'Basketball'] },
+  { icon: Palette,      title: 'Creative Arts',  items: ['Painting', 'Drawing', 'Music', 'Dance', 'Craft'] },
+  { icon: FlaskConical, title: 'Bright Minds',   items: ['Science', 'Computers', 'Debates', 'Spelling Bees', 'Reading'] },
+  { icon: Utensils,     title: 'Life Skills',    items: ['Baking', 'Cooking', 'Urban Farming'] },
 ]
 
 const INSIDE = [
@@ -41,11 +41,11 @@ export default function ProgramsBunono() {
   const [shotIdx, setShotIdx] = useState(null)
 
   const classes = [
-    { icon: Heart,         name: 'Toddler Class', age: 'Ages 1 to 2', time: '7:30 to 5:00', color: '#9B7EDE', fee: FEES.toddler, note: 'Loving day care with play, songs, meals and naps, for children from their first birthday.' },
-    { icon: Baby,         name: 'Baby Class',   age: 'Ages 2 to 3', time: '7:30 to 2:00', color: '#FF8A6B', fee: FEES.nursery, note: 'Gentle first steps into school through play, songs and stories.' },
-    { icon: BookOpen,      name: 'Middle Class', age: 'Ages 3 to 4', time: '7:30 to 2:30', color: '#FFC93C', fee: FEES.nursery, note: 'Curiosity blooms with early phonics, numbers and lots of discovery.' },
-    { icon: Star,          name: 'Top Class',    age: 'Ages 5 to 6', time: '7:30 to 3:00', color: '#5FBB6E', fee: FEES.nursery, note: 'Reading, writing and confidence, fully ready for Primary 1.' },
-    { icon: GraduationCap, name: 'Primary',      age: p.primaryRange, time: 'Full day',  color: '#6EC6F2', fee: FEES.primary, note: 'A joyful, rigorous primary journey, adding a class every year to P.7.' },
+    { icon: Heart,         name: 'Toddler Class', age: 'Ages 1 to 2', time: '7:30 to 5:00', fee: FEES.toddler, note: 'Loving day care with play, songs, meals and naps, for children from their first birthday.' },
+    { icon: Baby,         name: 'Baby Class',   age: 'Ages 2 to 3', time: '7:30 to 2:00', fee: FEES.nursery, note: 'Gentle first steps into school through play, songs and stories.' },
+    { icon: BookOpen,      name: 'Middle Class', age: 'Ages 3 to 4', time: '7:30 to 2:30', fee: FEES.nursery, note: 'Curiosity blooms with early phonics, numbers and lots of discovery.' },
+    { icon: Star,          name: 'Top Class',    age: 'Ages 5 to 6', time: '7:30 to 3:00', fee: FEES.nursery, note: 'Reading, writing and confidence, fully ready for Primary 1.' },
+    { icon: GraduationCap, name: 'Primary',      age: p.primaryRange, time: 'Full day',  fee: FEES.primary, note: 'A joyful, rigorous primary journey, adding a class every year to P.7.' },
   ]
 
   return (
@@ -64,24 +64,23 @@ export default function ProgramsBunono() {
                 <div
                   key={c.name}
                   id={c.name === 'Primary' ? undefined : c.name.toLowerCase().replace(' ', '-')}
-                  className={`flex items-start gap-4 rounded-3xl border-t-4 bg-white p-5 shadow-sm sm:gap-5 sm:p-7 ${i === classes.length - 1 ? 'md:col-span-2' : ''}`}
-                  style={{ borderColor: c.color }}
+                  className={`flex items-start gap-4 rounded-lg bg-white p-5 shadow-sm sm:gap-5 sm:p-7 ${i === classes.length - 1 ? 'md:col-span-2' : ''}`}
                 >
-                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl sm:h-14 sm:w-14" style={{ backgroundColor: c.color + '38' }}>
-                    <Icon className={`h-6 w-6 ${INK}`} />
+                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-cream text-mosai-red-dark sm:h-14 sm:w-14">
+                    <Icon className="h-6 w-6" />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <h3 className={`font-heading font-extrabold text-2xl ${INK}`}>{c.name}</h3>
-                      <span className="rounded-full px-2.5 py-1 font-heading text-xs font-extrabold text-[#101c32]" style={{ backgroundColor: c.color }}>{c.age}</span>
+                      <span className="font-body text-sm font-semibold text-[#7A5C4A]">{c.age}</span>
                     </div>
-                    <p className="flex items-center gap-1.5 font-body text-xs text-gray-400 mt-1"><Clock className="w-3.5 h-3.5" /> {c.time}</p>
+                    <p className="flex items-center gap-1.5 font-body text-xs text-gray-600 mt-1"><Clock className="w-3.5 h-3.5" /> {c.time}</p>
                     <p className={`font-body text-sm mt-2 ${INK2}`}>{c.note}</p>
                     <div className="flex flex-wrap gap-2 mt-3">
-                      <span className={`inline-flex items-center gap-1.5 font-body text-xs font-semibold px-3 py-1 rounded-full bg-cream ${INK}`}>
+                      <span className={`inline-flex items-center gap-1.5 font-body text-xs font-semibold px-2 py-1 rounded bg-cream ${INK}`}>
                         <Sun className="w-3.5 h-3.5 text-crayon-sun" /> Day: UGX {feeRange(c.fee.day)}
                       </span>
-                      <span className={`inline-flex items-center gap-1.5 font-body text-xs font-semibold px-3 py-1 rounded-full bg-cream ${c.fee.boarding ? INK : 'text-gray-400'}`}>
+                      <span className={`inline-flex items-center gap-1.5 font-body text-xs font-semibold px-2 py-1 rounded bg-cream ${c.fee.boarding ? INK : 'text-gray-600'}`}>
                         <Moon className="w-3.5 h-3.5 text-mosai-blue" /> {c.fee.boarding ? `Boarding: UGX ${feeRange(c.fee.boarding)}` : 'Day only'}
                       </span>
                     </div>
@@ -98,9 +97,9 @@ export default function ProgramsBunono() {
           {/* Inside Bunono — real campus photos */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 mt-14">
             {INSIDE.map((ph, i) => (
-              <figure key={ph.cap} onClick={() => setShotIdx(i)} className="group relative cursor-pointer rounded-[2rem] overflow-hidden aspect-[4/3] bg-zinc-200 shadow-md">
+              <figure key={ph.cap} onClick={() => setShotIdx(i)} className="group relative cursor-pointer rounded-lg overflow-hidden aspect-[4/3] bg-zinc-200 shadow-md">
                 <Photo src={ph.img} alt={ph.alt} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
-                <figcaption className="absolute bottom-3 left-3 bg-black/50 backdrop-blur-sm rounded-full px-4 py-1.5 font-heading font-bold text-white text-sm">{ph.cap}</figcaption>
+                <figcaption className="absolute bottom-3 left-3 bg-black/50 backdrop-blur-sm rounded px-4 py-1.5 font-heading font-bold text-white text-sm">{ph.cap}</figcaption>
               </figure>
             ))}
           </div>
@@ -126,7 +125,7 @@ export default function ProgramsBunono() {
       {/* scattered photo */}
       <PhotoBand img={bunonoPhotos[14]} cap="Swimming lessons" bg="bg-cream" />
 
-      {/* Activities — playful chip groups */}
+      {/* Activities */}
       <section id="activities" className="relative bg-mist py-16">
         <WaveDivider variant="scallop" color={CREAM} flip className="absolute top-0 left-0 right-0" />
         <div className="relative z-[3] max-w-6xl mx-auto px-4 sm:px-6">
@@ -141,18 +140,14 @@ export default function ProgramsBunono() {
             {ACTIVITY_GROUPS.map((g) => {
               const Icon = g.icon
               return (
-                <div key={g.title} className="bg-cream rounded-[2rem] p-7 border-2 border-dashed" style={{ borderColor: g.color }}>
+                <div key={g.title} className="rounded-lg bg-white p-7 shadow-sm">
                   <div className="flex items-center gap-3 mb-4">
-                    <span className="w-11 h-11 rounded-full flex items-center justify-center shadow-sm" style={{ backgroundColor: g.color }}>
-                      <Icon className="w-6 h-6 text-white" />
+                    <span className="flex h-11 w-11 items-center justify-center rounded-md bg-cream text-mosai-red-dark">
+                      <Icon className="w-6 h-6" />
                     </span>
                     <h3 className={`font-heading font-extrabold text-xl ${INK}`}>{g.title}</h3>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {g.items.map((it) => (
-                      <span key={it} className="font-body text-sm font-semibold px-4 py-1.5 rounded-full bg-white shadow-sm text-[#43261A]">{it}</span>
-                    ))}
-                  </div>
+                  <p className="font-body text-sm leading-7 text-[#7A5C4A]">{g.items.join(' · ')}</p>
                 </div>
               )
             })}

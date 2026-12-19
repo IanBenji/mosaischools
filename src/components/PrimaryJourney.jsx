@@ -28,8 +28,6 @@ const PRIMARY_CLASSES = [
   { n: 7, name: 'Primary Seven', stage: 'Upper Primary' },
 ]
 
-const STORY_COLORS = ['#FF8A6B', '#FFC93C', '#5FBB6E', '#6EC6F2']
-
 export default function PrimaryJourney({ top, variant = 'dark' }) {
   const offered  = PRIMARY_CLASSES.filter((c) => c.n <= top)
   const upcoming = PRIMARY_CLASSES.filter((c) => c.n > top)
@@ -38,9 +36,8 @@ export default function PrimaryJourney({ top, variant = 'dark' }) {
   return (
     <div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-        {offered.map((c, i) => {
+        {offered.map((c) => {
           const isNewest = c.n === top
-          const color = STORY_COLORS[i % STORY_COLORS.length]
           return (
             <article
               key={c.n}
@@ -48,13 +45,11 @@ export default function PrimaryJourney({ top, variant = 'dark' }) {
               className={
                 dark
                   ? `relative rounded-2xl p-6 border scroll-mt-36 ${isNewest ? 'bg-white text-mosai-blue-dark border-white shadow-xl' : 'bg-white/[0.06] border-white/10 text-white'}`
-                  : 'relative rounded-[2rem] p-6 bg-white shadow-sm border-2 border-dashed scroll-mt-36'
+                  : 'relative rounded-lg p-6 bg-white shadow-sm scroll-mt-36'
               }
-              style={dark ? undefined : { borderColor: color }}
             >
               {isNewest && (
-                <span className={`absolute -top-3 right-5 inline-flex items-center gap-1 font-heading font-bold text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full shadow ${dark ? 'bg-mosai-red text-white' : 'text-[#101c32]'}`}
-                  style={dark ? undefined : { backgroundColor: color }}>
+                <span className={`absolute -top-3 right-5 inline-flex items-center gap-1 font-heading font-bold text-[11px] uppercase tracking-wider px-2.5 py-1 shadow ${dark ? 'rounded-full bg-mosai-red text-white' : 'rounded bg-mosai-red-dark text-white'}`}>
                   <Sparkles className="w-3 h-3" /> Now offered
                 </span>
               )}
@@ -76,10 +71,10 @@ export default function PrimaryJourney({ top, variant = 'dark' }) {
       </div>
 
       {upcoming.length > 0 && (
-        <div className={`mt-4 flex flex-wrap items-center gap-2 rounded-2xl px-5 py-3 ${dark ? 'bg-white/[0.04] border border-dashed border-white/15' : 'bg-white/70 border-2 border-dashed border-[#E8D9C8]'}`}>
+        <div className={`mt-4 flex flex-wrap items-center gap-2 px-5 py-3 ${dark ? 'rounded-2xl bg-white/[0.04] border border-dashed border-white/15' : 'rounded-lg bg-white/70'}`}>
           <span className={`font-body text-xs font-semibold mr-1 ${dark ? 'text-blue-300' : 'text-[#7A5C4A]'}`}>Coming in the years ahead:</span>
           {upcoming.map((c) => (
-            <span key={c.n} className={`inline-flex items-center gap-1 font-heading font-bold text-xs px-3 py-1 rounded-full ${dark ? 'bg-white/5 text-white/90' : 'bg-cream text-[#7A5C4A]'}`}>
+            <span key={c.n} className={`inline-flex items-center gap-1 font-heading font-bold text-xs px-3 py-1 ${dark ? 'rounded-full bg-white/5 text-white/90' : 'rounded bg-cream text-[#7A5C4A]'}`}>
               <Lock className="w-3 h-3" /> P.{c.n}
             </span>
           ))}
